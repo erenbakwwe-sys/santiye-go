@@ -1,7 +1,8 @@
 import { ShieldCheck, AlertTriangle, FileText, Lock } from 'lucide-react';
 
 export const metadata = {
-  title: 'KVKK aydınlatma metni | ŞantiyeGO',
+  alternates: { canonical: '/kvkk' },
+  title: 'KVKK aydınlatma metni',
 };
 
 export default function KvkkPage() {

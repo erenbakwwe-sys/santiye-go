@@ -1,5 +1,6 @@
 export const metadata = {
-  title: 'Gizlilik politikası | ŞantiyeGO',
+  alternates: { canonical: '/gizlilik' },
+  title: 'Gizlilik politikası',
 };
 
 export default function PrivacyPage() {

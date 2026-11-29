@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/santiyeden-santiyeye' },
   title: 'Şantiyeden Şantiyeye | Artan Malzeme & Boş Dönüş Kamyonu Pazarı',
   description:
     'Şantiyelerde artan malzeme ve ekipmanı indirimli alın, boş dönen kamyon ve lowbed araçlarıyla güzergah bazlı ucuz nakliye bulun.',

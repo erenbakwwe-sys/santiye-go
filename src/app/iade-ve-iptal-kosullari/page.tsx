@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { ArrowLeft, ShieldAlert, RotateCcw, AlertTriangle, CheckCircle2 } from 'lucide-react';
 
 export const metadata = {
-  title: 'İade ve iptal koşulları | ŞantiyeGO',
+  alternates: { canonical: '/iade-ve-iptal-kosullari' },
+  title: 'İade ve iptal koşulları',
 };
 
 export default function CancellationAndRefundPage() {

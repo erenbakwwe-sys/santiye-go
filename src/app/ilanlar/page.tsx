@@ -3,7 +3,8 @@ import SearchClient from './SearchClient';
 import { Loader2 } from 'lucide-react';
 
 export const metadata = {
-  title: 'İlanlar | ŞantiyeGO - İş Makineleri, Yapı Malzemeleri ve Nakliye',
+  alternates: { canonical: '/ilanlar' },
+  title: 'Kiralık ve satılık iş makineleri, yapı malzemeleri ve nakliye ilanları',
   description: 'Şantiyenize en yakın kiralık iş makineleri, satılık yapı malzemeleri ve nakliye hizmetleri.',
 };
 

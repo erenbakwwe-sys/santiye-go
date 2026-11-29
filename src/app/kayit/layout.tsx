@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Üye ol | ŞantiyeGO',
+  title: 'Üye ol',
   description: 'Alıcı ya da firma hesabı açın.',
 };
 

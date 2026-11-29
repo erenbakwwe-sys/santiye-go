@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { ArrowLeft, ShieldAlert, Sparkles, AlertOctagon, RotateCcw, CheckCircle2 } from 'lucide-react';
 
 export const metadata = {
-  title: 'Reklam koşulları | ŞantiyeGO',
+  alternates: { canonical: '/reklam-kosullari' },
+  title: 'Reklam koşulları',
 };
 
 export default function AdvertisingTermsPage() {

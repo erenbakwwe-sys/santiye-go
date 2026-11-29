@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { ArrowLeft, ShieldAlert, Award, FileCheck, DollarSign, Building } from 'lucide-react';
 
 export const metadata = {
-  title: 'Üyelik sözleşmesi | ŞantiyeGO',
+  alternates: { canonical: '/uyelik-sozlesmesi' },
+  title: 'Üyelik sözleşmesi',
 };
 
 export default function MembershipAgreementPage() {

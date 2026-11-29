@@ -6,6 +6,7 @@ import { searchListings } from '@/lib/services/listing-service';
 import { findCityBySlug, findDistrictBySlug, findCategoryBySlug } from '@/lib/seo/slug';
 import { getBreadcrumbSchema, safeJsonLd } from '@/lib/seo/jsonld';
 import ListingCard from '@/components/listings/ListingCard';
+import { absoluteUrl } from '@/lib/seo/site';
 
 interface Props {
   params: Promise<{
@@ -19,14 +20,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const city = findCityBySlug(citySlug);
 
   if (!city || !slug || (slug.length !== 1 && slug.length !== 2)) {
-    return { title: 'Sayfa Bulunamadı | ŞantiyeGO' };
+    return { title: 'Sayfa Bulunamadı' };
   }
 
   // 1-segment: /[city]/[category]
   if (slug.length === 1) {
     const catSlug = slug[0];
     const category = findCategoryBySlug(catSlug);
-    if (!category) return { title: 'Sayfa Bulunamadı | ŞantiyeGO' };
+    if (!category) return { title: 'Sayfa Bulunamadı' };
 
     const res = await searchListings({
       city: city.id,
@@ -35,9 +36,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     });
 
     const hasListings = res.total > 0;
-    const title = `${city.name} ${category.name} Kiralama ve Fiyatları | ŞantiyeGO`;
+    const title = `${city.name} ${category.name} Kiralama ve Fiyatları`;
     const description = `${city.name} genelinde uygun fiyatlı ve garantili ${category.name} ilanlarını karşılaştırın, doğrudan firmalardan teklif alın.`;
-    const canonicalUrl = `https://santiyego.com/${citySlug}/${catSlug}`;
+    const canonicalUrl = absoluteUrl(`/${citySlug}/${catSlug}`);
 
     return {
       title,
@@ -66,7 +67,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const category = findCategoryBySlug(catSlug);
 
   if (!district || !category) {
-    return { title: 'Sayfa Bulunamadı | ŞantiyeGO' };
+    return { title: 'Sayfa Bulunamadı' };
   }
 
   const res = await searchListings({
@@ -77,9 +78,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 
   const hasListings = res.total > 0;
-  const title = `${city.name} ${district.name} ${category.name} Kiralık & Satılık | ŞantiyeGO`;
+  const title = `${city.name} ${district.name} ${category.name} Kiralık & Satılık`;
   const description = `${city.name} ${district.name} şantiyeleri için en yakın ${category.name} ilanlarını listeleyin, mesafeye göre kıyaslayın.`;
-  const canonicalUrl = `https://santiyego.com/${citySlug}/${distSlug}/${catSlug}`;
+  const canonicalUrl = absoluteUrl(`/${citySlug}/${distSlug}/${catSlug}`);
 
   return {
     title,

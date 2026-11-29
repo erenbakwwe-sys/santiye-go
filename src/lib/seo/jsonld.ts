@@ -5,27 +5,54 @@
  */
 
 import { Company, Listing } from '@/types/database';
+import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, absoluteUrl } from '@/lib/seo/site';
 
 export function getOrganizationSchema() {
-  return {
+  const phone = process.env.NEXT_PUBLIC_SUPPORT_PHONE?.trim();
+  const email = process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim();
+  // Sosyal medya hesapları yalnızca gerçekten varsa (virgülle ayrılmış adresler) eklenir.
+  const sameAs = (process.env.NEXT_PUBLIC_SOCIAL_LINKS || '')
+    .split(',')
+    .map((u) => u.trim())
+    .filter((u) => /^https:\/\//.test(u));
+  const schema: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: 'ŞantiyeGO',
-    url: 'https://santiyego.com',
-    logo: 'https://santiyego.com/brand/logo-full.png',
-    description: 'Türkiye geneli kiralık ve satılık iş makineleri, yapı malzemeleri ve inşaat hizmetleri dijital pazaryeri.',
-    contactPoint: {
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: absoluteUrl('/brand/logo-full.png'),
+    description: SITE_DESCRIPTION,
+  };
+  if (phone || email) {
+    schema.contactPoint = {
       '@type': 'ContactPoint',
-      telephone: '+90-850-000-0000',
+      ...(phone ? { telephone: phone } : {}),
+      ...(email ? { email } : {}),
       contactType: 'customer service',
       areaServed: 'TR',
       availableLanguage: 'Turkish',
+    };
+  }
+  if (sameAs.length) schema.sameAs = sameAs;
+  return schema;
+}
+
+/** Site içi arama kutusu (Google "Sitelinks searchbox") için WebSite şeması. */
+export function getWebsiteSchema() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE_NAME,
+    url: SITE_URL,
+    inLanguage: 'tr-TR',
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: `${SITE_URL}/ilanlar?q={search_term_string}`,
+      },
+      'query-input': 'required name=search_term_string',
     },
-    sameAs: [
-      'https://twitter.com/santiyego',
-      'https://www.linkedin.com/company/santiyego',
-      'https://www.instagram.com/santiyego',
-    ],
   };
 }
 
@@ -37,7 +64,7 @@ export function getBreadcrumbSchema(items: { name: string; url: string }[]) {
       '@type': 'ListItem',
       position: index + 1,
       name: item.name,
-      item: item.url.startsWith('http') ? item.url : `https://santiyego.com${item.url}`,
+      item: absoluteUrl(item.url),
     })),
   };
 }
@@ -50,8 +77,10 @@ export function getListingProductSchema(listing: Listing) {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: listing.title,
-    description: listing.description || `${listing.title} - ŞantiyeGO güvencesiyle kiralık/satılık.`,
-    image: listing.images && listing.images.length > 0 ? listing.images : ['https://santiyego.com/brand/logo-full.png'],
+    description: listing.description || listing.title,
+    image: (listing.images || []).filter((u) => /^https?:\/\//.test(u)).length
+      ? (listing.images || []).filter((u) => /^https?:\/\//.test(u))
+      : [absoluteUrl('/og-image.png')],
     category: listing.category?.name || 'İş Makineleri & Ekipman',
   };
 
@@ -61,7 +90,7 @@ export function getListingProductSchema(listing: Listing) {
       price: price,
       priceCurrency: 'TRY',
       availability: isAvailable ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-      url: `https://santiyego.com/ilan/${listing.slug || listing.id}`,
+      url: absoluteUrl(`/ilan/${listing.slug || listing.id}`),
       seller: {
         '@type': 'Organization',
         name: listing.company?.name || 'Onaylı Tedarikçi',
@@ -89,8 +118,7 @@ export function getLocalBusinessSchema(company: Company) {
     '@type': 'LocalBusiness',
     name: company.name,
     telephone: company.phone,
-    url: `https://santiyego.com/firma/${company.id}`,
-    image: company.logo_url || 'https://santiyego.com/brand/logo-full.png',
+    image: company.logo_url || absoluteUrl('/brand/logo-full.png'),
     address: {
       '@type': 'PostalAddress',
       addressCountry: 'TR',
