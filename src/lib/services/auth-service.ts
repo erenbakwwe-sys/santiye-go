@@ -8,6 +8,7 @@ import { createClient } from '@/lib/supabase/client';
 import { Profile, Company, UserRole } from '@/types/database';
 import { sendPhoneOtp, verifyPhoneOtp } from './sms-service';
 import { sendEmailVerification } from './email-service';
+import { canUseCachedProfile } from '@/lib/utils/session-guards';
 
 export interface LocalAuthUser {
   id: string;
@@ -239,6 +240,9 @@ export async function registerUser({
         const otpRes = await sendPhoneOtp(phone);
         return { success: true, otpMessage: otpRes.message };
       }
+
+      // Supabase bağlıyken kullanıcı dönmediyse yerel kayıt motoruna DÜŞÜLMEZ.
+      return { success: false, error: 'Kayıt oluşturulamadı. Lütfen tekrar deneyiniz.' };
     } catch (err: any) {
       return { success: false, error: err.message };
     }
@@ -426,12 +430,15 @@ export async function loginUser(
           },
         };
       }
+
+      // Supabase bağlıyken kullanıcı dönmediyse yerel hesap listesine DÜŞÜLMEZ.
+      return { success: false, error: 'Giriş yapılamadı. Lütfen tekrar deneyiniz.' };
     } catch {
       return { success: false, error: 'Giriş yapılamadı. Lütfen tekrar deneyiniz.' };
     }
   }
 
-  // B. Yerel Güvenli Giriş Motoru
+  // B. Yerel Güvenli Giriş Motoru (yalnız Supabase yapılandırılmamışken ulaşılır)
   const users = getStoredUsers();
   const matched = users.find(
     (u) => u.email === cleanEmail && u.passwordHash === password
@@ -537,11 +544,33 @@ export async function getActiveProfile(): Promise<Profile | null> {
   }
 
   // Local storage session fallback
+  // Supabase bağlıyken kayıt yalnız geçerli oturumun kullanıcısına aitse önbellek olarak kullanılır.
   if (typeof window !== 'undefined') {
     try {
       const raw = localStorage.getItem(STORAGE_CURRENT_USER_KEY);
       if (raw) {
         const u: LocalAuthUser = JSON.parse(raw);
+
+        let sessionUserId: string | null = null;
+        if (isSupabaseConfigured) {
+          try {
+            const { data: sessionData } = await supabase.auth.getSession();
+            sessionUserId = sessionData?.session?.user?.id ?? null;
+          } catch {
+            sessionUserId = null;
+          }
+        }
+
+        if (
+          !canUseCachedProfile({
+            supabaseConfigured: !!isSupabaseConfigured,
+            sessionUserId,
+            cachedProfileId: u?.id,
+          })
+        ) {
+          return null;
+        }
+
         return {
           id: u.id,
           role: u.role,

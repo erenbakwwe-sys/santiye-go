@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { createClient } from '@/lib/supabase/server';
 import MessagesClient from './MessagesClient';
 
 export const dynamic = 'force-dynamic';
@@ -11,10 +12,27 @@ interface MessagesPageProps {
 }
 
 export default async function MessagesPage({ searchParams }: MessagesPageProps) {
-  const cookieStore = await cookies();
-  const hasAuthCookie =
-    cookieStore.get('santiyego_auth')?.value === 'true' ||
-    cookieStore.getAll().some((c) => c.name.includes('sb-') && c.name.includes('-auth-token'));
+  const isSupabaseConfigured =
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+    !process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder');
+
+  let hasAuthCookie = false;
+  if (isSupabaseConfigured) {
+    // Kimlik kararı gerçek Supabase oturumundan verilir (JS ile yazılan santiyego_auth çerezi kanıt sayılmaz).
+    try {
+      const supabase = await createClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      hasAuthCookie = !!user;
+    } catch {
+      hasAuthCookie = false;
+    }
+  } else {
+    // Yerel demo modu (Supabase yapılandırılmamış): yerel giriş motorunun yazdığı çerez yeterli.
+    const cookieStore = await cookies();
+    hasAuthCookie = cookieStore.get('santiyego_auth')?.value === 'true';
+  }
 
   // Sunucu tarafı zorunlu kimlik doğrulaması:
   // Giriş yapmamış kullanıcı mesajlar arayüzüne veya verilerine kesinlikle erişemez
