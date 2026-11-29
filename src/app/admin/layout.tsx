@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { getActiveProfile } from '@/lib/services/auth-service';
+import { isAdminAllowed } from '@/lib/utils/session-guards';
 import Logo from '@/components/brand/Logo';
 
 interface AdminLayoutProps {
@@ -53,6 +54,43 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
           return;
         }
 
+        const isSupabaseConfigured =
+          process.env.NEXT_PUBLIC_SUPABASE_URL &&
+          !process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder');
+
+        if (isSupabaseConfigured) {
+          // Karar middleware (src/lib/supabase/middleware.ts) ile aynı kuraldır:
+          // yetkili = is_admin() RPC'si true VEYA veritabanındaki profiles.role admin/super_admin.
+          // Rol tarayıcı önbelleğinden değil, gerçek oturumun kullanıcısı için veritabanından okunur.
+          const {
+            data: { user },
+          } = await supabase.auth.getUser();
+          if (!user) {
+            router.push('/giris?redirect=/admin');
+            return;
+          }
+
+          const { data: adminFlag, error: adminErr } = await supabase.rpc('is_admin');
+
+          let profileRole: string | undefined;
+          try {
+            const { data: roleRow } = await supabase
+              .from('profiles')
+              .select('role')
+              .eq('id', user.id)
+              .maybeSingle();
+            profileRole = (roleRow?.role as string | undefined) ?? undefined;
+          } catch {
+            profileRole = undefined;
+          }
+
+          setAuthorized(
+            isAdminAllowed({ rpcResult: adminFlag, rpcFailed: !!adminErr, profileRole })
+          );
+          return;
+        }
+
+        // Yerel demo modu (Supabase yapılandırılmamış): rol profil kaydından okunur.
         if (profile.role !== 'admin' && profile.role !== 'super_admin') {
           setAuthorized(false);
           setLoading(false);
@@ -69,15 +107,6 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
     verifyAdmin();
   }, [router]);
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-navy-950 flex flex-col items-center justify-center text-white space-y-4">
-        <div className="w-10 h-10 border-4 border-orange-500/30 border-t-orange-500 rounded-full animate-spin" />
-        <p className="text-xs font-bold text-slate-300">Yönetici Yetkileri Doğrulanıyor...</p>
-      </div>
-    );
-  }
 
   if (authorized === false) {
     return (
@@ -99,6 +128,17 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
             </Link>
           </div>
         </div>
+      </div>
+    );
+  }
+
+  // Admin kabuğu YALNIZ authorized === true iken çizilir; yükleniyor/null/yönlendiriliyor
+  // durumlarında yükleme göstergesi kalır.
+  if (loading || authorized !== true) {
+    return (
+      <div className="min-h-screen bg-navy-950 flex flex-col items-center justify-center text-white space-y-4">
+        <div className="w-10 h-10 border-4 border-orange-500/30 border-t-orange-500 rounded-full animate-spin" />
+        <p className="text-xs font-bold text-slate-300">Yönetici Yetkileri Doğrulanıyor...</p>
       </div>
     );
   }
