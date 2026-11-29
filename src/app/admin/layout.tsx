@@ -70,7 +70,16 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
             return;
           }
 
-          const { data: adminFlag, error: adminErr } = await supabase.rpc('is_admin');
+          let adminFlag: unknown;
+          let rpcFailed = false;
+          try {
+            const { data, error: adminErr } = await supabase.rpc('is_admin');
+            adminFlag = data;
+            rpcFailed = !!adminErr;
+          } catch {
+            adminFlag = undefined;
+            rpcFailed = true;
+          }
 
           let profileRole: string | undefined;
           try {
@@ -85,7 +94,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
           }
 
           setAuthorized(
-            isAdminAllowed({ rpcResult: adminFlag, rpcFailed: !!adminErr, profileRole })
+            isAdminAllowed({ rpcResult: adminFlag, rpcFailed, profileRole })
           );
           return;
         }
