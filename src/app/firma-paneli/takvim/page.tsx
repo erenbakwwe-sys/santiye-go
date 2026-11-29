@@ -21,6 +21,7 @@ import {
   setBatchAvailability,
   CalendarDayStatus,
 } from '@/lib/services/calendar-service';
+import { isPastDate } from '@/lib/utils/panel-helpers';
 
 export default function CompanyCalendarPage() {
   const [companyListings, setCompanyListings] = useState<Listing[]>([]);
@@ -280,7 +281,8 @@ export default function CompanyCalendarPage() {
                 const dayNum = i + 1;
                 const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
                 const entry = dayStatuses.find((d) => d.date === dateStr);
-                const isSelected = selectedDates.includes(dateStr);
+                const isPast = isPastDate(dateStr, new Date());
+                const isSelected = !isPast && selectedDates.includes(dateStr);
 
                 let statusBadge = (
                   <span className="text-xs font-bold text-emerald-700 bg-emerald-100/80 px-1 rounded">
@@ -305,6 +307,14 @@ export default function CompanyCalendarPage() {
                   );
                 }
 
+                if (isPast) {
+                  bgClass += ' opacity-40 cursor-not-allowed';
+                  if (entry?.status !== 'booked' && entry?.status !== 'maintenance') {
+                    bgClass = 'border-slate-100 bg-slate-50 opacity-40 cursor-not-allowed';
+                    statusBadge = <span className="text-xs font-bold text-slate-400 px-1">Geçti</span>;
+                  }
+                }
+
                 if (isSelected) {
                   bgClass = 'border-2 border-orange-500 bg-orange-50/80 shadow-md ring-2 ring-orange-200';
                 }
@@ -313,6 +323,7 @@ export default function CompanyCalendarPage() {
                   <button
                     key={dateStr}
                     type="button"
+                    disabled={isPast}
                     onClick={() => toggleDateSelection(dateStr)}
                     className={`h-20 p-2 rounded-xl border flex flex-col justify-between text-left transition select-none ${bgClass}`}
                   >
@@ -434,7 +445,7 @@ export default function CompanyCalendarPage() {
                 className="w-full py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-black text-xs shadow-md transition disabled:opacity-40 flex items-center justify-center gap-2"
               >
                 <Save className="w-4 h-4" />
-                {saving ? 'Kaydediliyor...' : 'SEÇİLİ GÜNLERİ GÜNCELLE'}
+                {saving ? 'Kaydediliyor...' : 'Seçili günleri güncelle'}
               </button>
 
               {selectedDates.length > 0 && (

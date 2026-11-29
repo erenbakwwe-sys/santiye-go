@@ -14,7 +14,6 @@ import {
   Trash2,
   Power,
   MapPin,
-  TrendingUp,
   Clock,
   Send,
   Calendar,
@@ -24,6 +23,7 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { Listing } from '@/types/database';
+import { companyStatus } from '@/lib/utils/company-status';
 
 export default function CompanyDashboardPage() {
   const router = useRouter();
@@ -35,14 +35,14 @@ export default function CompanyDashboardPage() {
     address: string;
     cityName: string;
     districtName: string;
-    isVerified: boolean;
+    statusKey: 'approved' | 'pending' | 'rejected' | 'unverified';
+    statusLabel: string;
   } | null>(null);
 
   const [listings, setListings] = useState<Listing[]>([]);
   const [stats, setStats] = useState({
     activeCount: 0,
     totalCount: 0,
-    viewsCount: 0,
     pendingQuotes: 0,
     pendingBookings: 0,
   });
@@ -92,7 +92,7 @@ export default function CompanyDashboardPage() {
         }
 
         if (comp) {
-          const verified = !!comp.is_verified || comp.verification_status === 'approved';
+          const status = companyStatus(comp);
 
           const compData = {
             id: comp.id,
@@ -101,7 +101,8 @@ export default function CompanyDashboardPage() {
             address: comp.address || '',
             cityName: comp.city?.name || 'Türkiye',
             districtName: comp.district?.name || '',
-            isVerified: verified,
+            statusKey: status.key,
+            statusLabel: status.label,
           };
           setCompany(compData);
 
@@ -149,7 +150,6 @@ export default function CompanyDashboardPage() {
           setStats({
             activeCount: activeListings,
             totalCount: combinedListings.length,
-            viewsCount: combinedListings.length * 12,
             pendingQuotes: quoteCount || 0,
             pendingBookings: bookingCount || 0,
           });
@@ -226,17 +226,17 @@ export default function CompanyDashboardPage() {
                 {company?.name || 'Firma Hesabı'}
               </h1>
               <span className="px-2 py-0.5 rounded text-xs font-extrabold bg-orange-500 text-white">
-                FİRMA
+                Firma
               </span>
-              {company?.isVerified ? (
+              {company?.statusKey === 'approved' ? (
                 <span className="px-2 py-0.5 rounded text-xs font-extrabold bg-emerald-500 text-white flex items-center gap-1">
-                  <ShieldCheck className="w-3 h-3" /> ONAYLI FİRMA
+                  <ShieldCheck className="w-3 h-3" /> {company.statusLabel}
                 </span>
-              ) : (
+              ) : company ? (
                 <span className="px-2 py-0.5 rounded text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                  ONAY BEKLİYOR
+                  {company.statusLabel}
                 </span>
-              )}
+              ) : null}
             </div>
             <p className="text-xs text-slate-300 font-medium mt-1">
               {[company?.districtName, company?.cityName].filter(Boolean).join(', ') || 'Türkiye'}
@@ -263,7 +263,7 @@ export default function CompanyDashboardPage() {
       </div>
 
       {/* Metric Counters */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-center justify-between">
           <div>
             <div className="text-xs font-bold text-slate-500">Yayındaki İlanlar</div>
@@ -283,18 +283,6 @@ export default function CompanyDashboardPage() {
           </div>
           <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
             <Layers className="w-6 h-6" />
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-center justify-between">
-          <div>
-            <div className="text-xs font-bold text-slate-500">Toplam Görüntülenme</div>
-            <div className="text-3xl font-black text-navy-900 mt-1">
-              {stats.totalCount > 0 ? `${stats.viewsCount}+` : '0'}
-            </div>
-          </div>
-          <div className="w-12 h-12 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center">
-            <TrendingUp className="w-6 h-6" />
           </div>
         </div>
       </div>
@@ -357,7 +345,7 @@ export default function CompanyDashboardPage() {
             Kazançlarım & Hakediş
           </h3>
           <p className="text-xs text-slate-500">
-            Kiralama ödemelerinizi, komisyon kesintilerini ve IBAN aktarımlarını izleyin.
+            Kazanç ve ödeme takibi yakında açılacak.
           </p>
         </Link>
 
