@@ -3,7 +3,7 @@ import { Search, Home, ArrowRight } from 'lucide-react';
 import { LogoMark } from '@/components/brand/Logo';
 
 export const metadata = {
-  title: 'Sayfa bulunamadı | ŞantiyeGO',
+  title: 'Sayfa bulunamadı',
 };
 
 export default function NotFound() {

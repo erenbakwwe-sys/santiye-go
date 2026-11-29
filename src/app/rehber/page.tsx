@@ -5,10 +5,10 @@ import { formatRehberDate } from '@/lib/utils/rehber-format';
 import { BookOpen, Calendar, ArrowRight, Tag } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Şantiye & İnşaat Rehberi | ŞantiyeGO',
+  title: 'Şantiye & İnşaat Rehberi',
   description: 'İş makinesi kiralama, iskele mevzuatı, hakediş ve şantiye yönetim rehberleri.',
   alternates: {
-    canonical: 'https://santiyego.com/rehber',
+    canonical: '/rehber',
   },
 };
 

@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { ArrowLeft, ShieldAlert, ShieldCheck, Lock, RotateCcw, AlertTriangle } from 'lucide-react';
 
 export const metadata = {
-  title: 'Ödeme güvencesi | ŞantiyeGO',
+  alternates: { canonical: '/odeme-guvencesi' },
+  title: 'Ödeme güvencesi',
 };
 
 export default function PaymentGuaranteePage() {

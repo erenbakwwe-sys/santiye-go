@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { ArrowLeft, ShieldCheck, AlertTriangle, FileText, CheckCircle2 } from 'lucide-react';
 
 export const metadata = {
-  title: 'Ödeme Güvencesi ve İtiraz Koşulları (Taslak) | Şantiye Go',
+  alternates: { canonical: '/odeme-guvencesi-ve-itiraz-kosullari' },
+  title: 'Ödeme güvencesi ve itiraz koşulları',
   description: 'iyzico lisanslı havuz hesabı güvencesi, 72 saatlik itiraz penceresi ve uyuşmazlık çözüm kuralları.',
 };
 

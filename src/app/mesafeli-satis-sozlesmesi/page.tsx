@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { ArrowLeft, ShieldAlert } from 'lucide-react';
 
 export const metadata = {
-  title: 'Mesafeli satış sözleşmesi | ŞantiyeGO',
+  alternates: { canonical: '/mesafeli-satis-sozlesmesi' },
+  title: 'Mesafeli satış sözleşmesi',
 };
 
 export default function DistanceSalesAgreementPage() {

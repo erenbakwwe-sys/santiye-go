@@ -49,6 +49,16 @@ export async function updateSession(request: NextRequest) {
   const url = request.nextUrl.clone();
   const path = url.pathname;
 
+  // Özel / kişisel sayfalar arama motorlarında listelenmez.
+  const NOINDEX_PREFIXES = [
+    '/admin', '/firma-paneli', '/alici-paneli', '/operator-paneli', '/mesajlar', '/favorilerim',
+    '/hesabim', '/bildirimler', '/odeme', '/teslimat-onay', '/dogrula', '/giris', '/kayit',
+    '/sifremi-unuttum', '/sifre-sifirla', '/yetkisiz', '/offline',
+  ];
+  if (NOINDEX_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`))) {
+    supabaseResponse.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  }
+
   // Security Headers Injection.
   // Clickjacking koruması: üretimde yalnızca kendi alan adı çerçeveleyebilir. AI Studio gibi
   // bir önizleme ortamında gömme gerekiyorsa CSP_FRAME_ANCESTORS ortam değişkeniyle

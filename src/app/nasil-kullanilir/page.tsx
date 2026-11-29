@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { ChevronDown, ArrowRight } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Nasıl kullanılır? | ŞantiyeGO',
+  alternates: { canonical: '/nasil-kullanilir' },
+  title: 'Nasıl kullanılır?',
   description:
     'ŞantiyeGO adım adım kullanım rehberi: ilan arama, ücretsiz teklif alma, firmayla iletişim ve firma olarak ilan verme.',
 };

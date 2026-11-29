@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Şifremi unuttum | ŞantiyeGO',
+  title: 'Şifremi unuttum',
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

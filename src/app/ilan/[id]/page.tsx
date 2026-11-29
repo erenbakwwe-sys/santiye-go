@@ -25,6 +25,7 @@ import ReviewList from '@/components/reviews/ReviewList';
 import { visibleSpecs } from '@/lib/utils/listing-specs';
 import { isPlatformCompanyName } from '@/lib/platform';
 import { LogoMark } from '@/components/brand/Logo';
+import { getListingProductSchema, getBreadcrumbSchema, safeJsonLd } from '@/lib/seo/jsonld';
 
 interface ListingPageProps {
   params: Promise<{ id: string }>;
@@ -33,16 +34,32 @@ interface ListingPageProps {
 export async function generateMetadata({ params }: ListingPageProps) {
   const { id } = await params;
   const listing = await getListingBySlugOrId(id);
-  if (!listing) return { title: 'İlan Bulunamadı | ŞantiyeGO' };
+  if (!listing) return { title: 'İlan Bulunamadı' };
 
   const rawTitle = listing.title.replace(/^\[DEMO\]\s*/i, '');
   const displayTitle = listing.is_demo
     ? (rawTitle.toLowerCase().startsWith('örnek') ? rawTitle : `Örnek: ${rawTitle}`)
     : rawTitle;
 
+  const path = `/ilan/${listing.slug || listing.id}`;
+  const place = [listing.city_name, listing.district_name].filter(Boolean).join(', ');
+  const description = (listing.description || `${displayTitle}${place ? ` – ${place}` : ''}`)
+    .replace(/\s+/g, ' ')
+    .slice(0, 160);
+  const image = listing.images?.find((u) => /^https?:\/\//.test(u));
   return {
-    title: `${displayTitle} | ŞantiyeGO`,
-    description: listing.description.slice(0, 160),
+    title: place ? `${displayTitle} – ${place}` : displayTitle,
+    description,
+    alternates: { canonical: path },
+    // Örnek (demo) ilanlar arama motorlarında listelenmez
+    robots: listing.is_demo ? { index: false, follow: true } : undefined,
+    openGraph: {
+      type: 'website',
+      url: path,
+      title: displayTitle,
+      description,
+      images: image ? [{ url: image }] : undefined,
+    },
   };
 }
 
@@ -67,8 +84,22 @@ export default async function ListingDetailPage({ params }: ListingPageProps) {
   );
   const specRows = visibleSpecs(listing.technical_specs);
 
+  const productSchema = listing.is_demo ? null : getListingProductSchema(listing);
+  const breadcrumbSchema = getBreadcrumbSchema([
+    { name: 'Ana sayfa', url: '/' },
+    { name: 'İlanlar', url: '/ilanlar' },
+    ...(listing.category?.name && listing.category?.slug
+      ? [{ name: listing.category.name, url: `/ilanlar?category=${listing.category.slug}` }]
+      : []),
+    { name: displayTitle, url: `/ilan/${listing.slug || listing.id}` },
+  ]);
+
   return (
     <div className="bg-slate-50 min-h-screen py-6 sm:py-10">
+      {productSchema && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(productSchema) }} />
+      )}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbSchema) }} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         {/* Navigation Breadcrumb */}
         <div className="flex items-center justify-between">

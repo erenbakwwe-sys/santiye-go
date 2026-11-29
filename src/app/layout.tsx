@@ -9,6 +9,7 @@ import A2HSPrompt from '@/components/pwa/A2HSPrompt';
 import CookieConsent from '@/components/legal/CookieConsent';
 import HelpButton from '@/components/help/HelpButton';
 import IntroGuide from '@/components/help/IntroGuide';
+import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from '@/lib/seo/site';
 
 const plexSans = IBM_Plex_Sans({
   subsets: ['latin', 'latin-ext'],
@@ -25,20 +26,58 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'ŞantiyeGO – İş Makinesi, Malzeme & Şantiye Ekipmanları Platformu',
-  description:
-    'ŞantiyeGO, Türkiye genelinde iş makinesi kiralama, yapı malzemesi tedariği ve ağır nakliyat hizmetlerini en yakın konumda ve en iyi fiyat teklifleriyle sunan dijital pazaryeridir.',
-  openGraph: {
-    title: 'ŞantiyeGO – İş Makinesi, Malzeme & Şantiye Ekipmanları Platformu',
-    description:
-      'ŞantiyeGO, Türkiye genelinde iş makinesi kiralama, yapı malzemesi tedariği ve ağır nakliyat hizmetlerini en yakın konumda ve en iyi fiyat teklifleriyle sunan dijital pazaryeridir.',
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: 'ŞantiyeGO – İş Makinesi Kiralama, Yapı Malzemesi ve Nakliye Pazaryeri',
+    // Alt sayfalar yalnızca kendi başlığını verir: "Teklif iste" -> "Teklif iste | ŞantiyeGO"
+    template: '%s | ŞantiyeGO',
   },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: [
+    'iş makinesi kiralama',
+    'kiralık ekskavatör',
+    'kepçe kiralama',
+    'vinç kiralama',
+    'yapı malzemesi',
+    'hazır beton',
+    'inşaat demiri',
+    'hafriyat kamyonu',
+    'lowbed nakliye',
+    'iskele kiralama',
+    'şantiye',
+  ],
+  openGraph: {
+    type: 'website',
+    locale: 'tr_TR',
+    siteName: SITE_NAME,
+    url: SITE_URL,
+    title: 'ŞantiyeGO – İş Makinesi Kiralama, Yapı Malzemesi ve Nakliye Pazaryeri',
+    description: SITE_DESCRIPTION,
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'ŞantiyeGO' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'ŞantiyeGO – İş Makinesi Kiralama, Yapı Malzemesi ve Nakliye Pazaryeri',
+    description: SITE_DESCRIPTION,
+    images: ['/og-image.png'],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
+  },
+  // Google Search Console / Bing Webmaster doğrulama kodları (Vercel ortam değişkeni)
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+      ? { 'msvalidate.01': process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
+      : undefined,
+  },
+  formatDetection: { telephone: false },
   manifest: '/manifest.json',
   icons: {
-    icon: [
-      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
-    ],
-    // iOS ana ekran simgesi SVG'yi desteklemez; push bildirimleri için uygulamanın ana ekrana eklenmesi gerekir
+    icon: [{ url: '/icon-192.png', sizes: '192x192', type: 'image/png' }],
     apple: '/apple-touch-icon.png',
   },
 };
@@ -47,7 +86,6 @@ export const viewport: Viewport = {
   themeColor: '#0F2846',
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
 };
 
 export default function RootLayout({

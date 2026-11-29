@@ -1,7 +1,8 @@
 import { MetadataRoute } from 'next';
+import { SITE_URL } from '@/lib/seo/site';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://santiyego.com';
+  const baseUrl = SITE_URL;
 
   return {
     rules: [
@@ -9,12 +10,17 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: '*',
         allow: '/',
         disallow: [
-          '/admin/',
-          '/firma-paneli/',
-          '/alici-paneli/',
+          '/admin',
+          '/firma-paneli',
+          '/alici-paneli',
+          '/operator-paneli',
           '/odeme/',
-          '/mesajlar/',
-          '/favorilerim/',
+          '/mesajlar',
+          '/favorilerim',
+          '/hesabim',
+          '/bildirimler',
+          '/teslimat-onay',
+          '/dogrula/',
           '/api/',
           '/*?*min_price=*',
           '/*?*max_price=*',

@@ -13,12 +13,12 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const guide = getGuide(slug);
-  if (!guide) return { title: 'Rehber bulunamadı | ŞantiyeGO' };
+  if (!guide) return { title: 'Rehber bulunamadı' };
   return {
-    title: `${guide.title} | ŞantiyeGO Rehber`,
+    title: `${guide.title} – Rehber`,
     description: guide.summary,
     alternates: {
-      canonical: `https://santiyego.com/rehber/${slug}`,
+      canonical: `/rehber/${slug}`,
     },
   };
 }

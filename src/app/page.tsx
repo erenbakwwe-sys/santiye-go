@@ -21,6 +21,12 @@ import { CATEGORIES } from '@/lib/mock-data';
 import { getActiveAdsForSlot } from '@/lib/services/ad-service';
 import { searchListings } from '@/lib/services/listing-service';
 import type { Listing } from '@/types/database';
+import type { Metadata } from 'next';
+import { getOrganizationSchema, getWebsiteSchema, safeJsonLd } from '@/lib/seo/jsonld';
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+};
 
 const categoryIcons: Record<string, React.ComponentType<{ className?: string; strokeWidth?: number }>> = {
   'is-makineleri': Wrench,
@@ -106,6 +112,10 @@ export default async function HomePage() {
 
   return (
     <div className="pb-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd([getOrganizationSchema(), getWebsiteSchema()]) }}
+      />
       <HeroSearch />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14 mt-10">
