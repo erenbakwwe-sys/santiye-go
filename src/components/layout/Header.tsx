@@ -156,9 +156,9 @@ export default function Header() {
     'relative p-2 rounded-md text-slate-600 hover:text-navy-900 hover:bg-slate-100 transition-colors';
   // Masaüstü: ikon + altında yazı (yalnızca ikona bakarak ne işe yaradığını tahmin ettirmemek için)
   const labeledBtn =
-    'relative flex flex-col items-center gap-1 px-2 xl:px-2.5 py-1.5 rounded-md text-slate-700 hover:text-navy-900 hover:bg-slate-100 transition-colors';
-  // Dar masaüstünde yer kalmadığında yalnızca ikon; xl ve üzerinde ikon + yazı
-  const btnLabel = 'hidden xl:block text-xs font-medium leading-none';
+    'relative flex flex-col items-center justify-center gap-1 min-w-10 min-h-10 px-2 py-1.5 rounded-md text-slate-700 hover:text-navy-900 hover:bg-slate-100 transition-colors';
+  // Dar masaüstünde yer kalmadığında yalnızca ikon (yazı title ve aria-label olarak duruyor)
+  const btnLabel = 'hidden text-xs font-medium leading-none';
   const badge =
     'absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-orange-500 text-white text-xs font-semibold leading-4 text-center';
 
@@ -195,23 +195,27 @@ export default function Header() {
     <header className="sticky top-0 z-50 bg-white border-b border-slate-200">
       {/* Hizmet çubuğu */}
       <div className="hidden md:block bg-navy-900 text-slate-300">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between text-sm">
-          <nav className="flex items-center gap-5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-8 text-sm whitespace-nowrap">
+          <nav className="flex items-center gap-x-6 min-w-0">
             {secondaryNav
               .filter((item) => item.href !== '/nasil-kullanilir')
-              .map((item) => (
-              <Link key={item.href} href={item.href} className="hover:text-white transition-colors">
+              .map((item, i) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`${i === 2 ? 'hidden lg:inline ' : i > 2 ? 'hidden xl:inline ' : ''}hover:text-white transition-colors`}
+              >
                 {item.label}
               </Link>
             ))}
           </nav>
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-x-6 shrink-0">
             {profile?.role !== 'company' && (
               <Link href="/kayit?role=company" className="hover:text-white transition-colors">
                 Firmanızı ekleyin
               </Link>
             )}
-            <Link href="/nasil-kullanilir" className="hover:text-white transition-colors font-medium text-white">
+            <Link href="/nasil-kullanilir" className="text-white hover:text-white transition-colors">
               Yardım / Nasıl kullanılır?
             </Link>
           </div>
@@ -219,15 +223,15 @@ export default function Header() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 md:h-[72px] gap-3 xl:gap-6">
-          <div className="flex items-center gap-4 xl:gap-8 min-w-0">
+        <div className="flex items-center justify-between h-16 md:h-[72px] gap-4">
+          <div className="flex items-center gap-4 xl:gap-6 shrink-0">
             <Logo height={46} />
-            <nav className="hidden lg:flex items-center gap-1 text-sm font-medium text-slate-700 whitespace-nowrap">
+            <nav className="hidden xl:flex items-center gap-1 text-sm font-medium text-slate-700 whitespace-nowrap">
               {primaryNav.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`${item.href === '/ilanlar' ? 'hidden 2xl:block ' : ''}px-2 xl:px-3 py-2 rounded-md text-base hover:bg-slate-100 hover:text-navy-900 transition-colors`}
+                  className={`px-2.5 py-2 rounded-md text-base hover:bg-slate-100 hover:text-navy-900 transition-colors`}
                 >
                   {item.label}
                 </Link>
@@ -236,10 +240,12 @@ export default function Header() {
           </div>
 
           {/* Masaüstü eylemler */}
-          <div className="hidden md:flex items-center gap-1 whitespace-nowrap shrink-0 pl-4">
+          <div className="hidden md:flex items-center gap-1 whitespace-nowrap shrink-0">
             <Link
               href={profile ? '/mesajlar' : '/giris?redirect=/mesajlar'}
               className={labeledBtn}
+              title="Mesajlar"
+              aria-label="Mesajlar"
             >
               <MessageSquare className="w-5 h-5" strokeWidth={1.75} />
               <span className={btnLabel}>Mesajlar</span>
@@ -251,6 +257,8 @@ export default function Header() {
                 type="button"
                 onClick={handleNotifClick}
                 className={labeledBtn}
+                title="Bildirimler"
+                aria-label="Bildirimler"
                 aria-expanded={notifDropdownOpen}
               >
                 <Bell className="w-5 h-5" strokeWidth={1.75} />
@@ -322,6 +330,8 @@ export default function Header() {
             <Link
               href={profile ? '/favorilerim' : '/giris?redirect=/favorilerim'}
               className={labeledBtn}
+              title="Favorilerim"
+              aria-label="Favorilerim"
             >
               <Heart className="w-5 h-5" strokeWidth={1.75} />
               <span className={btnLabel}>Favorilerim</span>
@@ -347,9 +357,10 @@ export default function Header() {
                   onClick={handleSignOut}
                   className={`${iconBtn} flex items-center`}
                   title="Çıkış yap"
+                  aria-label="Çıkış yap"
                 >
                   <LogOut className="w-4 h-4" strokeWidth={1.75} />
-                  <span className="ml-1.5 text-sm font-medium">Çıkış</span>
+                  <span className="ml-1.5 text-sm font-medium hidden">Çıkış</span>
                 </button>
               </div>
             ) : (
@@ -369,10 +380,10 @@ export default function Header() {
           </div>
 
           {/* Mobil */}
-          <div className="flex md:hidden items-center gap-1">
+          <div className="flex xl:hidden items-center gap-1">
             <Link
               href={profile ? '/mesajlar' : '/giris?redirect=/mesajlar'}
-              className={iconBtn}
+              className={`${iconBtn} md:hidden`}
               aria-label="Mesajlar"
             >
               <MessageSquare className="w-5 h-5" strokeWidth={1.75} />
@@ -393,7 +404,7 @@ export default function Header() {
       </div>
 
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-slate-200 bg-white max-h-[calc(100vh-64px)] overflow-y-auto">
+        <div className="xl:hidden border-t border-slate-200 bg-white max-h-[calc(100vh-64px)] overflow-y-auto">
           <nav className="px-4 py-2 divide-y divide-slate-100 text-base">
             {[...primaryNav, ...secondaryNav].map((item) => (
               <Link

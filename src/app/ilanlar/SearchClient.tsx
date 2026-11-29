@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { toggleCompareId } from '@/lib/utils/compare-selection';
 import { useSearchParams, useRouter } from 'next/navigation';
 import {
   Search,
@@ -310,16 +311,18 @@ export default function SearchClient() {
   };
 
   // Compare Toggle handler (Max 3)
+  // Hızlı art arda tıklamada render beklenmeden en güncel seçimi okumak için ref;
+  // karar saf fonksiyonda, uyarı güncelleyicinin DIŞINDA (StrictMode çift çağrısından etkilenmez).
+  const compareIdsRef = useRef<string[]>(compareIds);
+  compareIdsRef.current = compareIds;
   const handleToggleCompare = (id: string) => {
-    if (compareIds.includes(id)) {
-      setCompareIds(compareIds.filter((item) => item !== id));
-    } else {
-      if (compareIds.length >= 3) {
-        setNotice('En fazla 3 ilanı aynı anda karşılaştırabilirsiniz.');
-        return;
-      }
-      setCompareIds([...compareIds, id]);
+    const { next, limitHit } = toggleCompareId(compareIdsRef.current, id);
+    if (limitHit) {
+      setNotice('En fazla 3 ilanı aynı anda karşılaştırabilirsiniz.');
+      return;
     }
+    compareIdsRef.current = next;
+    setCompareIds(next);
   };
 
   // Seçili ilanlar sayfada gösterilen TÜM ilanlardan (sponsorlu + organik) kurulur; aynı id tek kez.

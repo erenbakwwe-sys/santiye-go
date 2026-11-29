@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { formatDistance, isCompanyVerified, listingCompanyName } from '@/lib/utils/listing-display';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -21,6 +21,19 @@ export default function CompareDrawer({
   onClear,
 }: CompareDrawerProps) {
   const [modalOpen, setModalOpen] = useState(false);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const closeModal = () => setModalOpen(false);
+
+  // Pencere açıkken Escape kapatır (seçimi silmez); dinleyici kapanınca/kaldırılınca temizlenir.
+  useEffect(() => {
+    if (!modalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setModalOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    closeBtnRef.current?.focus();
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [modalOpen]);
 
   if (selectedListings.length === 0) return null;
 
@@ -95,8 +108,12 @@ export default function CompareDrawer({
 
       {/* Comparison Modal (Side-by-Side 3 Listings) */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-navy-950/80 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl max-w-5xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-6 bg-navy-950/80 backdrop-blur-sm">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Seçili ilanları yan yana karşılaştır"
+            className="bg-white rounded-2xl max-w-5xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
             {/* Header */}
             <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
               <div>
@@ -109,7 +126,9 @@ export default function CompareDrawer({
               </div>
               <button
                 type="button"
-                onClick={() => setModalOpen(false)}
+                ref={closeBtnRef}
+                aria-label="Kapat"
+                onClick={closeModal}
                 className="p-2 rounded-xl text-slate-400 hover:text-navy-900 hover:bg-slate-200 transition"
               >
                 <X className="w-5 h-5" />
