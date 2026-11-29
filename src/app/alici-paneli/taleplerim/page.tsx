@@ -113,7 +113,7 @@ export default function BuyerQuoteRequestsPage() {
               className="px-5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-black text-xs shadow-md transition flex items-center gap-1.5"
             >
               <Plus className="w-4 h-4" />
-              YENİ TEKLİF TALEBİ AÇ
+              Yeni teklif talebi aç
             </Link>
           </div>
         </div>
@@ -335,11 +335,11 @@ export default function BuyerQuoteRequestsPage() {
                                       <div className="flex items-center justify-end gap-2">
                                         {isAccepted ? (
                                           <span className="px-3 py-1 bg-emerald-600 text-white rounded-lg text-xs font-bold">
-                                            KABUL EDİLDİ
+                                            Kabul edildi
                                           </span>
                                         ) : isRejected ? (
                                           <span className="px-3 py-1 bg-slate-300 text-slate-700 rounded-lg text-xs font-bold">
-                                            REDDEDİLDİ
+                                            Reddedildi
                                           </span>
                                         ) : (
                                           <>

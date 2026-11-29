@@ -57,7 +57,7 @@ export default function BuyerDashboardPage() {
                 Alıcı & Müteahhit Paneli
               </h1>
               <span className="px-2 py-0.5 rounded text-xs font-extrabold bg-navy-800 border border-slate-700 text-orange-400">
-                ALICI
+                Alıcı
               </span>
             </div>
             <p className="text-xs text-slate-300 font-medium mt-0.5">

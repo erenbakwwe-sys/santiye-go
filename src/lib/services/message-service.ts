@@ -29,10 +29,10 @@ function generateUUID(): string {
  * 1. KONUŞMALARI GETİR
  * Canlı sunucu API'si üzerinden oturum açmış kullanıcının konuşmalarını çeker.
  */
-export async function getConversations(userId?: string): Promise<DemoConversation[]> {
+export async function getConversations(_userId?: string): Promise<DemoConversation[]> {
+  // Kimlik sunucuda oturumdan okunur; kullanıcı kimliği adrese yazılmaz.
   try {
-    const queryParam = userId ? `?userId=${encodeURIComponent(userId)}` : '';
-    const res = await fetch(`/api/messages/conversations${queryParam}`, {
+    const res = await fetch('/api/messages/conversations', {
       cache: 'no-store',
     });
 
