@@ -147,9 +147,10 @@ export async function upgradeCompanyPlan(
   companyId: string,
   planId: 'pro' | 'premium',
   billingCycle: 'monthly' | 'yearly' = 'monthly'
-): Promise<{ success: boolean; subscription?: CompanySubscription }> {
+): Promise<{ success: boolean; subscription?: CompanySubscription; message?: string }> {
+  const failMessage = 'Paket yükseltme şu anda gerçekleştirilemedi. Lütfen daha sonra tekrar deneyin.';
   const targetPlan = MEMBERSHIP_PLANS.find((p) => p.id === planId);
-  if (!targetPlan) return { success: false };
+  if (!targetPlan) return { success: false, message: 'Seçilen paket bulunamadı.' };
 
   const durationDays = billingCycle === 'yearly' ? 365 : 30;
   const start = new Date().toISOString();
@@ -172,14 +173,18 @@ export async function upgradeCompanyPlan(
       .select()
       .single();
 
-    if (!error && data) {
-      return { success: true, subscription: data as CompanySubscription };
+    if (error) {
+      console.error('[membership-service] upgradePlan error:', error);
+      return { success: false, message: failMessage };
     }
+    if (!data) {
+      return { success: false, message: failMessage };
+    }
+    return { success: true, subscription: data as CompanySubscription };
   } catch (err) {
-    console.warn('[membership-service] upgradePlan error:', err);
+    console.error('[membership-service] upgradePlan error:', err);
+    return { success: false, message: failMessage };
   }
-
-  return { success: true };
 }
 
 /**

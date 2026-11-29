@@ -18,6 +18,7 @@ import {
 import { CITIES } from '@/lib/mock-data';
 import { createClient } from '@/lib/supabase/client';
 import { uploadCompanyDocument } from '@/lib/services/storage-service';
+import { companyStatus } from '@/lib/utils/company-status';
 
 export default function CompanyProfilePage() {
   const [name, setName] = useState('');
@@ -39,6 +40,7 @@ export default function CompanyProfilePage() {
   const [errorMsg, setErrorMsg] = useState('');
 
   const supabase = createClient();
+  const statusInfo = companyStatus({ verification_status: verificationStatus });
 
   useEffect(() => {
     async function fetchCompanyProfile() {
@@ -101,14 +103,7 @@ export default function CompanyProfilePage() {
             setTaxOffice(comp.tax_office || meta.tax_office || '');
             setTaxPlateUrl(comp.tax_plate_url || comp.tax_document_url || '');
             setSignatureCircularUrl(comp.signature_circular_url || '');
-            let effectiveStatus = comp.verification_status || (comp.is_verified ? 'approved' : 'unverified');
-            try {
-              const verifiedList = JSON.parse(localStorage.getItem('santiyego_verified_companies') || '[]');
-              if (verifiedList.includes(comp.id) || verifiedList.includes(user.id)) {
-                effectiveStatus = 'approved';
-              }
-            } catch {}
-            setVerificationStatus(effectiveStatus);
+            setVerificationStatus(companyStatus(comp).key);
           }
         }
       } catch (err: any) {
@@ -183,15 +178,19 @@ export default function CompanyProfilePage() {
         throw new Error(res.error || 'Belge yüklenemedi.');
       }
 
-      if (type === 'tax') {
-        setTaxPlateUrl(res.url || file.name);
-      } else {
-        setSignatureCircularUrl(res.url || file.name);
-      }
+      const applyLocalUrl = () => {
+        if (type === 'tax') {
+          setTaxPlateUrl(res.url || file.name);
+        } else {
+          setSignatureCircularUrl(res.url || file.name);
+        }
+      };
 
       // Veritabanına kaydet
-      if (user) {
-        await supabase
+      if (!user) {
+        applyLocalUrl();
+      } else {
+        const { error: updateError } = await supabase
           .from('companies')
           .update({
             [type === 'tax' ? 'tax_document_url' : 'signature_circular_url']: res.url || file.name,
@@ -199,7 +198,15 @@ export default function CompanyProfilePage() {
           })
           .eq('user_id', user.id);
 
-        setVerificationStatus('pending');
+        if (updateError) {
+          console.error('Doğrulama talebi kaydedilemedi:', updateError);
+          setErrorMsg(
+            'Belgeniz kaydedilemedi. Lütfen daha sonra tekrar deneyin ya da destek ile iletişime geçin.'
+          );
+        } else {
+          applyLocalUrl();
+          setVerificationStatus('pending');
+        }
       }
     } catch (err: any) {
       setErrorMsg(err.message || 'Belge yüklenirken bir hata oluştu.');
@@ -243,17 +250,17 @@ export default function CompanyProfilePage() {
             {verificationStatus === 'approved' ? (
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 text-xs font-black border border-emerald-200">
                 <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                Doğrulanmış Firma
+                {statusInfo.label}
               </span>
             ) : verificationStatus === 'pending' ? (
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 text-amber-800 text-xs font-black border border-amber-200">
                 <Clock className="w-4 h-4 text-amber-600" />
-                Onay Bekliyor
+                {statusInfo.label}
               </span>
             ) : (
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 text-xs font-black border border-slate-200">
                 <AlertCircle className="w-4 h-4 text-slate-500" />
-                Doğrulanmamış Firma
+                {statusInfo.label}
               </span>
             )}
           </div>
@@ -493,14 +500,14 @@ export default function CompanyProfilePage() {
               }}
               className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 font-bold text-xs transition border border-slate-300"
             >
-              Verilerimi İndir (JSON)
+              Verilerimi indir
             </button>
 
             <button
               type="button"
               onClick={() => {
                 const confirmDelete = window.confirm(
-                  'DİKKAT: Hesabınızı silme talebinde bulunmak üzeresiniz. Tüm aktif ilanlarınız yayından kaldırılacak ve kimlik bilgileriniz anonimleştirilecektir. Onaylıyor musunuz?'
+                  'Dikkat: Hesabınızı silme talebinde bulunmak üzeresiniz. Tüm aktif ilanlarınız yayından kaldırılacak ve kimlik bilgileriniz anonimleştirilecektir. Onaylıyor musunuz?'
                 );
                 if (confirmDelete) {
                   alert('Hesap silme talebiniz KVKK birimimize iletildi. 24 saat içinde işleme alınacaktır.');

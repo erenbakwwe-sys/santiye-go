@@ -20,6 +20,8 @@ import {
 } from '@/lib/services/membership-service';
 import { MembershipPlan, CompanySubscription } from '@/types/database';
 import { createClient } from '@/lib/supabase/client';
+import { isDemoFallbackAllowed } from '@/lib/config/runtime';
+import { showRenewal } from '@/lib/utils/panel-helpers';
 
 export default function CompanyMembershipPage() {
   const [companyId, setCompanyId] = useState<string>('');
@@ -31,6 +33,10 @@ export default function CompanyMembershipPage() {
   const [upgrading, setUpgrading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState('');
+  const [noticeError, setNoticeError] = useState(false);
+
+  // Çevrimiçi ödeme henüz yok: yükseltme düğmeleri yalnız demo/geliştirme modunda etkin.
+  const upgradeEnabled = isDemoFallbackAllowed();
 
   const supabase = createClient();
 
@@ -72,13 +78,20 @@ export default function CompanyMembershipPage() {
 
   const handleUpgrade = async (planId: 'pro' | 'premium') => {
     if (!companyId) return;
+    if (!upgradeEnabled) return;
     setUpgrading(true);
-    await upgradeCompanyPlan(companyId, planId, billingCycle);
+    const res = await upgradeCompanyPlan(companyId, planId, billingCycle);
     setUpgrading(false);
-    setNotice(
-      `Tebrikler! ${planId === 'premium' ? 'Premium Tedarikçi' : 'Profesyonel'} paketine başarıyla geçtiniz.`
-    );
-    loadData(companyId);
+    if (res.success === true) {
+      setNoticeError(false);
+      setNotice(
+        `Tebrikler! ${planId === 'premium' ? 'Premium Tedarikçi' : 'Profesyonel'} paketine başarıyla geçtiniz.`
+      );
+      loadData(companyId);
+    } else {
+      setNoticeError(true);
+      setNotice(res.message || 'Paket yükseltme gerçekleştirilemedi. Lütfen daha sonra tekrar deneyin.');
+    }
     setTimeout(() => setNotice(''), 4000);
   };
 
@@ -110,10 +123,14 @@ export default function CompanyMembershipPage() {
               <span className="px-3 py-1 rounded-full bg-orange-500 text-white text-xs font-black">
                 Mevcut Üyeliğiniz
               </span>
-              <span className="text-slate-400">•</span>
-              <span className="text-xs text-slate-300 font-semibold">
-                Yenilenme: {subscription ? new Date(subscription.current_period_end).toLocaleDateString('tr-TR') : '-'}
-              </span>
+              {showRenewal(currentPlan) && (
+                <>
+                  <span className="text-slate-400">•</span>
+                  <span className="text-xs text-slate-300 font-semibold">
+                    Yenilenme: {subscription ? new Date(subscription.current_period_end).toLocaleDateString('tr-TR') : '-'}
+                  </span>
+                </>
+              )}
             </div>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight flex items-center gap-2">
               <span>{currentPlan.name}</span>
@@ -151,8 +168,18 @@ export default function CompanyMembershipPage() {
         </div>
 
         {notice && (
-          <div className="p-4 bg-emerald-50 border-2 border-emerald-500 text-emerald-900 rounded-2xl flex items-center gap-3 text-xs sm:text-sm shadow-md">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+          <div
+            className={`p-4 border-2 rounded-2xl flex items-center gap-3 text-xs sm:text-sm shadow-md ${
+              noticeError
+                ? 'bg-red-50 border-red-500 text-red-900'
+                : 'bg-emerald-50 border-emerald-500 text-emerald-900'
+            }`}
+          >
+            {noticeError ? (
+              <AlertCircle className="w-5 h-5 text-red-600 shrink-0" />
+            ) : (
+              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+            )}
             <span className="font-bold">{notice}</span>
           </div>
         )}
@@ -187,6 +214,12 @@ export default function CompanyMembershipPage() {
           </span>
         </div>
 
+        {!upgradeEnabled && (
+          <p className="text-xs font-semibold text-slate-500 text-center">
+            Paket yükseltme çevrimiçi ödeme açıldığında etkinleşecek.
+          </p>
+        )}
+
         {/* Pricing Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {MEMBERSHIP_PLANS.map((plan) => {
@@ -210,7 +243,7 @@ export default function CompanyMembershipPage() {
                     </span>
                     {isCurrent && (
                       <span className="px-2 py-0.5 rounded bg-orange-100 text-orange-800 text-xs font-black">
-                        AKTİF PAKETİNİZ
+                        Aktif paketiniz
                       </span>
                     )}
                   </div>
@@ -280,12 +313,14 @@ export default function CompanyMembershipPage() {
                   ) : (
                     <button
                       type="button"
-                      disabled={upgrading}
+                      disabled={upgrading || !upgradeEnabled}
                       onClick={() => handleUpgrade(plan.id as 'pro' | 'premium')}
-                      className="w-full py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-black text-xs shadow-md transition flex items-center justify-center gap-1.5"
+                      className="w-full py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-black text-xs shadow-md transition flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-orange-500"
                     >
                       <Sparkles className="w-4 h-4" />
-                      <span>{upgrading ? 'İşleniyor...' : 'Bu Pakete Yükselt'}</span>
+                      <span>
+                        {!upgradeEnabled ? 'Yakında' : upgrading ? 'İşleniyor...' : 'Bu Pakete Yükselt'}
+                      </span>
                     </button>
                   )}
                 </div>
