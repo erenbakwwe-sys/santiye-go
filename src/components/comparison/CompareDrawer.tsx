@@ -24,16 +24,23 @@ export default function CompareDrawer({
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const closeModal = () => setModalOpen(false);
 
+  const hasSelection = selectedListings.length > 0;
+
+  // Seçim boşalınca pencere durumu sıfırlanır; sonraki seçimde kendiliğinden açılmaz.
+  useEffect(() => {
+    if (!hasSelection) setModalOpen(false);
+  }, [hasSelection]);
+
   // Pencere açıkken Escape kapatır (seçimi silmez); dinleyici kapanınca/kaldırılınca temizlenir.
   useEffect(() => {
-    if (!modalOpen) return;
+    if (!modalOpen || !hasSelection) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setModalOpen(false);
     };
     document.addEventListener('keydown', onKeyDown);
     closeBtnRef.current?.focus();
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [modalOpen]);
+  }, [modalOpen, hasSelection]);
 
   if (selectedListings.length === 0) return null;
 

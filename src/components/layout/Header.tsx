@@ -154,11 +154,9 @@ export default function Header() {
 
   const iconBtn =
     'relative p-2 rounded-md text-slate-600 hover:text-navy-900 hover:bg-slate-100 transition-colors';
-  // Masaüstü: ikon + altında yazı (yalnızca ikona bakarak ne işe yaradığını tahmin ettirmemek için)
+  // Masaüstü eylem düğmeleri: yalnız simge (adları title ve aria-label olarak duruyor)
   const labeledBtn =
     'relative flex flex-col items-center justify-center gap-1 min-w-10 min-h-10 px-2 py-1.5 rounded-md text-slate-700 hover:text-navy-900 hover:bg-slate-100 transition-colors';
-  // Dar masaüstünde yer kalmadığında yalnızca ikon (yazı title ve aria-label olarak duruyor)
-  const btnLabel = 'hidden text-xs font-medium leading-none';
   const badge =
     'absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-orange-500 text-white text-xs font-semibold leading-4 text-center';
 
@@ -215,7 +213,7 @@ export default function Header() {
                 Firmanızı ekleyin
               </Link>
             )}
-            <Link href="/nasil-kullanilir" className="text-white hover:text-white transition-colors">
+            <Link href="/nasil-kullanilir" className="text-white hover:text-slate-200 transition-colors">
               Yardım / Nasıl kullanılır?
             </Link>
           </div>
@@ -239,6 +237,8 @@ export default function Header() {
             </nav>
           </div>
 
+          {/* Sağ taraf tek grup: masaüstü eylemler + menü düğmesi */}
+          <div className="flex items-center gap-2 shrink-0">
           {/* Masaüstü eylemler */}
           <div className="hidden md:flex items-center gap-1 whitespace-nowrap shrink-0">
             <Link
@@ -248,7 +248,6 @@ export default function Header() {
               aria-label="Mesajlar"
             >
               <MessageSquare className="w-5 h-5" strokeWidth={1.75} />
-              <span className={btnLabel}>Mesajlar</span>
               {unreadMessagesCount > 0 && <span className={badge}>{unreadMessagesCount}</span>}
             </Link>
 
@@ -262,7 +261,6 @@ export default function Header() {
                 aria-expanded={notifDropdownOpen}
               >
                 <Bell className="w-5 h-5" strokeWidth={1.75} />
-                <span className={btnLabel}>Bildirimler</span>
                 {unreadNotifsCount > 0 && (
                   <span className={badge}>{unreadNotifsCount > 9 ? '9+' : unreadNotifsCount}</span>
                 )}
@@ -334,7 +332,6 @@ export default function Header() {
               aria-label="Favorilerim"
             >
               <Heart className="w-5 h-5" strokeWidth={1.75} />
-              <span className={btnLabel}>Favorilerim</span>
             </Link>
 
             <div className="w-px h-6 bg-slate-200 mx-2" />
@@ -360,7 +357,6 @@ export default function Header() {
                   aria-label="Çıkış yap"
                 >
                   <LogOut className="w-4 h-4" strokeWidth={1.75} />
-                  <span className="ml-1.5 text-sm font-medium hidden">Çıkış</span>
                 </button>
               </div>
             ) : (
@@ -400,11 +396,12 @@ export default function Header() {
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
           </div>
+          </div>
         </div>
       </div>
 
       {mobileMenuOpen && (
-        <div className="xl:hidden border-t border-slate-200 bg-white max-h-[calc(100vh-64px)] overflow-y-auto">
+        <div className="xl:hidden border-t border-slate-200 bg-white max-h-[calc(100vh-64px)] md:max-h-[calc(100vh-108px)] overflow-y-auto">
           <nav className="px-4 py-2 divide-y divide-slate-100 text-base">
             {[...primaryNav, ...secondaryNav].map((item) => (
               <Link
