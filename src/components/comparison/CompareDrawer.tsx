@@ -85,6 +85,7 @@ export default function CompareDrawer({
                 onClick={() => onRemove(l.id)}
                 className="absolute inset-0 bg-red-600/80 text-white opacity-0 group-hover:opacity-100 flex items-center justify-center text-xs font-black transition-opacity"
                 title="Kaldır"
+                aria-label="Karşılaştırmadan çıkar"
               >
                 ✕
               </button>
@@ -99,6 +100,7 @@ export default function CompareDrawer({
             onClick={onClear}
             className="p-1.5 text-slate-400 hover:text-white text-xs transition"
             title="Tümünü Temizle"
+            aria-label="Tümünü temizle"
           >
             <Trash2 className="w-4 h-4" />
           </button>

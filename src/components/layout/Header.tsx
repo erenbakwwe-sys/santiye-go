@@ -401,7 +401,7 @@ export default function Header() {
       </div>
 
       {mobileMenuOpen && (
-        <div className="xl:hidden border-t border-slate-200 bg-white max-h-[calc(100vh-64px)] md:max-h-[calc(100vh-108px)] overflow-y-auto">
+        <div className="xl:hidden border-t border-slate-200 bg-white max-h-[calc(100vh-64px-60px-env(safe-area-inset-bottom))] md:max-h-[calc(100vh-108px)] overflow-y-auto">
           <nav className="px-4 py-2 divide-y divide-slate-100 text-base">
             {[...primaryNav, ...secondaryNav].map((item) => (
               <Link
