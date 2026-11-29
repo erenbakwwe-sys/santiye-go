@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { toggleCompareId } from '@/lib/utils/compare-selection';
 import { useSearchParams, useRouter } from 'next/navigation';
 import {
   Search,
@@ -114,6 +115,16 @@ export default function SearchClient() {
 
   // Compare Selected State (Max 3)
   const [compareIds, setCompareIds] = useState<string[]>([]);
+  // Hızlı art arda işlemde render beklenmeden en güncel seçimi okumak için ref (efektle state'e eşitlenir).
+  const compareIdsRef = useRef<string[]>(compareIds);
+  useEffect(() => {
+    compareIdsRef.current = compareIds;
+  }, [compareIds]);
+  // Seçimi değiştiren her yol ref'i ve state'i AYNI anda günceller.
+  const applyCompareIds = (next: string[]) => {
+    compareIdsRef.current = next;
+    setCompareIds(next);
+  };
 
   // Sync with searchParams
   useEffect(() => {
@@ -305,21 +316,19 @@ export default function SearchClient() {
     setTransportIncluded(false);
     setCoords(null);
     setLocationLabel('');
-    setCompareIds([]);
+    applyCompareIds([]);
     router.push('/ilanlar');
   };
 
   // Compare Toggle handler (Max 3)
+  // Karar saf fonksiyonda, uyarı güncelleyicinin DIŞINDA (StrictMode çift çağrısından etkilenmez).
   const handleToggleCompare = (id: string) => {
-    if (compareIds.includes(id)) {
-      setCompareIds(compareIds.filter((item) => item !== id));
-    } else {
-      if (compareIds.length >= 3) {
-        setNotice('En fazla 3 ilanı aynı anda karşılaştırabilirsiniz.');
-        return;
-      }
-      setCompareIds([...compareIds, id]);
+    const { next, limitHit } = toggleCompareId(compareIdsRef.current, id);
+    if (limitHit) {
+      setNotice('En fazla 3 ilanı aynı anda karşılaştırabilirsiniz.');
+      return;
     }
+    applyCompareIds(next);
   };
 
   // Seçili ilanlar sayfada gösterilen TÜM ilanlardan (sponsorlu + organik) kurulur; aynı id tek kez.
@@ -977,7 +986,7 @@ export default function SearchClient() {
       <CompareDrawer
         selectedListings={selectedCompareListings}
         onRemove={handleToggleCompare}
-        onClear={() => setCompareIds([])}
+        onClear={() => applyCompareIds([])}
       />
 
       {/* Mobile Drawer Filter Modal */}
