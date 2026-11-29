@@ -1,12 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { serverGetConversations } from '@/lib/services/server-message-store';
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
-    const { searchParams } = new URL(request.url);
-    const userId = searchParams.get('userId') || undefined;
-
-    const conversations = await serverGetConversations(userId);
+    const conversations = await serverGetConversations();
     return NextResponse.json({ success: true, conversations });
   } catch (err: any) {
     console.error('[API conversations] error:', err);

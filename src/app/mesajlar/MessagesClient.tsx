@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { formatMessageTime } from '@/lib/utils/message-time';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   MessageSquare,
@@ -299,19 +300,41 @@ export default function MessagesClient() {
       }
     }, 4000);
 
-    const convInterval = setInterval(async () => {
-      try {
-        const updatedConvs = await getConversations(currentUserId);
-        setConversations(updatedConvs);
-      } catch {}
-    }, 8000);
-
     return () => {
       supabase.removeChannel(channel);
       clearInterval(msgInterval);
-      clearInterval(convInterval);
     };
   }, [selectedConvId, currentUserId]);
+
+  // Konuşma listesi yedek yoklaması: yalnız kullanıcıya bağlı (konuşma seçince sıfırlanmaz).
+  useEffect(() => {
+    if (!currentUserId) return;
+    let active = true;
+
+    const refreshConversations = async () => {
+      try {
+        const updatedConvs = await getConversations(currentUserId);
+        if (active) setConversations(updatedConvs);
+      } catch {}
+    };
+
+    const convInterval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      refreshConversations();
+    }, 30000);
+
+    // Sekmeye dönünce bayat kalmasın: bir kez yenile.
+    const onVisibility = () => {
+      if (!document.hidden) refreshConversations();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      active = false;
+      clearInterval(convInterval);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [currentUserId]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -611,10 +634,7 @@ export default function MessagesClient() {
                         </div>
                         {conv.last_message_at && (
                           <span className="text-xs text-slate-400 shrink-0">
-                            {new Date(conv.last_message_at).toLocaleTimeString('tr-TR', {
-                              hour: '2-digit',
-                              minute: '2-digit',
-                            })}
+                            {formatMessageTime(conv.last_message_at, new Date())}
                           </span>
                         )}
                       </div>
@@ -837,10 +857,7 @@ export default function MessagesClient() {
                               }`}
                             >
                               <span>
-                                {new Date(m.created_at).toLocaleTimeString('tr-TR', {
-                                  hour: '2-digit',
-                                  minute: '2-digit',
-                                })}
+                                {formatMessageTime(m.created_at, new Date())}
                               </span>
                               {isMe && (
                                 <span>
@@ -953,7 +970,7 @@ export default function MessagesClient() {
                     className="p-2.5 sm:px-5 sm:py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs sm:text-sm transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2 shadow-sm"
                   >
                     <Send className="w-4 h-4" />
-                    <span className="hidden sm:inline">{isSending ? 'GÖNDERİLİYOR...' : 'GÖNDER'}</span>
+                    <span className="hidden sm:inline">{isSending ? 'Gönderiliyor...' : 'Gönder'}</span>
                   </button>
                 </form>
               </>

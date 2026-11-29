@@ -17,6 +17,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import Logo from '@/components/brand/Logo';
+import { postListingHref } from '@/lib/utils/nav-links';
 import { createClient } from '@/lib/supabase/client';
 import { Profile, Notification } from '@/types/database';
 import { getActiveProfile, logoutUser } from '@/lib/services/auth-service';
@@ -367,7 +368,7 @@ export default function Header() {
             )}
 
             <Link
-              href={profile?.role === 'company' ? '/firma-paneli/yeni-ilan' : '/giris?redirect=/firma-paneli/yeni-ilan'}
+              href={postListingHref(profile)}
               className="ml-2 btn-primary"
             >
               <Plus className="w-4 h-4" strokeWidth={2.25} />
