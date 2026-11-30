@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, Suspense } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -54,6 +54,20 @@ function RegisterForm() {
   const [successMsg, setSuccessMsg] = useState('');
 
   const supabase = createClient();
+
+  // Zaten giriş yapmış kullanıcı (ör. alıcı "İlan Ver"e bastı): formu değil, açıklamayı göster.
+  const [loggedInEmail, setLoggedInEmail] = useState<string | null>(null);
+  const fromPostListing = searchParams.get('neden') === 'ilan-ver';
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setLoggedInEmail(data.user?.email ?? null)).catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleSignOutForCompany = async () => {
+    await supabase.auth.signOut().catch(() => undefined);
+    setLoggedInEmail(null);
+    setRole('company');
+  };
 
   // Şifre Gücü Denetimi
   const isPasswordValid =
@@ -269,6 +283,29 @@ function RegisterForm() {
           </div>
         )}
 
+        {loggedInEmail ? (
+          <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl space-y-3 text-sm text-amber-900">
+            <p className="font-bold">
+              {fromPostListing ? 'İlan vermek için firma hesabı gerekir.' : 'Zaten giriş yapmış durumdasınız.'}
+            </p>
+            <p className="text-xs leading-relaxed">
+              Şu an <span className="font-semibold">{loggedInEmail}</span> hesabıyla giriş yaptınız. Alıcı hesabıyla ilan
+              verilemez; ilan yalnız tedarikçi / firma hesabından verilir. Firma hesabı ayrı bir e-posta adresiyle açılır.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <button
+                type="button"
+                onClick={handleSignOutForCompany}
+                className="px-4 py-2.5 rounded-xl bg-navy-900 text-white text-xs font-bold"
+              >
+                Çıkış yap ve firma hesabı aç
+              </button>
+              <Link href="/alici-paneli" className="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-center text-navy-900">
+                Panelime dön
+              </Link>
+            </div>
+          </div>
+        ) : (
         <form onSubmit={handleRegister} className="space-y-4">
           {/* Ad Soyad */}
           <div>
@@ -490,6 +527,7 @@ function RegisterForm() {
             )}
           </button>
         </form>
+        )}
 
         <div className="text-center pt-2 text-xs text-slate-500">
           Zaten bir hesabınız var mı?{' '}

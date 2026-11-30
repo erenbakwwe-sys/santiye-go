@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { Conversation, Message } from '@/types/database';
-import { sanitizeContent, MaskDetectedType } from '@/lib/security/contact-masker';
+import { sanitizeContent, maskSplitPhone, MaskDetectedType } from '@/lib/security/contact-masker';
 
 export interface ServerConversation extends Conversation {
   seller_id?: string;
@@ -281,10 +281,37 @@ export async function serverSendMessage({
     throw new Error('Mesaj göndermek için oturum açmalısınız.');
   }
 
+  // İletişim bilgisi koruması (veritabanı da ayrıca maskeler):
+  // 1) parça parça yazılan numaralar – gönderenin son 10 dakikadaki mesajlarıyla birlikte bakılır
+  // 2) sabit hat, 0850 ve yabancı numaralar dahil tek mesaj taraması
+  let outgoing = body ? body.trim() : '';
+  let appMasked = false;
+  if (outgoing) {
+    const { data: recent } = await supabase
+      .from('messages')
+      .select('content, created_at')
+      .eq('conversation_id', conversationId)
+      .eq('sender_id', user.id)
+      .gte('created_at', new Date(Date.now() - 10 * 60 * 1000).toISOString())
+      .order('created_at', { ascending: false })
+      .limit(3);
+    const previous = (recent || []).map((r: any) => String(r.content || '')).reverse();
+    const split = maskSplitPhone(previous, outgoing);
+    if (split.isMasked) {
+      outgoing = split.text;
+      appMasked = true;
+    }
+    const single = sanitizeContent(outgoing);
+    if (single.isMasked) {
+      outgoing = single.sanitizedText;
+      appMasked = true;
+    }
+  }
+
   // Atomik veritabanı RPC fonksiyonunu çağır
   const { data: rpcRes, error: rpcError } = await supabase.rpc('send_message_rpc', {
     p_conversation_id: conversationId,
-    p_content: body ? body.trim() : '',
+    p_content: outgoing,
     p_attachment_url: attachmentUrl || null,
     p_client_message_id: clientMessageId || null,
   });
@@ -311,8 +338,12 @@ export async function serverSendMessage({
   return {
     success: true,
     message: formattedMsg,
-    isMasked: rpcRes?.is_masked,
-    infoNotice: rpcRes?.info_notice,
+    isMasked: Boolean(rpcRes?.is_masked) || appMasked,
+    infoNotice:
+      rpcRes?.info_notice ||
+      (appMasked
+        ? 'İletişim bilgisi tespit edildi ve maskelendi. Teklif onaylandıktan sonra bilgiler her iki tarafa otomatik paylaşılacaktır.'
+        : undefined),
   };
 }
 
