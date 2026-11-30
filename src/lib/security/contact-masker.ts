@@ -259,6 +259,21 @@ export function sanitizeContent(
     }
   }
 
+  // C. Türkiye sabit hat ve 0850 numaraları (0212 555 44 33, +90 (312) 444 55 66, 0850 222 33 44)
+  //    Yanlış alarm olmaması için başta 0 / +90 / 0090 şarttır.
+  const landlineRegex = /(?:\+\s*90|0090|\b0)[\s.-]*\(?\s*(?:[2-4][0-9]{2}|850)\s*\)?[\s.-]*[0-9]{3}[\s.-]*[0-9]{2}[\s.-]*[0-9]{2}\b/g;
+  if (landlineRegex.test(result)) {
+    if (!detectedTypes.includes('phone')) detectedTypes.push('phone');
+    result = result.replace(landlineRegex, MASK_LABEL);
+  }
+
+  // D. Yabancı numaralar: "+" veya "00" ile başlayan, ülke kodu dahil en az 9 rakam (+49 171 2345678, 0044 20 7946 0958)
+  const internationalRegex = /(?:\+|\b00)(?!90)[1-9](?:[\s.\-()]*[0-9]){8,14}\b/g;
+  if (internationalRegex.test(result)) {
+    if (!detectedTypes.includes('phone')) detectedTypes.push('phone');
+    result = result.replace(internationalRegex, MASK_LABEL);
+  }
+
   // Yan yana gelen mükerrer maske etiketlerini temizle: "[iletişim bilgisi gizlendi] [iletişim bilgisi gizlendi]" -> "[iletişim bilgisi gizlendi]"
   result = result.replace(/(\[iletişim bilgisi gizlendi\]\s*)+/gi, '[iletişim bilgisi gizlendi] ');
   result = result.trim();
@@ -273,4 +288,50 @@ export function sanitizeContent(
       ? 'İletişim bilgileri teklif/rezervasyon onaylandıktan sonra otomatik paylaşılır.'
       : undefined,
   };
+}
+
+
+// ---------------------------------------------------------------------------
+// PARÇA PARÇA GÖNDERİLEN NUMARALAR
+// "0532" bir mesajda, "123 45 67" sonraki mesajda yazılırsa tek tek bakınca numara görünmez.
+// Gönderenin aynı konuşmadaki son mesajlarının SONUNDAKİ rakamlarla yeni mesajın BAŞINDAKİ
+// rakamlar birleştirilir; birlikte tam bir telefon numarası oluşuyorsa yeni parça gizlenir.
+// ---------------------------------------------------------------------------
+
+const MASK = '[iletişim bilgisi gizlendi]';
+
+/** Rakam dizisi tam bir Türkiye cep / sabit hat / 0850 numarası mı? */
+export function isPhoneDigits(digits: string): boolean {
+  let d = digits.replace(/[^0-9]/g, '');
+  if (d.startsWith('0090')) d = '0' + d.slice(4);
+  else if (d.startsWith('90') && d.length === 12) d = '0' + d.slice(2);
+  return /^0?5[0-9]{9}$/.test(d) || /^0(?:[2-4][0-9]{2}|850)[0-9]{7}$/.test(d);
+}
+
+function trailingDigitRun(text: string): string {
+  const m = (text || '').match(/\+?[0-9][0-9\s._\/()-]*$/);
+  return m ? m[0].replace(/[^0-9]/g, '') : '';
+}
+
+const LEADING_RUN = /^\s*\+?[0-9](?:[0-9\s._\/()-]*[0-9])?/;
+
+/**
+ * @param previousTexts gönderenin aynı konuşmadaki son mesajları (eskiden yeniye), örn. son 10 dakika
+ * @param nextText gönderilmek üzere olan mesaj
+ */
+export function maskSplitPhone(previousTexts: string[], nextText: string): { isMasked: boolean; text: string } {
+  const lead = (nextText || '').match(LEADING_RUN);
+  if (!lead) return { isMasked: false, text: nextText };
+  let combined = lead[0].replace(/[^0-9]/g, '');
+  for (let i = previousTexts.length - 1, n = 0; i >= 0 && n < 3; i--, n++) {
+    const run = trailingDigitRun(previousTexts[i]);
+    if (!run) break;
+    combined = run + combined;
+    if (isPhoneDigits(combined)) {
+      return { isMasked: true, text: nextText.replace(LEADING_RUN, MASK) };
+    }
+    // Önceki mesaj yalnız rakamdan oluşmuyorsa daha geriye gidilmez.
+    if (previousTexts[i].replace(/[0-9\s._\/()+-]/g, '').length > 0) break;
+  }
+  return { isMasked: false, text: nextText };
 }

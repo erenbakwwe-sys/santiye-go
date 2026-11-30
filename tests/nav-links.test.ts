@@ -12,12 +12,12 @@ test('firma → yeni ilan', () => {
 });
 
 test('alıcı → firma hesabı açma', () => {
-  assert.equal(postListingHref({ role: 'buyer' }), '/kayit?role=company');
+  assert.equal(postListingHref({ role: 'buyer' }), '/kayit?role=company&neden=ilan-ver');
 });
 
 test('rol yok/boş → firma hesabı açma', () => {
-  assert.equal(postListingHref({ role: null }), '/kayit?role=company');
-  assert.equal(postListingHref({}), '/kayit?role=company');
+  assert.equal(postListingHref({ role: null }), '/kayit?role=company&neden=ilan-ver');
+  assert.equal(postListingHref({}), '/kayit?role=company&neden=ilan-ver');
 });
 
 test('yönetici rolleri → /admin', () => {

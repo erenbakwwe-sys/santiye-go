@@ -132,6 +132,15 @@ export const TEST_CASES: TestCase[] = [
   { id: 108, category: 'keyword', input: 'Lütfen t.me/santiye_kanal grubuna katılın', expectedMasked: true, description: 't.me linki' },
   { id: 109, category: 'false_positive_safe', input: 'Bom uzunluğu 36 mt, sepet kapasitesi 250 kg.', expectedMasked: false, description: 'Sepet kg ve mt' },
   { id: 110, category: 'false_positive_safe', input: 'Kule vinç 60 metre yükseklik, 2.5 ton uç kaldırma.', expectedMasked: false, description: 'Kule vinç teknik değerleri' },
+  // --- GRUP 7: SABİT HAT VE YABANCI NUMARALAR ---
+  { id: 201, category: 'phone_real', input: 'Ofis: 0212 555 44 33', expectedMasked: true, description: 'İstanbul sabit hat' },
+  { id: 202, category: 'phone_real', input: 'Bizi +90 (312) 444 55 66 dan arayın', expectedMasked: true, description: '+90 parantezli sabit hat' },
+  { id: 203, category: 'phone_real', input: 'Çağrı merkezi 0850 222 33 44', expectedMasked: true, description: '0850 numarası' },
+  { id: 204, category: 'phone_real', input: '02165554433 numaralı hat', expectedMasked: true, description: 'Bitişik sabit hat' },
+  { id: 205, category: 'phone_real', input: 'Almanya: +49 171 2345678', expectedMasked: true, description: 'Alman cep numarası' },
+  { id: 206, category: 'phone_real', input: 'UK ofis 0044 20 7946 0958', expectedMasked: true, description: '00 ile yabancı numara' },
+  { id: 207, category: 'false_positive_safe', input: 'Teklif 212.500 TL, teslim 15.11.2026.', expectedMasked: false, description: 'Fiyat ve tarih sabit hat sanılmamalı' },
+  { id: 208, category: 'false_positive_safe', input: 'Seri no 0312 adet sayımı', expectedMasked: false, description: 'Kısa 0312 numara değildir' },
 ];
 
 /**
