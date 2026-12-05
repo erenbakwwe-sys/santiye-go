@@ -41,6 +41,8 @@ export default function GlobalError({
             {error.digest && <p>Hata kodu: <code>{error.digest}</code></p>}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
               <button type="button" style={action} onClick={reset}>Tekrar dene</button>
+              {/* Force a fresh document request rather than using the failed App Router. */}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
               <a style={action} href="/">Ana sayfayı aç</a>
             </div>
           </section>
