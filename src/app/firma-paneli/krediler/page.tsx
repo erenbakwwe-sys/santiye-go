@@ -1,5 +1,6 @@
 'use client';
 
+import { isPaymentlessMode } from '@/lib/paymentless-mode';
 import { withDemoModuleGate } from '@/components/common/DemoModuleGate';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -221,6 +222,7 @@ function CompanyCreditsPage() {
         </div>
 
         {/* Credit Packages Section */}
+        {!isPaymentlessMode() && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
@@ -286,6 +288,7 @@ function CompanyCreditsPage() {
             })}
           </div>
         </div>
+        )}
 
         {/* Immutable Ledger Table (Değiştirilemez Defter) */}
         <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
@@ -458,7 +461,7 @@ function CompanyCreditsPage() {
         <PushNotificationManager />
 
         {/* Purchase Confirmation Modal (Test / Sandbox iyzico) */}
-        {selectedPkg && (
+        {!isPaymentlessMode() && selectedPkg && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/75 backdrop-blur-sm">
             <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
