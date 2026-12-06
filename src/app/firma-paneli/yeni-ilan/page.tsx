@@ -30,7 +30,7 @@ import { uploadListingPhoto, deleteListingPhoto } from '@/lib/services/storage-s
 import { createClient } from '@/lib/supabase/client';
 import { sanitizeContent } from '@/lib/security/contact-masker';
 import { getActiveProfile } from '@/lib/services/auth-service';
-import { listingToFormValues, toListingUpdate } from '@/lib/utils/listing-edit';
+import { listingToFormValues, toCopyValues, toListingUpdate } from '@/lib/utils/listing-edit';
 
 const STEPS = ['Tür', 'Bilgiler', 'Fiyat', 'Konum', 'Fotoğraflar'];
 
@@ -131,21 +131,26 @@ export default function NewListingPage() {
   const [editId, setEditId] = useState<string | null>(null);
   const [editLoadError, setEditLoadError] = useState('');
   const [editOriginalStatus, setEditOriginalStatus] = useState('');
+  const [isCopy, setIsCopy] = useState(false);
   const [loadedCoords, setLoadedCoords] = useState<{ lat: number; lng: number } | null>(null);
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get('edit');
+    const params = new URLSearchParams(window.location.search);
+    const editParam = params.get('edit');
+    const id = editParam || params.get('copy');
     if (!id) return;
-    setEditId(id);
+    const copying = !editParam;
+    if (copying) setIsCopy(true);
+    else setEditId(id);
     let cancelled = false;
     (async () => {
       const { data, error } = await supabase.from('listings').select('*').eq('id', id).maybeSingle();
       if (cancelled) return;
       if (error || !data) {
-        setEditLoadError('Düzenlenecek ilan bulunamadı. Firma panelinize dönüp tekrar deneyin.');
+        setEditLoadError(`${copying ? 'Kopyalanacak' : 'Düzenlenecek'} ilan bulunamadı. Firma panelinize dönüp tekrar deneyin.`);
         return;
       }
-      setEditOriginalStatus(String(data.status || ''));
-      const v = listingToFormValues(data);
+      if (!copying) setEditOriginalStatus(String(data.status || ''));
+      const v = copying ? toCopyValues(listingToFormValues(data)) : listingToFormValues(data);
       setTitle(v.title);
       setDescription(v.description);
       setCategoryId(v.categoryId);
@@ -523,6 +528,12 @@ export default function NewListingPage() {
               yer alır. Gelen mesajlar ve teklif talepleri size düşer. Yayınlamadan önce tedarikçiden fiyat ve
               müsaitlik teyidi almanızı öneririz.
             </p>
+          </div>
+        )}
+
+        {isCopy && !editLoadError && (
+          <div className="p-4 bg-sky-50 border border-sky-200 text-sky-800 text-sm rounded-xl">
+            Mevcut ilanınızın kopyası açıldı. Farklı olan yerleri değiştirip kaydedin; yeni ilan olarak eklenir, eski ilanınız değişmez.
           </div>
         )}
 

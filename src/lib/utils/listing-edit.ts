@@ -41,6 +41,13 @@ export function listingToFormValues(row: Row) {
   };
 }
 
+// "Kopyala": aynı ilan yeni ilan olarak açılır; karışmasın diye başlığa (kopya) eklenir.
+export function toCopyValues<T extends { title: string }>(values: T): T {
+  const t = values.title.trim();
+  if (!t || t.endsWith('(kopya)')) return values;
+  return { ...values, title: `${t} (kopya)` };
+}
+
 export function toListingUpdate(data: Row, originalStatus?: string): Row {
   const { company_id: _c, slug: _s, status: _st, is_demo: _d, ...rest } = data;
   // Reddedilen ilan düzeltilince yeniden yönetici onayına düşer (DB kuralı bu geçişe izin veriyor).

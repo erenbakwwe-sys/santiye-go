@@ -20,6 +20,7 @@ import {
   AlertCircle,
   ShieldCheck,
   FileCheck2,
+  Copy,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { Listing } from '@/types/database';
@@ -530,6 +531,13 @@ export default function CompanyDashboardPage() {
                         title="Düzenle"
                       >
                         <Edit className="w-4 h-4" />
+                      </Link>
+                      <Link
+                        href={`/firma-paneli/yeni-ilan?copy=${l.id}`}
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-sky-600 hover:bg-slate-100 inline-block"
+                        title="Kopyala (benzer ilan ekle)"
+                      >
+                        <Copy className="w-4 h-4" />
                       </Link>
                       <button
                         onClick={() => handleDeleteListing(l.id)}
