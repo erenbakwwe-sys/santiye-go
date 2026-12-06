@@ -9,6 +9,7 @@ import { Profile, Company, UserRole } from '@/types/database';
 import { sendPhoneOtp, verifyPhoneOtp } from './sms-service';
 import { sendEmailVerification } from './email-service';
 import { canUseCachedProfile } from '@/lib/utils/session-guards';
+import { friendlyLoginError } from '@/lib/utils/login-error';
 
 export interface LocalAuthUser {
   id: string;
@@ -330,7 +331,7 @@ export async function loginUser(
       });
 
       if (error) {
-        return { success: false, error: 'E-posta veya şifre hatalı. Lütfen bilgilerinizi kontrol ediniz.' };
+        return { success: false, error: friendlyLoginError(error) };
       }
 
       if (data?.user) {
