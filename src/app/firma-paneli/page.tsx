@@ -24,6 +24,8 @@ import {
 import { createClient } from '@/lib/supabase/client';
 import { Listing } from '@/types/database';
 import { companyStatus } from '@/lib/utils/company-status';
+import { countUnansweredRequests } from '@/lib/utils/quote-count';
+import { getCompanyQuoteRequests } from '@/lib/services/quote-service';
 
 export default function CompanyDashboardPage() {
   const router = useRouter();
@@ -137,9 +139,8 @@ export default function CompanyDashboardPage() {
           setListings(combinedListings);
 
           // 3. Gelen Teklif Talepleri & Rezervasyon Sayıları
-          const { count: quoteCount } = await supabase
-            .from('quote_requests')
-            .select('*', { count: 'exact', head: true });
+          // Talepler sayfasıyla aynı kaynak: yalnız bu firmaya iletilen, yanıt bekleyen talepler
+          const quoteCount = countUnansweredRequests(await getCompanyQuoteRequests(comp.id));
 
           const { count: bookingCount } = await supabase
             .from('bookings')
@@ -297,7 +298,7 @@ export default function CompanyDashboardPage() {
             Gelen Talepler
           </div>
           <h3 className="font-extrabold text-navy-900 text-base group-hover:text-orange-600 transition">
-            Teklif Talepleri {stats.pendingQuotes > 0 ? `(${stats.pendingQuotes})` : ''}
+            Teklif Talepleri {stats.pendingQuotes > 0 ? `(${stats.pendingQuotes} bekliyor)` : ''}
           </h3>
           <p className="text-xs text-slate-500">
             Şantiyelerden gelen iş teklifi taleplerine tek tıkla fiyat verin.
