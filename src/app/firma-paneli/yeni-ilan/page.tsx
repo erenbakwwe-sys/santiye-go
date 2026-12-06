@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { validateListingStep, firstInvalidStep } from '@/lib/utils/listing-steps';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -232,11 +233,8 @@ export default function NewListingPage() {
   const [step, setStep] = useState(0);
   const [stepError, setStepError] = useState('');
 
-  const validateStep = (i: number): string => {
-    if (i === 0 && !categoryId) return 'Lütfen ilanınızın kategorisini seçin.';
-    if (i === 1 && !title.trim()) return 'Lütfen ilanınıza bir başlık yazın.';
-    return '';
-  };
+  const stepFields = { categoryId: categoryId ? String(categoryId) : '', title, description, listingType, priceDaily, priceSale };
+  const validateStep = (i: number): string => validateListingStep(i, stepFields);
 
   const goNext = () => {
     const err = validateStep(step);
@@ -261,14 +259,12 @@ export default function NewListingPage() {
     }
     setImageError('');
 
-    if (!categoryId) {
-      setStep(0);
-      setStepError('Lütfen ilanınızın kategorisini seçin.');
-      return;
-    }
-    if (!title.trim()) {
-      setStep(1);
-      setStepError('Lütfen ilanınıza bir başlık yazın.');
+    // Eksik zorunlu alan varsa o adıma geri götür (fiyatsız ilan yayınlanmasın).
+    const invalid = firstInvalidStep(stepFields, STEPS.length);
+    if (invalid) {
+      setStep(invalid.step);
+      setStepError(invalid.message);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
