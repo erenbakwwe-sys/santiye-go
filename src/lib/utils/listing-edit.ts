@@ -41,7 +41,9 @@ export function listingToFormValues(row: Row) {
   };
 }
 
-export function toListingUpdate(data: Row): Row {
+export function toListingUpdate(data: Row, originalStatus?: string): Row {
   const { company_id: _c, slug: _s, status: _st, is_demo: _d, ...rest } = data;
+  // Reddedilen ilan düzeltilince yeniden yönetici onayına düşer (DB kuralı bu geçişe izin veriyor).
+  if (originalStatus === 'rejected') return { ...rest, status: 'pending_approval' };
   return rest;
 }
