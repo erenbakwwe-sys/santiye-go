@@ -24,6 +24,7 @@ import {
 import { createClient } from '@/lib/supabase/client';
 import { Listing } from '@/types/database';
 import { companyStatus } from '@/lib/utils/company-status';
+import { statusChangeResult } from '@/lib/utils/listing-status';
 
 export default function CompanyDashboardPage() {
   const router = useRouter();
@@ -176,18 +177,16 @@ export default function CompanyDashboardPage() {
         prev.map((l) => (l.id === id ? { ...l, status: currentStatus as any } : l))
       );
     try {
-      const { error } = await supabase.from('listings').update({ status: newStatus }).eq('id', id);
-      if (error) {
+      const res = await supabase.from('listings').update({ status: newStatus }).eq('id', id).select('id');
+      const result = statusChangeResult(newStatus, res);
+      if (!result.ok) {
         revert();
-        alert(
-          error.message.includes('yönetici onayı')
-            ? 'Bu ilan henüz yönetici tarafından onaylanmadı; onaylandığında otomatik yayına girer.'
-            : 'İlan durumu güncellenemedi. Lütfen tekrar deneyin.'
-        );
+        alert(result.message);
       }
     } catch (err) {
       revert();
       console.error('İlan durumu güncellenemedi:', err);
+      alert('İlan durumu güncellenemedi. Lütfen tekrar deneyin.');
     }
   };
 
@@ -195,11 +194,20 @@ export default function CompanyDashboardPage() {
   const handleDeleteListing = async (id: string) => {
     if (!confirm('Bu ilanı yayından kaldırmak ve silmek istediğinize emin misiniz?')) return;
 
+    // Silme başarısız olursa ilan listeye geri döner; yoksa firma silindi sanıp ilan yayında kalırdı.
+    const snapshot = listings;
     setListings((prev) => prev.filter((l) => l.id !== id));
     try {
-      await supabase.from('listings').update({ status: 'deleted' }).eq('id', id);
+      const res = await supabase.from('listings').update({ status: 'deleted' }).eq('id', id).select('id');
+      const result = statusChangeResult('deleted', res);
+      if (!result.ok) {
+        setListings(snapshot);
+        alert(result.message);
+      }
     } catch (err) {
       console.error('İlan silinemedi:', err);
+      setListings(snapshot);
+      alert('İlan silinemedi. Lütfen sayfayı yenileyip tekrar deneyin.');
     }
   };
 
