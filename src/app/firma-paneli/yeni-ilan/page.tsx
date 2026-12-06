@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { listingSaveErrorMessage } from '@/lib/utils/listing-save-error';
 import {
   ArrowLeft,
   ArrowRight,
@@ -411,7 +412,7 @@ export default function NewListingPage() {
         router.push(isPlatformAccount ? '/admin/tedarik' : '/firma-paneli');
       }, 1500);
     } catch (err: any) {
-      alert(err.message || 'İlan kaydedilemedi.');
+      alert(listingSaveErrorMessage(err?.message));
     } finally {
       setLoading(false);
     }
