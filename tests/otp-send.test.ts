@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { otpSendOutcome } from '../src/lib/utils/otp-send';
+import { otpSendOutcome, signupOtpStep, OTP_NOT_SENT_NOTICE } from '../src/lib/utils/otp-send';
 
 test('sunucu başarılı dediyse gönderildi sayılır', () => {
   assert.equal(otpSendOutcome('a@b.com', '05321234567', { success: true }).sent, true);
@@ -26,4 +26,18 @@ test('e-posta ya da telefon yoksa gönderildi denmez', () => {
     assert.equal(r.sent, false);
     assert.match(r.message, /kayıt/i);
   }
+});
+
+test('kayıt: kod gönderildiyse eski başarı yazısı, adrese ek yok', () => {
+  const s = signupOtpStep(true);
+  assert.match(s.message, /gönderildi/);
+  assert.equal(s.query, '');
+});
+
+test('kayıt: kod gönderilemediyse gönderildi denmez, sonraki ekrana işaret taşınır', () => {
+  const s = signupOtpStep(false);
+  assert.match(s.message, /Hesabınız oluşturuldu/);
+  assert.doesNotMatch(s.message, /gönderildi/);
+  assert.equal(s.query, '&kod=gonderilemedi');
+  assert.match(OTP_NOT_SENT_NOTICE, /tekrar gönder/i);
 });

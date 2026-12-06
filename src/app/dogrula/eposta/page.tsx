@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Mail, CheckCircle2, AlertCircle, ArrowRight, ShieldCheck, RotateCw } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
-import { otpSendOutcome } from '@/lib/utils/otp-send';
+import { otpSendOutcome, OTP_NOT_SENT_NOTICE } from '@/lib/utils/otp-send';
 
 function EmailVerificationContent() {
   const router = useRouter();
@@ -19,7 +19,9 @@ function EmailVerificationContent() {
   const [isLinkVerification, setIsLinkVerification] = useState(false);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState(
+    searchParams.get('kod') === 'gonderilemedi' ? OTP_NOT_SENT_NOTICE : ''
+  );
   const [successMsg, setSuccessMsg] = useState('');
 
   // OTP Form States
