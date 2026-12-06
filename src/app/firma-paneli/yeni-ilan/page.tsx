@@ -27,6 +27,7 @@ import LocationPicker from '@/components/map/LocationPicker';
 import { ListingStatus, ListingType, CategoryAttribute } from '@/types/database';
 import { getCategoryAttributes } from '@/lib/services/attribute-service';
 import { uploadListingPhoto, deleteListingPhoto } from '@/lib/services/storage-service';
+import { uploadPhotoBatch } from '@/lib/utils/photo-upload';
 import { createClient } from '@/lib/supabase/client';
 import { sanitizeContent } from '@/lib/security/contact-masker';
 import { getActiveProfile } from '@/lib/services/auth-service';
@@ -194,18 +195,10 @@ export default function NewListingPage() {
     setUploadingImage(true);
 
     try {
-      const newUrls: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const res = await uploadListingPhoto(file);
-        if (!res.success) {
-          throw new Error(res.error || `${file.name} yüklenemedi.`);
-        }
-        if (res.url) {
-          newUrls.push(res.url);
-        }
-      }
-      setImages((prev) => [...prev, ...newUrls]);
+      // Biri başarısız olsa da yüklenenler eklenir; başarısızlar adıyla bildirilir.
+      const batch = await uploadPhotoBatch(Array.from(files), (f) => uploadListingPhoto(f), (f) => f.name);
+      if (batch.urls.length > 0) setImages((prev) => [...prev, ...batch.urls]);
+      if (batch.message) setImageError(batch.message);
     } catch (err: any) {
       setImageError(err.message || 'Görsel yüklenirken bir hata oluştu.');
     } finally {
