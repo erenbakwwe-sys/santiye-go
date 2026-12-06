@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Mail, CheckCircle2, AlertCircle, ArrowRight, ShieldCheck, RotateCw } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { otpSendOutcome } from '@/lib/utils/otp-send';
 
 function EmailVerificationContent() {
   const router = useRouter();
@@ -169,12 +170,19 @@ function EmailVerificationContent() {
 
     try {
       // 1. Resend API üzerinden 6 haneli yeni OTP gönder
+      let body: unknown = null;
       if (emailParam && phoneParam) {
-        await fetch('/api/auth/send-otp', {
+        const res = await fetch('/api/auth/send-otp', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ phone: phoneParam, email: emailParam }),
         });
+        body = await res.json().catch(() => null);
+      }
+      const outcome = otpSendOutcome(emailParam, phoneParam, body);
+      if (!outcome.sent) {
+        setErrorMsg(outcome.message);
+        return;
       }
 
       setResendCount((prev) => prev + 1);
@@ -183,8 +191,8 @@ function EmailVerificationContent() {
       setDigits(['', '', '', '', '', '']);
       inputRefs.current[0]?.focus();
       setSuccessMsg(`Yeni 6 haneli güvenlik onay kodunuz ${emailParam} adresinize gönderildi.`);
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Yeni kod gönderilemedi.');
+    } catch {
+      setErrorMsg('Sunucuya ulaşılamadı. Lütfen internet bağlantınızı kontrol edip tekrar deneyiniz.');
     }
   };
 
