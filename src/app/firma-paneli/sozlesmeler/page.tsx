@@ -23,6 +23,7 @@ import {
   requestContractRevision,
   uploadSignedContract,
 } from '@/lib/services/contract-service';
+import { revisionSavedMessage } from '@/lib/utils/contract-messages';
 import { getActiveProfile } from '@/lib/services/auth-service';
 
 export default function FirmaSozlesmelerPage() {
@@ -83,7 +84,7 @@ export default function FirmaSozlesmelerPage() {
     try {
       const res = await requestContractRevision(revisionModalContractId, userId, 'company', revisionNotes);
       if (res.success) {
-        alert('Revizyon talebi kaydedildi, karşı tarafa bildirim gönderildi.');
+        alert(revisionSavedMessage('company'));
         setRevisionModalContractId(null);
         setRevisionNotes('');
         await loadData();
