@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { isPaymentlessMode } from '@/lib/paymentless-mode';
 import {
   X,
   CheckCircle2,
@@ -143,7 +144,7 @@ export default function DeliveryConfirmModal({
                 Şantiye Teslimat Onayı & İrsaliye
               </h3>
               <p className="text-xs text-slate-300">
-                Escrow Emanet Havuzu Çözümleme Protokolü
+                {isPaymentlessMode() ? 'Teslim alındı onayı' : 'Escrow Emanet Havuzu Çözümleme Protokolü'}
               </p>
             </div>
           </div>
@@ -323,6 +324,7 @@ export default function DeliveryConfirmModal({
             </div>
 
             {/* Escrow Bilgilendirmesi */}
+            {!isPaymentlessMode() && (
             <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 flex items-start gap-2 text-xs text-emerald-900">
               <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
               <p className="text-xs leading-relaxed">
@@ -335,6 +337,7 @@ export default function DeliveryConfirmModal({
                 anında tedarikçiye transfer edilecektir.
               </p>
             </div>
+            )}
 
             {/* Onay Aksiyon Butonu */}
             <button

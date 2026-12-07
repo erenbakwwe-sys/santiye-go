@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { isPaymentlessMode } from '@/lib/paymentless-mode';
 import {
   FileCheck2,
   KeyRound,
@@ -125,7 +126,7 @@ export default function TeslimatOnayPage() {
           </div>
           <p className="text-xs text-slate-300 relative z-10 leading-relaxed mt-2">
             Şoförün ekranındaki 6 haneli teslimat kodunu girerek malzemeyi teslim aldığınızı onaylayın.
-            Onayınızla birlikte korumalı havuzdaki emanet ödeme satıcıya aktarılır.
+            {!isPaymentlessMode() && ' Onayınızla birlikte korumalı havuzdaki emanet ödeme satıcıya aktarılır.'}
           </p>
         </div>
 
@@ -306,6 +307,7 @@ export default function TeslimatOnayPage() {
                 </div>
 
                 {/* Escrow Bilgilendirmesi */}
+                {!isPaymentlessMode() && (
                 <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 flex items-start gap-2.5 text-xs text-emerald-900">
                   <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                   <p className="text-xs leading-relaxed">
@@ -313,6 +315,7 @@ export default function TeslimatOnayPage() {
                     <strong>{waybill.total_price.toLocaleString('tr-TR')} ₺</strong> hakediş bedeli tedarikçiye aktarılacaktır.
                   </p>
                 </div>
+                )}
 
                 <button
                   type="button"

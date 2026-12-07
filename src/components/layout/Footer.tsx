@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Logo from '@/components/brand/Logo';
+import { isPaymentlessMode } from '@/lib/paymentless-mode';
 
 const columns: { title: string; links: [string, string][] }[] = [
   {
@@ -27,7 +28,7 @@ const columns: { title: string; links: [string, string][] }[] = [
     links: [
       ['/kayit?role=company', 'Firma hesabı aç'],
       ['/giris?redirect=/firma-paneli/yeni-ilan', 'İlan ver'],
-      ['/odeme-guvencesi', 'Ödeme güvencesi'],
+      ...(isPaymentlessMode() ? [] : ([['/odeme-guvencesi', 'Ödeme güvencesi']] as [string, string][])),
       ['/rehber', 'Rehber'],
       ['/nasil-kullanilir', 'Nasıl kullanılır?'],
     ],

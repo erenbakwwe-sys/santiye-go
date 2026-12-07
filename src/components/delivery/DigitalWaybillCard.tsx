@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { isPaymentlessMode } from '@/lib/paymentless-mode';
 import {
   QrCode,
   Truck,
@@ -196,12 +197,14 @@ export default function DigitalWaybillCard({ waybill, onClose }: Props) {
         </div>
 
         {/* Escrow Güvence Notu */}
+        {!isPaymentlessMode() && (
         <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 flex items-start gap-2.5 text-xs text-emerald-900">
           <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
           <p className="text-xs leading-relaxed">
             <strong>Escrow Ödeme Güvencesi:</strong> Şantiye şefi QR kodu okuttuğu veya PIN kodunu girdiği an hakediş bedeli havuzdan satıcı hesabına anında serbest bırakılır.
           </p>
         </div>
+        )}
 
         {/* Butonlar */}
         <div className="flex items-center gap-2 pt-2">

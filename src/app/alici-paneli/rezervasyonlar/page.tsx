@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { isPaymentlessMode } from '@/lib/paymentless-mode';
 import TripCounter from '@/components/TripCounter';
 import {
   Calendar,
@@ -34,6 +35,7 @@ import { getActiveProfile } from '@/lib/services/auth-service';
 import DeliveryConfirmModal from '@/components/delivery/DeliveryConfirmModal';
 
 export default function BuyerBookingsPage() {
+  const paymentless = isPaymentlessMode();
   const [bookings, setBookings] = useState<BookingWithDetails[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionNotice, setActionNotice] = useState('');
@@ -125,6 +127,7 @@ export default function BuyerBookingsPage() {
             Alıcı Paneline Dön
           </Link>
           <div className="flex items-center gap-2">
+            {!paymentless && (
             <Link
               href="/odeme-guvencesi"
               target="_blank"
@@ -133,6 +136,7 @@ export default function BuyerBookingsPage() {
               <ShieldCheck className="w-3.5 h-3.5" />
               Ödeme Güvencesi Koşulları
             </Link>
+            )}
           </div>
         </div>
 
@@ -143,10 +147,12 @@ export default function BuyerBookingsPage() {
               Alıcı Paneli
             </span>
             <h1 className="text-2xl font-black text-navy-900 mt-1">
-              Rezervasyonlarım & Ödeme Durumu
+              {paymentless ? 'Rezervasyonlarım' : 'Rezervasyonlarım & Ödeme Durumu'}
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-              İlanlardan oluşturduğunuz iş rezervasyonları, emanet havuz ödemeleri ve iş onay süreçleri.
+              {paymentless
+                ? 'İlanlardan oluşturduğunuz iş rezervasyonları. Ödemeyi firmayla doğrudan yaparsınız; ŞantiyeGO ödeme almaz.'
+                : 'İlanlardan oluşturduğunuz iş rezervasyonları, emanet havuz ödemeleri ve iş onay süreçleri.'}
             </p>
           </div>
 
@@ -276,7 +282,7 @@ export default function BuyerBookingsPage() {
 
                       <div className="flex items-center gap-2 pt-3 w-full justify-end flex-wrap">
                         {/* Ödeme Yap Butonu */}
-                        {b.status === 'approved' && !isEscrowPaid && !isTransferred && (
+                        {!paymentless && b.status === 'approved' && !isEscrowPaid && !isTransferred && (
                           <Link
                             href={`/odeme/${b.id}`}
                             className="px-4 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white font-black text-xs shadow-md transition flex items-center gap-1.5"

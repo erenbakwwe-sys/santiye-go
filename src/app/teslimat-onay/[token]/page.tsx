@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { isPaymentlessMode } from '@/lib/paymentless-mode';
 import {
   FileCheck2,
   ShieldCheck,
@@ -250,6 +251,7 @@ export default function TokenDeliveryConfirmPage() {
             </div>
 
             {/* Escrow Bilgilendirmesi */}
+            {!isPaymentlessMode() && (
             <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 flex items-start gap-2.5 text-xs text-emerald-900">
               <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
               <p className="text-xs leading-relaxed">
@@ -257,6 +259,7 @@ export default function TokenDeliveryConfirmPage() {
                 <strong>{waybill.total_price.toLocaleString('tr-TR')} ₺</strong> hakediş bedeli anında tedarikçiye aktarılacaktır.
               </p>
             </div>
+            )}
 
             <button
               type="button"

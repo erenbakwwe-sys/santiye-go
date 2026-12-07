@@ -3,6 +3,8 @@
 import { withDemoModuleGate } from '@/components/common/DemoModuleGate';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { isPaymentlessMode } from '@/lib/paymentless-mode';
+import NoPlatformPaymentNotice from '@/components/NoPlatformPaymentNotice';
 import {
   CreditCard,
   TrendingUp,
@@ -140,6 +142,16 @@ function CompanyEarningsPage() {
     (acc, t) => acc + (t.capped_commission_savings_cents || 0),
     0
   );
+
+  if (isPaymentlessMode()) {
+    return (
+      <NoPlatformPaymentNotice
+        title="Kazanç ve hakediş takibi şu an kapalı"
+        backHref="/firma-paneli"
+        backLabel="Firma paneline dön"
+      />
+    );
+  }
 
   return (
     <div className="bg-slate-50 min-h-screen py-8 sm:py-10">
