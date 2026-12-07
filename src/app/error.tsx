@@ -28,7 +28,7 @@ export default function ErrorPage({
             Beklenmeyen Bir Hata Oluştu
           </h1>
           <p className="text-xs text-slate-500 leading-relaxed">
-            İşleminiz gerçekleştirilirken teknik bir aksaklık yaşandı. Teknik ekibimiz durumdan haberdar edildi.
+            Bu sayfa açılırken bir sorun oluştu. Tekrar deneyebilir veya ana sayfaya dönebilirsin.
           </p>
           {error.digest && (
             <p className="text-xs font-mono text-slate-400 bg-slate-100 py-1 px-2 rounded inline-block">

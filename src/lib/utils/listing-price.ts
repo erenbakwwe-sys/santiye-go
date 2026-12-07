@@ -96,3 +96,31 @@ export function cheapestId(
   const lowest = priced.filter((x) => x.p === min);
   return lowest.length === 1 ? lowest[0].id : null;
 }
+
+/** Firma panelindeki tür etiketi. Hizmet ilanı "Satılık" diye görünmemeli. */
+export function listingTypeLabel(type: string | null | undefined): string {
+  if (type === 'rental') return 'Kiralık';
+  if (type === 'sale') return 'Satılık';
+  if (type === 'service') return 'Hizmet';
+  return 'İlan';
+}
+
+/**
+ * Firma panelindeki fiyat metni; ilan kartıyla (ListingCard.renderPrice) aynı sıra.
+ * Fiyat yoksa "0 ₺" yerine firmaya eksik olduğunu söyler.
+ */
+export function panelPriceText(l: PriceSource): string {
+  const fmt = (n: number) => n.toLocaleString('tr-TR');
+  const unitRate = unitRatePrice(l);
+  if (unitRate) return `${fmt(unitRate.amount)} ₺ / ${unitRate.unit}`;
+  if (l.listing_type === 'service' || l.pricing_type === 'custom_quote') return 'Teklif usulü';
+  if (l.listing_type === 'sale') {
+    const sale = valid(l.price_sale);
+    return sale === null ? 'Fiyat girilmedi' : `${fmt(sale)} ₺`;
+  }
+  const daily = valid(l.price_daily);
+  if (daily !== null) return `${fmt(daily)} ₺ / gün`;
+  const monthly = valid(l.price_monthly);
+  if (monthly !== null) return `${fmt(monthly)} ₺ / ay`;
+  return 'Fiyat girilmedi';
+}

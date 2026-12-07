@@ -1,5 +1,6 @@
 'use client';
 
+import { isPaymentlessMode } from '@/lib/paymentless-mode';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -20,12 +21,15 @@ import {
   AlertCircle,
   ShieldCheck,
   FileCheck2,
+  Copy,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { Listing } from '@/types/database';
 import { companyStatus } from '@/lib/utils/company-status';
 import { countUnansweredRequests } from '@/lib/utils/quote-count';
 import { getCompanyQuoteRequests } from '@/lib/services/quote-service';
+import { listingTypeLabel, panelPriceText } from '@/lib/utils/listing-price';
+import { statusChangeResult } from '@/lib/utils/listing-status';
 
 export default function CompanyDashboardPage() {
   const router = useRouter();
@@ -179,18 +183,16 @@ export default function CompanyDashboardPage() {
         prev.map((l) => (l.id === id ? { ...l, status: currentStatus as any } : l))
       );
     try {
-      const { error } = await supabase.from('listings').update({ status: newStatus }).eq('id', id);
-      if (error) {
+      const res = await supabase.from('listings').update({ status: newStatus }).eq('id', id).select('id');
+      const result = statusChangeResult(newStatus, res);
+      if (!result.ok) {
         revert();
-        alert(
-          error.message.includes('yönetici onayı')
-            ? 'Bu ilan henüz yönetici tarafından onaylanmadı; onaylandığında otomatik yayına girer.'
-            : 'İlan durumu güncellenemedi. Lütfen tekrar deneyin.'
-        );
+        alert(result.message);
       }
     } catch (err) {
       revert();
       console.error('İlan durumu güncellenemedi:', err);
+      alert('İlan durumu güncellenemedi. Lütfen tekrar deneyin.');
     }
   };
 
@@ -198,11 +200,20 @@ export default function CompanyDashboardPage() {
   const handleDeleteListing = async (id: string) => {
     if (!confirm('Bu ilanı yayından kaldırmak ve silmek istediğinize emin misiniz?')) return;
 
+    // Silme başarısız olursa ilan listeye geri döner; yoksa firma silindi sanıp ilan yayında kalırdı.
+    const snapshot = listings;
     setListings((prev) => prev.filter((l) => l.id !== id));
     try {
-      await supabase.from('listings').update({ status: 'deleted' }).eq('id', id);
+      const res = await supabase.from('listings').update({ status: 'deleted' }).eq('id', id).select('id');
+      const result = statusChangeResult('deleted', res);
+      if (!result.ok) {
+        setListings(snapshot);
+        alert(result.message);
+      }
     } catch (err) {
       console.error('İlan silinemedi:', err);
+      setListings(snapshot);
+      alert('İlan silinemedi. Lütfen sayfayı yenileyip tekrar deneyin.');
     }
   };
 
@@ -352,6 +363,7 @@ export default function CompanyDashboardPage() {
           </p>
         </Link>
 
+        {!isPaymentlessMode() && (
         <Link
           href="/firma-paneli/uyelik"
           className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm hover:border-orange-500 hover:shadow-md transition group space-y-2"
@@ -366,6 +378,7 @@ export default function CompanyDashboardPage() {
             İlan limitinizi, fotoğraf haklarınızı ve komisyon oranlarınızı yönetin.
           </p>
         </Link>
+        )}
 
         <Link
           href="/mesajlar"
@@ -420,8 +433,9 @@ export default function CompanyDashboardPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 text-slate-500 font-bold border-b border-slate-200">
+            {/* Telefonda tablo yerine alt alta kart: başlık üstte, işlemler altta, yana kaydırma yok */}
+            <table className="w-full text-left text-xs max-md:block max-md:[&_tbody]:block max-md:[&_tr]:grid max-md:[&_tr]:grid-cols-2 max-md:[&_tr]:py-2 max-md:[&_td]:py-1.5 max-md:[&_td:first-child]:col-span-2 max-md:[&_td:last-child]:col-span-2 max-md:[&_td:last-child]:flex max-md:[&_td:last-child]:justify-end max-md:[&_td:last-child]:items-center max-md:[&_td:last-child>*]:p-2.5">
+              <thead className="bg-slate-50 text-slate-500 font-bold border-b border-slate-200 max-md:hidden">
                 <tr>
                   <th className="py-3 px-4">Görsel & Başlık</th>
                   <th className="py-3 px-4">Kategori / Tür</th>
@@ -469,15 +483,13 @@ export default function CompanyDashboardPage() {
                         {l.category?.name || 'Genel'}
                       </span>
                       <div className="text-xs text-slate-400 font-bold mt-0.5">
-                        {l.listing_type === 'rental' ? 'Kiralık' : 'Satılık'}
+                        {listingTypeLabel(l.listing_type)}
                       </div>
                     </td>
 
                     {/* Price */}
                     <td className="py-3 px-4 font-bold text-navy-900">
-                      {l.listing_type === 'sale'
-                        ? `${Number(l.price_sale || 0).toLocaleString('tr-TR')} ₺`
-                        : `${Number(l.price_daily || 0).toLocaleString('tr-TR')} ₺ / gün`}
+                      {panelPriceText(l)}
                     </td>
 
                     {/* Location */}
@@ -533,6 +545,13 @@ export default function CompanyDashboardPage() {
                         title="Düzenle"
                       >
                         <Edit className="w-4 h-4" />
+                      </Link>
+                      <Link
+                        href={`/firma-paneli/yeni-ilan?copy=${l.id}`}
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-sky-600 hover:bg-slate-100 inline-block"
+                        title="Kopyala (benzer ilan ekle)"
+                      >
+                        <Copy className="w-4 h-4" />
                       </Link>
                       <button
                         onClick={() => handleDeleteListing(l.id)}
