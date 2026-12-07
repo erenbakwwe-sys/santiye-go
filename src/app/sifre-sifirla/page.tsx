@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Lock, Eye, EyeOff, AlertCircle, CheckCircle2, ArrowRight } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { friendlyPasswordUpdateError } from '@/lib/utils/password-update-error';
 
 function ResetPasswordForm() {
   const router = useRouter();
@@ -61,8 +62,9 @@ function ResetPasswordForm() {
       setTimeout(() => {
         router.push('/giris?reset=success');
       }, 2000);
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Şifre güncellenirken bir hata oluştu.');
+    } catch (err: unknown) {
+      console.error('Şifre güncelleme hatası:', err);
+      setErrorMsg(friendlyPasswordUpdateError(err));
     } finally {
       setLoading(false);
     }

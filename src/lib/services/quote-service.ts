@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/client';
+import { quoteRequestErrorMessage } from '@/lib/utils/quote-request-error';
 import { QuoteRequest, Quote } from '@/types/database';
 import { sanitizeContent } from '@/lib/security/contact-masker';
 import { getActiveProfile } from './auth-service';
@@ -205,7 +206,7 @@ export async function createQuoteRequest(
       return { success: true, request: dbData as QuoteRequest };
     }
     if (!isDemoFallbackAllowed()) {
-      return { success: false, error: dbErrorMessage(error?.message, 'Teklif talebi gönderilemedi.') };
+      return { success: false, error: quoteRequestErrorMessage(error?.message) };
     }
   }
 

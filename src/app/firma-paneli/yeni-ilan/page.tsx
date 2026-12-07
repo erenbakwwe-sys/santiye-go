@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { validateListingStep, firstInvalidStep } from '@/lib/utils/listing-steps';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -27,12 +28,17 @@ import LocationPicker from '@/components/map/LocationPicker';
 import { ListingStatus, ListingType, CategoryAttribute } from '@/types/database';
 import { getCategoryAttributes } from '@/lib/services/attribute-service';
 import { uploadListingPhoto, deleteListingPhoto } from '@/lib/services/storage-service';
+import { uploadPhotoBatch } from '@/lib/utils/photo-upload';
 import { createClient } from '@/lib/supabase/client';
 import { sanitizeContent } from '@/lib/security/contact-masker';
 import { getActiveProfile } from '@/lib/services/auth-service';
 import { LISTING_DRAFT_KEY, encodeListingDraft, decodeListingDraft } from '@/lib/utils/listing-draft';
+import { getFreeListingQuota, evaluateListingQuota, QuotaDecision } from '@/lib/listing-quota';
+import { countCompanyQuotaListings } from '@/lib/services/listing-quota-service';
 
 const STEPS = ['Tür', 'Bilgiler', 'Fiyat', 'Konum', 'Fotoğraflar'];
+
+const DEMO_COMPANY_ID = 'f0000000-0000-0000-0000-000000000001';
 
 export default function NewListingPage() {
   const router = useRouter();
@@ -100,26 +106,41 @@ export default function NewListingPage() {
   // Yöneticinin firma kaydı "ŞantiyeGO Tedarik" platform hesabıysa ilan bu hesap adına,
   // doğrudan yayında açılır ve bu durum formda açıkça belirtilir.
   const [isPlatformAccount, setIsPlatformAccount] = useState(false);
+  // Ücretsiz ilan kotası (varsayılan kapalı; NEXT_PUBLIC_FREE_LISTING_QUOTA ile açılır)
+  const freeQuota = getFreeListingQuota();
+  const [quotaInfo, setQuotaInfo] = useState<QuotaDecision | null>(null);
   useEffect(() => {
     let cancelled = false;
     (async () => {
+      const supabaseReady =
+        !!process.env.NEXT_PUBLIC_SUPABASE_URL &&
+        !process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder');
+      // Supabase bağlı değilse (yerel demo) demo firması sayılır; bağlıysa yalnız oturumdaki firma.
+      let quotaCompanyId: string | null = supabaseReady ? null : DEMO_COMPANY_ID;
+      let platform = false;
       try {
         const {
           data: { user },
         } = await supabase.auth.getUser();
-        if (!user) return;
-        const { data } = await supabase
-          .from('companies')
-          .select('is_platform')
-          .eq('user_id', user.id)
-          .maybeSingle();
-        if (!cancelled && data?.is_platform) {
-          setIsPlatformAccount(true);
-          setStatus('active');
+        if (user) {
+          const { data } = await supabase
+            .from('companies')
+            .select('id, is_platform')
+            .eq('user_id', user.id)
+            .maybeSingle();
+          quotaCompanyId = data?.id ?? null;
+          if (!cancelled && data?.is_platform) {
+            platform = true;
+            setIsPlatformAccount(true);
+            setStatus('active');
+          }
         }
       } catch {
         // platform kontrolü başarısızsa normal firma akışı sürer
       }
+      if (!freeQuota.enabled || platform || !quotaCompanyId) return;
+      const used = await countCompanyQuotaListings(quotaCompanyId);
+      if (!cancelled && used !== null) setQuotaInfo(evaluateListingQuota(freeQuota, used));
     })();
     return () => {
       cancelled = true;
@@ -195,18 +216,10 @@ export default function NewListingPage() {
     setUploadingImage(true);
 
     try {
-      const newUrls: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const res = await uploadListingPhoto(file);
-        if (!res.success) {
-          throw new Error(res.error || `${file.name} yüklenemedi.`);
-        }
-        if (res.url) {
-          newUrls.push(res.url);
-        }
-      }
-      setImages((prev) => [...prev, ...newUrls]);
+      // Biri başarısız olsa da yüklenenler eklenir; başarısızlar adıyla bildirilir.
+      const batch = await uploadPhotoBatch(Array.from(files), (f) => uploadListingPhoto(f), (f) => f.name);
+      if (batch.urls.length > 0) setImages((prev) => [...prev, ...batch.urls]);
+      if (batch.message) setImageError(batch.message);
     } catch (err: any) {
       setImageError(err.message || 'Görsel yüklenirken bir hata oluştu.');
     } finally {
@@ -233,11 +246,8 @@ export default function NewListingPage() {
   const [step, setStep] = useState(0);
   const [stepError, setStepError] = useState('');
 
-  const validateStep = (i: number): string => {
-    if (i === 0 && !categoryId) return 'Lütfen ilanınızın kategorisini seçin.';
-    if (i === 1 && !title.trim()) return 'Lütfen ilanınıza bir başlık yazın.';
-    return '';
-  };
+  const stepFields = { categoryId: categoryId ? String(categoryId) : '', title, description, listingType, priceDaily, priceSale };
+  const validateStep = (i: number): string => validateListingStep(i, stepFields);
 
   const goNext = () => {
     const err = validateStep(step);
@@ -367,14 +377,12 @@ export default function NewListingPage() {
     }
     setImageError('');
 
-    if (!categoryId) {
-      setStep(0);
-      setStepError('Lütfen ilanınızın kategorisini seçin.');
-      return;
-    }
-    if (!title.trim()) {
-      setStep(1);
-      setStepError('Lütfen ilanınıza bir başlık yazın.');
+    // Eksik zorunlu alan varsa o adıma geri götür (fiyatsız ilan yayınlanmasın).
+    const invalid = firstInvalidStep(stepFields, STEPS.length);
+    if (invalid) {
+      setStep(invalid.step);
+      setStepError(invalid.message);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
@@ -401,7 +409,7 @@ export default function NewListingPage() {
         process.env.NEXT_PUBLIC_SUPABASE_URL &&
         !process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder');
 
-      let companyId = 'f0000000-0000-0000-0000-000000000001';
+      let companyId = DEMO_COMPANY_ID;
 
       if (isSupabaseConfigured) {
         const {
@@ -437,6 +445,16 @@ export default function NewListingPage() {
               companyId = newComp.id;
             }
           }
+        }
+      }
+
+      // Ücretsiz ilan kotası: kaydetmeden hemen önce yeniden say (sekmede beklerken değişmiş olabilir)
+      if (freeQuota.enabled && !isPlatformAccount) {
+        const used = await countCompanyQuotaListings(companyId);
+        if (used !== null) {
+          const decision = evaluateListingQuota(freeQuota, used);
+          setQuotaInfo(decision);
+          if (!decision.allowed) throw new Error(decision.message);
         }
       }
 
@@ -584,6 +602,26 @@ export default function NewListingPage() {
             >
               Baştan başla
             </button>
+          </div>
+        )}
+
+        {quotaInfo && quotaInfo.limit !== null && (
+          <div
+            data-testid="free-listing-quota"
+            className={
+              quotaInfo.allowed
+                ? 'p-4 bg-sky-50 border border-sky-200 text-sky-900 text-sm rounded-xl'
+                : 'p-4 bg-red-50 border border-red-200 text-red-800 text-sm rounded-xl'
+            }
+          >
+            {quotaInfo.allowed ? (
+              <span>
+                Ücretsiz ilan hakkı: <strong>{quotaInfo.used} / {quotaInfo.limit}</strong> kullanıldı, bu
+                ilanla birlikte {quotaInfo.remaining} hakkınız var.
+              </span>
+            ) : (
+              <span>{quotaInfo.message}</span>
+            )}
           </div>
         )}
 
@@ -1196,7 +1234,7 @@ export default function NewListingPage() {
                   <ArrowRight className="w-5 h-5" />
                 </button>
               ) : (
-                <button type="submit" disabled={loading} className="btn-primary sm:min-w-[220px] disabled:opacity-50">
+                <button type="submit" disabled={loading || quotaInfo?.allowed === false} className="btn-primary sm:min-w-[220px] disabled:opacity-50">
                   <PlusCircle className="w-5 h-5" />
                   {loading ? 'Kaydediliyor...' : 'İlanı yayınla'}
                 </button>

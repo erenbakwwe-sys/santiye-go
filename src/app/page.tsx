@@ -68,11 +68,16 @@ function SectionHeader({
   );
 }
 
+// Telefonda yalnız ilk birkaç ilan gösterilir (sayfa kısa kalsın); devamı "Tümünü gör" ile
+const MOBILE_LISTING_LIMIT = 3;
+
 function ListingGrid({ listings }: { listings: Listing[] }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-      {listings.map((item) => (
-        <ListingCard key={item.id} listing={item} />
+      {listings.map((item, i) => (
+        <div key={item.id} className={i >= MOBILE_LISTING_LIMIT ? 'hidden sm:contents' : 'contents'}>
+          <ListingCard listing={item} />
+        </div>
       ))}
     </div>
   );
@@ -118,13 +123,13 @@ export default async function HomePage() {
       />
       <HeroSearch />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14 mt-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-14 mt-8 sm:mt-10">
         {/* Ne yapmak istiyorsunuz? — menüleri bilmeden doğru yere tek tıkla ulaşmak için */}
         <section aria-labelledby="niyet-baslik">
           <h2 id="niyet-baslik" className="section-title">
             Ne yapmak istiyorsunuz?
           </h2>
-          <p className="section-sub">Size uyan kutuya dokunun, sizi doğru sayfaya götürelim.</p>
+          <p className="section-sub hidden sm:block">Size uyan kutuya dokunun, sizi doğru sayfaya götürelim.</p>
           <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             {[
               {
@@ -155,7 +160,7 @@ export default async function HomePage() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="group flex sm:flex-col items-start gap-3.5 bg-white border-2 border-slate-200 hover:border-orange-500 rounded-md p-4 sm:p-5 transition-colors"
+                className="group flex sm:flex-col items-center sm:items-start gap-3.5 bg-white border-2 border-slate-200 hover:border-orange-500 rounded-md p-3 sm:p-5 transition-colors"
               >
                 <span className="shrink-0 w-11 h-11 rounded-md bg-orange-50 text-orange-600 flex items-center justify-center">
                   <item.icon className="w-6 h-6" strokeWidth={1.75} />
@@ -168,12 +173,12 @@ export default async function HomePage() {
                       aria-hidden="true"
                     />
                   </span>
-                  <span className="block mt-1 text-sm text-slate-600 leading-relaxed">{item.text}</span>
+                  <span className="hidden sm:block mt-1 text-sm text-slate-600 leading-relaxed">{item.text}</span>
                 </span>
               </Link>
             ))}
           </div>
-          <div className="mt-4">
+          <div className="mt-4 hidden sm:block">
             <FindSupplierBox />
           </div>
           <Link
@@ -183,7 +188,7 @@ export default async function HomePage() {
             <span>
               <span className="block text-lg font-semibold">Firmayım, makinemi veya ürünümü ilan vermek istiyorum</span>
               <span className="block text-sm text-slate-300 mt-0.5">
-                Firma hesabı açmak ücretsizdir. İlanınızı birkaç adımda yayınlarsınız.
+                Firma hesabı açmak ücretsizdir.<span className="hidden sm:inline"> İlanınızı birkaç adımda yayınlarsınız.</span>
               </span>
             </span>
             <span className="inline-flex items-center gap-1.5 font-semibold text-orange-400 shrink-0">
@@ -275,7 +280,7 @@ export default async function HomePage() {
         )}
 
         {/* Teklif akışı */}
-        <section className="bg-white border border-slate-200 rounded-md">
+        <section className="hidden sm:block bg-white border border-slate-200 rounded-md">
           <div className="grid lg:grid-cols-[1fr_1.4fr]">
             <div className="p-6 sm:p-8 lg:border-r border-slate-200">
               <h2 className="section-title">Tek talep, birden fazla teklif</h2>
@@ -322,7 +327,7 @@ export default async function HomePage() {
         </section>
 
         {/* Araçlar */}
-        <section>
+        <section className="hidden sm:block">
           <SectionHeader title="İşinizi kolaylaştıran araçlar" />
           <div className="grid md:grid-cols-3 gap-5">
             {[
@@ -361,7 +366,7 @@ export default async function HomePage() {
         </section>
 
         {/* Firmalar için */}
-        <section className="bg-navy-900 text-white rounded-md px-6 py-8 sm:px-10 sm:py-10 md:flex items-center justify-between gap-8">
+        <section className="hidden sm:block bg-navy-900 text-white rounded-md px-6 py-8 sm:px-10 sm:py-10 md:flex items-center justify-between gap-8">
           <div className="max-w-2xl">
             <h2 className="text-xl sm:text-2xl font-semibold tracking-tight">
               Makinenizi, ürününüzü ya da aracınızı şantiyelere ulaştırın
