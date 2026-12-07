@@ -372,7 +372,7 @@ export default function CompanyDashboardPage() {
             Paket & Limitler
           </div>
           <h3 className="font-extrabold text-navy-900 text-base group-hover:text-orange-600 transition">
-            Firma Üyeliğim (Standart)
+            Firma Üyeliğim
           </h3>
           <p className="text-xs text-slate-500">
             İlan limitinizi, fotoğraf haklarınızı ve komisyon oranlarınızı yönetin.

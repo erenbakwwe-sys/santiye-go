@@ -1,15 +1,15 @@
 /**
- * Ödemesiz mod (varsayılan KAPALI).
+ * Ödemesiz mod (varsayılan AÇIK).
  *
- * NEXT_PUBLIC_PAYMENTLESS_MODE=1 (veya true/on) iken firma panelinde Pro/Premium satın alma
- * çağrıları ve ödeme girişleri (paket, kredi paketi, öne çıkarma reklamı) gizlenir.
- * Ayar yoksa (üretimdeki durum) her şey eskisi gibi görünür.
- * Yalnız görünümü değiştirir: ödeme kodu, teklif kredisi harcaması ve ücretsiz ilan kotası
- * (src/lib/listing-quota.ts) bundan bağımsızdır.
+ * Paralı üyelik henüz yok: firma panelinde Pro/Premium satın alma çağrıları ve ödeme girişleri
+ * (paket, kredi paketi, öne çıkarma reklamı) gizlidir. Paralı üyelik açılacağı zaman
+ * NEXT_PUBLIC_PAYMENTLESS_MODE=0 (veya false/off) verilir, ekranlar geri gelir.
+ * Yalnız görünümü değiştirir: üyelik ayarları, ödeme kodu, teklif kredisi harcaması ve ücretsiz
+ * ilan kotası (src/lib/listing-quota.ts) yerinde durur.
  */
 export function readPaymentlessMode(raw: string | undefined | null): boolean {
   const v = (raw ?? '').trim().toLowerCase();
-  return v === '1' || v === 'true' || v === 'on';
+  return !(v === '0' || v === 'false' || v === 'off');
 }
 
 export function isPaymentlessMode(): boolean {
