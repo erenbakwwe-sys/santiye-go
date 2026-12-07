@@ -19,6 +19,7 @@ import {
   approveContract,
   requestContractRevision,
 } from '@/lib/services/contract-service';
+import { revisionSavedMessage } from '@/lib/utils/contract-messages';
 import { getActiveProfile } from '@/lib/services/auth-service';
 
 export default function AliciSozlesmelerPage() {
@@ -75,7 +76,7 @@ export default function AliciSozlesmelerPage() {
     try {
       const res = await requestContractRevision(revisionModalContractId, userId, 'buyer', revisionNotes);
       if (res.success) {
-        alert('Revizyon talebiniz firmaya iletildi.');
+        alert(revisionSavedMessage('buyer'));
         setRevisionModalContractId(null);
         setRevisionNotes('');
         await loadData();

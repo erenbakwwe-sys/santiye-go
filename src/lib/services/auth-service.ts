@@ -4,11 +4,13 @@
  * kurumsal kayıt, giriş, profil ve oturum yöneticisi.
  */
 
+import { friendlySignupError } from '@/lib/utils/signup-error';
 import { createClient } from '@/lib/supabase/client';
 import { Profile, Company, UserRole } from '@/types/database';
 import { sendPhoneOtp, verifyPhoneOtp } from './sms-service';
 import { sendEmailVerification } from './email-service';
 import { canUseCachedProfile } from '@/lib/utils/session-guards';
+import { friendlyLoginError } from '@/lib/utils/login-error';
 
 export interface LocalAuthUser {
   id: string;
@@ -197,9 +199,6 @@ export async function registerUser({
       });
 
       if (authError) {
-        if (authError.message?.toLowerCase().includes('rate limit')) {
-          throw new Error('Supabase varsayılan e-posta gönderim sınırına ulaşıldı. Lütfen Supabase Dashboard > Authentication > Providers > Email altındaki "Confirm email" ayarını kapatınız (Zaten Resend OTP sistemi aktiftir).');
-        }
         throw authError;
       }
 
@@ -243,8 +242,9 @@ export async function registerUser({
 
       // Supabase bağlıyken kullanıcı dönmediyse yerel kayıt motoruna DÜŞÜLMEZ.
       return { success: false, error: 'Kayıt oluşturulamadı. Lütfen tekrar deneyiniz.' };
-    } catch (err: any) {
-      return { success: false, error: err.message };
+    } catch (err: unknown) {
+      console.error('Kayıt hatası:', err);
+      return { success: false, error: friendlySignupError(err) };
     }
   }
 
@@ -330,7 +330,7 @@ export async function loginUser(
       });
 
       if (error) {
-        return { success: false, error: 'E-posta veya şifre hatalı. Lütfen bilgilerinizi kontrol ediniz.' };
+        return { success: false, error: friendlyLoginError(error) };
       }
 
       if (data?.user) {
