@@ -1,5 +1,6 @@
 'use client';
 
+import { otpErrorMessage } from '@/lib/utils/otp-error';
 import { useState, useEffect, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -110,7 +111,7 @@ function PhoneVerificationForm() {
         router.push('/giris?verified=1');
       }, 1500);
     } catch (err: any) {
-      setErrorMsg(err.message || 'Kod doğrulanamadı.');
+      setErrorMsg(otpErrorMessage(err, 'Kod doğrulanamadı. Lütfen tekrar deneyin.'));
     } finally {
       setLoading(false);
     }
@@ -141,7 +142,7 @@ function PhoneVerificationForm() {
       inputRefs.current[0]?.focus();
       setSuccessMsg(`Yeni 6 haneli onay kodunuz ${email || rawPhone} adresine iletildi.`);
     } catch (err: any) {
-      setErrorMsg(err.message || 'Yeni kod gönderilemedi.');
+      setErrorMsg(otpErrorMessage(err, 'Yeni kod gönderilemedi. Lütfen biraz sonra tekrar deneyin.'));
     }
   };
 
