@@ -2,12 +2,14 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Search } from 'lucide-react';
+import { Search, MapPin } from 'lucide-react';
 import LocationAutocomplete from '@/components/search/LocationAutocomplete';
 
 export default function HeroSearch() {
   const router = useRouter();
   const [keyword, setKeyword] = useState('');
+  // Mobilde konum ve mesafe alanları gizli başlar; ekran sade kalsın, arama kutusu öne çıksın
+  const [showLocation, setShowLocation] = useState(false);
   const [radius, setRadius] = useState('25'); // Default 25 km as requested in Prompt 2
   const [locationData, setLocationData] = useState<{
     lat: number;
@@ -53,9 +55,9 @@ export default function HeroSearch() {
 
   return (
     <section className="bg-navy-900 text-white border-b-4 border-orange-500">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 pb-8 md:pt-16 md:pb-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-6 md:pt-16 md:pb-16">
         <div className="max-w-3xl">
-          <h1 className="text-2xl leading-tight sm:text-4xl md:text-[44px] md:leading-[1.1] font-semibold tracking-tight">
+          <h1 className="text-xl leading-snug sm:text-4xl md:text-[44px] md:leading-[1.1] font-semibold tracking-tight">
             İş makinesi, yapı malzemesi ve nakliye için Türkiye&apos;nin şantiye pazaryeri
           </h1>
           <p className="hidden sm:block mt-4 text-base md:text-lg text-slate-300 max-w-2xl leading-relaxed">
@@ -63,23 +65,35 @@ export default function HeroSearch() {
           </p>
         </div>
 
-        <form onSubmit={handleSearch} className="mt-5 sm:mt-8 bg-white rounded-md p-2 text-navy-900 shadow-xl">
+        <form onSubmit={handleSearch} className="mt-4 sm:mt-8 bg-white rounded-md p-2 text-navy-900 shadow-xl">
           <div className="grid grid-cols-1 md:grid-cols-[1.3fr_1fr_auto_auto] gap-2">
             <div className="relative flex items-center">
               <Search
-                className="w-[18px] h-[18px] text-slate-400 absolute left-3 pointer-events-none"
+                className="w-6 h-6 md:w-[18px] md:h-[18px] text-slate-500 md:text-slate-400 absolute left-3.5 md:left-3 pointer-events-none"
                 strokeWidth={1.75}
               />
               <input
                 type="text"
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
-                placeholder="Ne arıyorsunuz? Örn. ekskavatör, hazır beton"
+                placeholder="Ne arıyorsunuz?"
                 aria-label="Ne arıyorsunuz?"
-                className="w-full h-12 pl-10 pr-3 bg-white text-navy-900 placeholder:text-slate-400 rounded-md text-base border border-slate-300 focus:border-navy-900 focus:ring-1 focus:ring-navy-900 focus:outline-none transition-colors"
+                className="w-full h-16 md:h-12 pl-12 md:pl-10 pr-3 bg-white text-navy-900 placeholder:text-slate-500 md:placeholder:text-slate-400 rounded-md !text-lg md:!text-base border-2 md:border border-navy-900 md:border-slate-300 focus:border-navy-900 focus:ring-1 focus:ring-navy-900 focus:outline-none transition-colors"
               />
             </div>
 
+            {!showLocation && (
+              <button
+                type="button"
+                onClick={() => setShowLocation(true)}
+                className="md:hidden flex items-center gap-1.5 self-start px-1 py-1 text-sm font-medium text-navy-900 underline underline-offset-4"
+              >
+                <MapPin className="w-4 h-4" strokeWidth={1.75} />
+                Konum ekle (yakındaki ilanlar için)
+              </button>
+            )}
+
+            <div className={`${showLocation ? 'grid' : 'hidden'} grid-cols-1 gap-2 md:contents`}>
             <LocationAutocomplete
               compact
               valueLabel={locationData?.label || ''}
@@ -99,10 +113,11 @@ export default function HeroSearch() {
                 </option>
               ))}
             </select>
+            </div>
 
             <button
               type="submit"
-              className="h-12 px-7 rounded-md bg-orange-500 hover:bg-orange-600 text-white font-semibold text-base transition-colors flex items-center justify-center gap-2"
+              className="h-14 md:h-12 px-7 rounded-md bg-orange-500 hover:bg-orange-600 text-white font-semibold text-lg md:text-base transition-colors flex items-center justify-center gap-2"
             >
               <Search className="w-[18px] h-[18px]" strokeWidth={2} />
               İlan ara

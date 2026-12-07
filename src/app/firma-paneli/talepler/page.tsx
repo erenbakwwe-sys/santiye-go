@@ -20,6 +20,13 @@ import {
 } from 'lucide-react';
 import { QuoteRequest, Quote } from '@/types/database';
 import { getCompanyQuoteRequests, submitQuote } from '@/lib/services/quote-service';
+import { quoteStatusView } from '@/lib/utils/quote-status';
+
+const QUOTE_TONE_CLASS = {
+  good: 'text-emerald-600',
+  bad: 'text-red-600',
+  wait: 'text-slate-600',
+} as const;
 
 export default function CompanyQuoteRequestsPage() {
   const [requests, setRequests] = useState<QuoteRequest[]>([]);
@@ -340,8 +347,8 @@ export default function CompanyQuoteRequestsPage() {
                           <div className="text-xs text-slate-500">
                             {myQuote.notes || 'Açıklama belirtilmedi.'}
                           </div>
-                          <div className="text-xs text-emerald-600 font-bold">
-                            Durum: {myQuote.status === 'accepted' ? 'KABUL EDİLDİ' : 'Alıcı Değerlendiriyor'}
+                          <div className={`text-xs font-bold ${QUOTE_TONE_CLASS[quoteStatusView(myQuote.status).tone]}`}>
+                            Durum: {quoteStatusView(myQuote.status).label}
                           </div>
                         </div>
                       ) : (

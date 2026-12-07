@@ -22,6 +22,7 @@ import {
   CalendarDayStatus,
 } from '@/lib/services/calendar-service';
 import { isPastDate } from '@/lib/utils/panel-helpers';
+import { isReservationDay } from '@/lib/utils/calendar-day';
 
 export default function CompanyCalendarPage() {
   const [companyListings, setCompanyListings] = useState<Listing[]>([]);
@@ -257,6 +258,9 @@ export default function CompanyCalendarPage() {
                 <span className="text-orange-700">Seçili Gün</span>
               </div>
             </div>
+            <p className="text-xs text-slate-500">
+              &quot;Rezervasyon&quot; yazan günlerde onaylı rezervasyon vardır; buradan değiştirilemez.
+            </p>
 
             {/* Days of Week Header */}
             <div className="grid grid-cols-7 gap-2 text-center text-xs font-black text-slate-400">
@@ -282,7 +286,8 @@ export default function CompanyCalendarPage() {
                 const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
                 const entry = dayStatuses.find((d) => d.date === dateStr);
                 const isPast = isPastDate(dateStr, new Date());
-                const isSelected = !isPast && selectedDates.includes(dateStr);
+                const isReserved = isReservationDay(entry);
+                const isSelected = !isPast && !isReserved && selectedDates.includes(dateStr);
 
                 let statusBadge = (
                   <span className="text-xs font-bold text-emerald-700 bg-emerald-100/80 px-1 rounded">
@@ -295,9 +300,10 @@ export default function CompanyCalendarPage() {
                   bgClass = 'border-red-200 bg-red-50/60';
                   statusBadge = (
                     <span className="text-xs font-bold text-red-700 bg-red-100 px-1 rounded">
-                      Kirada
+                      {isReserved ? 'Rezervasyon' : 'Kirada'}
                     </span>
                   );
+                  if (isReserved && !isPast) bgClass += ' cursor-not-allowed';
                 } else if (entry?.status === 'maintenance') {
                   bgClass = 'border-amber-200 bg-amber-50/60';
                   statusBadge = (
@@ -323,7 +329,8 @@ export default function CompanyCalendarPage() {
                   <button
                     key={dateStr}
                     type="button"
-                    disabled={isPast}
+                    disabled={isPast || isReserved}
+                    title={isReserved ? 'Bu günde onaylı rezervasyon var. Değiştirmek için rezervasyonlar sayfasını kullanın.' : undefined}
                     onClick={() => toggleDateSelection(dateStr)}
                     className={`h-20 p-2 rounded-xl border flex flex-col justify-between text-left transition select-none ${bgClass}`}
                   >
