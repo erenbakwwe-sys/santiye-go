@@ -1,8 +1,10 @@
 // İlan kaydı başarısız olunca kullanıcıya veritabanının teknik (İngilizce) hatası yerine
 // ne yapacağını söyleyen sade bir Türkçe mesaj gösterir. Taslak saklandığı için bunu da söyler.
-const KEPT = 'Yazdıklarınız ve fotoğraflarınız saklandı.';
+const KEPT_NOTE = 'Yazdıklarınız ve fotoğraflarınız saklandı.';
 
-export function friendlyListingSaveError(err: unknown): string {
+// kept=false: taslak tutulmayan durumlar (ilan düzenleme); "saklandı" denmez.
+export function friendlyListingSaveError(err: unknown, kept = true): string {
+  const KEPT = kept ? KEPT_NOTE : 'Sayfayı kapatmadan tekrar deneyin.';
   const e = (err && typeof err === 'object' ? err : {}) as { code?: unknown; message?: unknown };
   const code = typeof e.code === 'string' ? e.code : '';
   const message = typeof e.message === 'string' ? e.message : '';

@@ -36,3 +36,9 @@ test('bilinmeyen, boş veya garip hata: genel Türkçe mesaj, teknik metin sızm
     assert.doesNotMatch(out, /duplicate|boom/);
   }
 });
+
+test('düzenlemede (taslak yok) "saklandı" denmez', () => {
+  const m = friendlyListingSaveError({ code: '42501', message: 'permission denied' }, false);
+  assert.ok(!m.includes('saklandı'));
+  assert.ok(m.includes('Firma hesabınızla'));
+});

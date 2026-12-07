@@ -32,6 +32,7 @@ import { uploadPhotoBatch } from '@/lib/utils/photo-upload';
 import { createClient } from '@/lib/supabase/client';
 import { sanitizeContent } from '@/lib/security/contact-masker';
 import { getActiveProfile } from '@/lib/services/auth-service';
+import { listingToFormValues, toListingUpdate } from '@/lib/utils/listing-edit';
 import { friendlyListingSaveError } from '@/lib/utils/listing-save-error';
 import { LISTING_DRAFT_KEY, encodeListingDraft, decodeListingDraft } from '@/lib/utils/listing-draft';
 import { getFreeListingQuota, evaluateListingQuota, QuotaDecision } from '@/lib/listing-quota';
@@ -142,6 +143,63 @@ export default function NewListingPage() {
       if (!freeQuota.enabled || platform || !quotaCompanyId) return;
       const used = await countCompanyQuotaListings(quotaCompanyId);
       if (!cancelled && used !== null) setQuotaInfo(evaluateListingQuota(freeQuota, used));
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Firma panelindeki "Düzenle" bu sayfayı ?edit=<ilan id> ile açar: kayıtlı ilan forma dolar.
+  const [editId, setEditId] = useState<string | null>(null);
+  const [editLoadError, setEditLoadError] = useState('');
+  const [loadedCoords, setLoadedCoords] = useState<{ lat: number; lng: number } | null>(null);
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('edit');
+    if (!id) return;
+    setEditId(id);
+    let cancelled = false;
+    (async () => {
+      const { data, error } = await supabase.from('listings').select('*').eq('id', id).maybeSingle();
+      if (cancelled) return;
+      if (error || !data) {
+        setEditLoadError('Düzenlenecek ilan bulunamadı. Firma panelinize dönüp tekrar deneyin.');
+        return;
+      }
+      const v = listingToFormValues(data);
+      setTitle(v.title);
+      setDescription(v.description);
+      setCategoryId(v.categoryId);
+      setListingType(v.listingType);
+      setPriceDaily(v.priceDaily);
+      setPriceWeekly(v.priceWeekly);
+      setPriceMonthly(v.priceMonthly);
+      setPriceSale(v.priceSale);
+      setPricingType(v.pricingType);
+      setPriceUnitRate(v.priceUnitRate);
+      setPriceUnit(v.priceUnit);
+      setMinOrderQty(v.minOrderQty);
+      setServiceAreaType(v.serviceAreaType);
+      setServiceRadiusKm(v.serviceRadiusKm);
+      setIsOperatorIncluded(v.isOperatorIncluded);
+      setIsFuelIncluded(v.isFuelIncluded);
+      setIsTransportIncluded(v.isTransportIncluded);
+      setCityId(v.cityId);
+      setDistrictId(v.districtId);
+      setAddressDetail(v.addressDetail);
+      setImages(v.images);
+      setDynamicSpecs(v.dynamicSpecs);
+      const dist = DISTRICTS.find((d) => d.id === Number(v.districtId));
+      if (dist) {
+        const c = { lat: dist.lat, lng: dist.lng };
+        setCoords(c);
+        setLoadedCoords(c);
+      }
+      const cat = CATEGORIES.find((c) => c.id === v.categoryId || c.subcategories?.some((s) => s.id === v.categoryId));
+      if (cat) {
+        const attrs = await getCategoryAttributes(cat.slug);
+        if (!cancelled) setCategoryAttributes(attrs);
+      }
     })();
     return () => {
       cancelled = true;
@@ -269,6 +327,8 @@ export default function NewListingPage() {
   const draftReady = useRef(false);
 
   useEffect(() => {
+    // Düzenleme modunda taslak ne yüklenir ne yazılır: yarım kalan yeni ilan taslağı bozulmasın.
+    if (new URLSearchParams(window.location.search).get('edit')) return;
     let cancelled = false;
     (async () => {
       let raw: string | null = null;
@@ -450,7 +510,7 @@ export default function NewListingPage() {
       }
 
       // Ücretsiz ilan kotası: kaydetmeden hemen önce yeniden say (sekmede beklerken değişmiş olabilir)
-      if (freeQuota.enabled && !isPlatformAccount) {
+      if (freeQuota.enabled && !isPlatformAccount && !editId) {
         const used = await countCompanyQuotaListings(companyId);
         if (used !== null) {
           const decision = evaluateListingQuota(freeQuota, used);
@@ -517,8 +577,23 @@ export default function NewListingPage() {
         is_demo: false,
       };
 
+      // Düzenleme: mevcut ilanı güncelle (sahip firma, adres, durum değişmez)
+      if (editId && isSupabaseConfigured) {
+        const update = toListingUpdate(listingData);
+        // Harita iğnesi oynatılmadıysa kayıtlı konum korunur.
+        if (loadedCoords && coords.lat === loadedCoords.lat && coords.lng === loadedCoords.lng) delete update.location;
+        const { data: updated, error: updateError } = await supabase
+          .from('listings')
+          .update(update)
+          .eq('id', editId)
+          .select('id');
+        if (updateError || !updated || updated.length === 0) {
+          console.error('[yeni-ilan] Supabase update error:', updateError?.code, updateError?.message);
+          throw updateError ?? { code: '42501', message: 'permission denied' };
+        }
+      }
       // Canlı Supabase'e ekle
-      if (isSupabaseConfigured) {
+      else if (isSupabaseConfigured) {
         const { error: insertError } = await supabase.from('listings').insert(listingData);
         if (insertError) {
           console.error('[yeni-ilan] Supabase insert error:', insertError.code, insertError.message);
@@ -529,7 +604,7 @@ export default function NewListingPage() {
       // Eski yerel demo artıklarını ve bu ilanın taslağını temizle
       try {
         localStorage.removeItem('santiyego_my_listings');
-        localStorage.removeItem(LISTING_DRAFT_KEY);
+        if (!editId) localStorage.removeItem(LISTING_DRAFT_KEY);
       } catch {}
 
       setSuccess(true);
@@ -537,7 +612,7 @@ export default function NewListingPage() {
         router.push(isPlatformAccount ? '/admin/tedarik' : '/firma-paneli');
       }, 1500);
     } catch (err: any) {
-      alert(friendlyListingSaveError(err));
+      alert(friendlyListingSaveError(err, !editId));
     } finally {
       setLoading(false);
     }
@@ -554,13 +629,13 @@ export default function NewListingPage() {
           <ArrowLeft className="w-4 h-4" />
           {isPlatformAccount ? 'Tedarik ilanlarına dön' : 'Firma Paneline Dön'}
         </Link>
-        <span className="text-xs font-semibold text-slate-400">Yeni İlan Girişi (7 Ana Kategori)</span>
+        <span className="text-xs font-semibold text-slate-400">{editId ? 'İlan Düzenleme' : 'Yeni İlan Girişi (7 Ana Kategori)'}</span>
       </div>
 
       <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 shadow-sm space-y-8">
         <div>
           <h1 className="text-2xl sm:text-3xl font-black text-navy-900 tracking-tight">
-            Yeni İlan Oluştur
+            {editId ? 'İlanı düzenle' : 'Yeni İlan Oluştur'}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
             İş makinesi, iskele, asansör/platform, şantiye ekipmanı, yapı malzemesi veya inşaat hizmeti ilanı yayınlayın.
@@ -578,11 +653,17 @@ export default function NewListingPage() {
           </div>
         )}
 
+        {editLoadError && (
+          <div className="p-4 bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl">{editLoadError}</div>
+        )}
+
         {success && (
           <div className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm rounded-xl flex items-center gap-2">
             <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
             <span>
-              {isPlatformAccount
+              {editId
+                ? 'Değişiklikler kaydedildi. Firma panelinize yönlendiriliyorsunuz...'
+                : isPlatformAccount
                 ? 'İlan yayına alındı. Tedarik ilanlarına yönlendiriliyorsunuz...'
                 : 'İlanınız kaydedildi. Kısa bir kontrolden sonra yayına alınacak; durumu firma panelinizden takip edebilirsiniz.'}
             </span>
@@ -606,7 +687,7 @@ export default function NewListingPage() {
           </div>
         )}
 
-        {quotaInfo && quotaInfo.limit !== null && (
+        {!editId && quotaInfo && quotaInfo.limit !== null && (
           <div
             data-testid="free-listing-quota"
             className={
@@ -1235,9 +1316,9 @@ export default function NewListingPage() {
                   <ArrowRight className="w-5 h-5" />
                 </button>
               ) : (
-                <button type="submit" disabled={loading || quotaInfo?.allowed === false} className="btn-primary sm:min-w-[220px] disabled:opacity-50">
+                <button type="submit" disabled={loading || (!editId && quotaInfo?.allowed === false)} className="btn-primary sm:min-w-[220px] disabled:opacity-50">
                   <PlusCircle className="w-5 h-5" />
-                  {loading ? 'Kaydediliyor...' : 'İlanı yayınla'}
+                  {loading ? 'Kaydediliyor...' : editId ? 'Değişiklikleri kaydet' : 'İlanı yayınla'}
                 </button>
               )}
             </div>
