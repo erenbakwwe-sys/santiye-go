@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Search, FileText, MessageSquare, X } from 'lucide-react';
+import { shouldAutoOpenIntro, INTRO_MOBILE_QUERY } from '@/lib/utils/intro-guide';
 
 export const OPEN_INTRO_EVENT = 'sg-open-intro';
 export const COOKIE_CHOICE_EVENT = 'sg-cookie-choice';
@@ -55,14 +56,14 @@ export default function IntroGuide() {
   }, [show]);
 
   useEffect(() => {
-    if (pathname !== '/') return;
     let seen = false;
     let consent = false;
     try {
       seen = localStorage.getItem(SEEN_KEY) === '1';
       consent = !!localStorage.getItem('sg_cookie_consent');
     } catch {}
-    if (seen) return;
+    const isMobile = window.matchMedia?.(INTRO_MOBILE_QUERY).matches ?? false;
+    if (!shouldAutoOpenIntro({ pathname, seen, isMobile })) return;
 
     if (consent) {
       const t = setTimeout(show, 900);

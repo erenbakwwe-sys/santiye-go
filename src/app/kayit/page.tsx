@@ -28,6 +28,7 @@ import { checkRateLimit } from '@/lib/security/rate-limiter';
 import { registerUser } from '@/lib/services/auth-service';
 import Logo from '@/components/brand/Logo';
 import { initialRoleFromParam } from '@/lib/utils/form-helpers';
+import { otpSendOutcome, signupOtpStep } from '@/lib/utils/otp-send';
 
 function RegisterForm() {
   const router = useRouter();
@@ -197,8 +198,9 @@ function RegisterForm() {
       }
 
       // E-posta ile 6 haneli güvenlik kodunu gönder
+      let otpBody: unknown = null;
       try {
-        await fetch('/api/auth/send-otp', {
+        const otpRes = await fetch('/api/auth/send-otp', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -207,14 +209,16 @@ function RegisterForm() {
             name: fullName.trim(),
           }),
         });
+        otpBody = await otpRes.json().catch(() => null);
       } catch {
-        // Arka planda kod oluşturulduysa sessizce devam et
+        // Hesap oluştu; kod gönderilemediyse doğrulama ekranı bunu söyler
       }
 
-      setSuccessMsg('Hesabınız oluşturuldu! Doğrulama e-postanız ve onay kodunuz gönderildi.');
+      const otpStep = signupOtpStep(otpSendOutcome(email.trim(), phoneCheck.formatted, otpBody).sent);
+      setSuccessMsg(otpStep.message);
       setTimeout(() => {
         router.push(
-          `/dogrula/eposta?email=${encodeURIComponent(email.trim())}&phone=${encodeURIComponent(phoneCheck.formatted)}`
+          `/dogrula/eposta?email=${encodeURIComponent(email.trim())}&phone=${encodeURIComponent(phoneCheck.formatted)}${otpStep.query}`
         );
       }, 1000);
     } catch (err: unknown) {

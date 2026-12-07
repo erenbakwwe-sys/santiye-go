@@ -1,5 +1,6 @@
 'use client';
 
+import { isPaymentlessMode } from '@/lib/paymentless-mode';
 import { withDemoModuleGate } from '@/components/common/DemoModuleGate';
 import { useState } from 'react';
 import Link from 'next/link';
@@ -198,12 +199,14 @@ function CompanyStatisticsPage() {
               <Sparkles className="w-5 h-5 text-orange-500" />
               Reklam ve Öne Çıkarma Performansı
             </h2>
+            {!isPaymentlessMode() && (
             <Link
               href="/firma-paneli/one-cikar"
               className="text-xs font-bold text-orange-600 hover:text-orange-700 transition"
             >
               + Reklam Ver
             </Link>
+            )}
           </div>
 
           <div className="grid grid-cols-3 gap-3">
@@ -298,6 +301,7 @@ function CompanyStatisticsPage() {
                     {Math.round((stats.phoneClicks / myListings.length) * (index === 0 ? 1.3 : 0.7))}
                   </td>
                   <td className="py-3 px-4 text-right">
+                    {!isPaymentlessMode() && (
                     <Link
                       href="/firma-paneli/one-cikar"
                       className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-orange-50 text-orange-600 hover:bg-orange-100 font-bold text-xs transition"
@@ -305,6 +309,7 @@ function CompanyStatisticsPage() {
                       <Sparkles className="w-3.5 h-3.5" />
                       Öne Çıkar
                     </Link>
+                    )}
                   </td>
                 </tr>
               ))}

@@ -1,5 +1,7 @@
 'use client';
 
+import { isPaymentlessMode } from '@/lib/paymentless-mode';
+import PaymentlessNotice from '@/components/PaymentlessNotice';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
@@ -98,6 +100,16 @@ export default function CompanyMembershipPage() {
   const formatPrice = (cents: number) => {
     return (cents / 100).toLocaleString('tr-TR') + ' ₺';
   };
+
+  if (isPaymentlessMode()) {
+    return (
+      <div className="bg-slate-50 min-h-screen py-8 sm:py-10">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6">
+          <PaymentlessNotice title="Paket satın alma şu an kapalı" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-slate-50 min-h-screen py-8 sm:py-10">

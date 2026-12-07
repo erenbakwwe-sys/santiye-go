@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, Suspense } from 'react';
+import { QUOTE_REQUEST_FALLBACK, quoteRequestErrorMessage } from '@/lib/utils/quote-request-error';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -228,63 +229,68 @@ function MultiVendorQuoteForm() {
     setLoading(true);
     setErrorMessage('');
 
-    const profile = await getActiveProfile();
-    if (!profile) {
-      setErrorMessage('Teklif talebi oluşturabilmek için lütfen giriş yapınız.');
+    try {
+      const profile = await getActiveProfile();
+      if (!profile) {
+        setErrorMessage('Teklif talebi oluşturabilmek için lütfen giriş yapınız.');
+        // Yazılanlar girişten sonra korunsun (yalnız form alanları, sekme kapanınca silinir)
+        try {
+          sessionStorage.setItem(
+            DRAFT_KEY,
+            serializeDraft({
+              selectedMainCat, selectedSubCat, title, description, quantity, startDate, endDate,
+              cityId, districtId, addressDetail, searchRadiusKm, needOperator, needFuel, needTransport,
+            }),
+          );
+        } catch {}
+        // Hesaplayıcıdan gelen parametreler giriş sonrası kaybolmasın
+        const qs = searchParams.toString();
+        router.push(`/giris?redirect=${encodeURIComponent(qs ? `/teklif-iste?${qs}` : '/teklif-iste')}`);
+        return;
+      }
+
+      const targetCity = CITIES.find((c) => c.id === Number(cityId));
+      const targetDistrict = DISTRICTS.find((d) => d.id === Number(districtId));
+
+      const res = await createQuoteRequest({
+        buyer_id: profile.id,
+        request_type: 'multi_vendor',
+        listing_id: null,
+        category_id: selectedSubCat || selectedMainCat,
+        title: title.trim(),
+        description: description.trim(),
+        quantity: clampQty(Number(quantity)),
+        start_date: startDate || new Date().toISOString().split('T')[0],
+        end_date: endDate || null,
+        city_id: Number(cityId),
+        district_id: Number(districtId),
+        address_detail: addressDetail.trim() || `${targetDistrict?.name || ''}, ${targetCity?.name || ''}`,
+        lat: targetDistrict?.lat || targetCity?.lat || 41.0,
+        lng: targetDistrict?.lng || targetCity?.lng || 29.0,
+        need_operator: needOperator,
+        need_fuel: needFuel,
+        need_transport: needTransport,
+        search_radius_km: Number(searchRadiusKm),
+        max_recipients: 10,
+      });
+
+      if (res.success) {
+        try {
+          sessionStorage.removeItem(DRAFT_KEY);
+        } catch {}
+        setSuccess(true);
+        setTimeout(() => {
+          router.push('/alici-paneli/taleplerim');
+        }, 2000);
+      } else {
+        setErrorMessage(res.error || QUOTE_REQUEST_FALLBACK);
+      }
+    } catch (err) {
+      // Beklenmeyen hata düğmeyi "gönderiliyor"da bırakmasın
+      console.error('Teklif talebi gönderilemedi:', err);
+      setErrorMessage(quoteRequestErrorMessage(err));
+    } finally {
       setLoading(false);
-      // Yazılanlar girişten sonra korunsun (yalnız form alanları, sekme kapanınca silinir)
-      try {
-        sessionStorage.setItem(
-          DRAFT_KEY,
-          serializeDraft({
-            selectedMainCat, selectedSubCat, title, description, quantity, startDate, endDate,
-            cityId, districtId, addressDetail, searchRadiusKm, needOperator, needFuel, needTransport,
-          }),
-        );
-      } catch {}
-      // Hesaplayıcıdan gelen parametreler giriş sonrası kaybolmasın
-      const qs = searchParams.toString();
-      router.push(`/giris?redirect=${encodeURIComponent(qs ? `/teklif-iste?${qs}` : '/teklif-iste')}`);
-      return;
-    }
-
-    const targetCity = CITIES.find((c) => c.id === Number(cityId));
-    const targetDistrict = DISTRICTS.find((d) => d.id === Number(districtId));
-
-    const res = await createQuoteRequest({
-      buyer_id: profile.id,
-      request_type: 'multi_vendor',
-      listing_id: null,
-      category_id: selectedSubCat || selectedMainCat,
-      title: title.trim(),
-      description: description.trim(),
-      quantity: clampQty(Number(quantity)),
-      start_date: startDate || new Date().toISOString().split('T')[0],
-      end_date: endDate || null,
-      city_id: Number(cityId),
-      district_id: Number(districtId),
-      address_detail: addressDetail.trim() || `${targetDistrict?.name || ''}, ${targetCity?.name || ''}`,
-      lat: targetDistrict?.lat || targetCity?.lat || 41.0,
-      lng: targetDistrict?.lng || targetCity?.lng || 29.0,
-      need_operator: needOperator,
-      need_fuel: needFuel,
-      need_transport: needTransport,
-      search_radius_km: Number(searchRadiusKm),
-      max_recipients: 10,
-    });
-
-    setLoading(false);
-
-    if (res.success) {
-      try {
-        sessionStorage.removeItem(DRAFT_KEY);
-      } catch {}
-      setSuccess(true);
-      setTimeout(() => {
-        router.push('/alici-paneli/taleplerim');
-      }, 2000);
-    } else {
-      setErrorMessage(res.error || 'Teklif talebi gönderilemedi.');
     }
   };
 
