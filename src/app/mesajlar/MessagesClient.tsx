@@ -3,6 +3,8 @@
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { messagesGateState } from '@/lib/utils/messages-gate';
+import { messageSafetyCopy } from '@/lib/utils/message-safety-copy';
+import { isPaymentlessMode } from '@/lib/paymentless-mode';
 import { formatMessageTime } from '@/lib/utils/message-time';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -512,6 +514,7 @@ export default function MessagesClient() {
     setTimeout(() => setActionNotice(''), 4000);
   };
 
+  const safetyCopy = messageSafetyCopy(isPaymentlessMode());
   const gateState = messagesGateState(isAuthenticating, currentUserId);
 
   if (gateState === 'loading') {
@@ -581,7 +584,7 @@ export default function MessagesClient() {
               <ShieldAlert className="w-4 h-4" />
             </div>
             <div className="text-xs leading-tight font-medium">
-              <strong className="font-bold text-navy-900">ŞantiyeGO Güvence Sistemi:</strong> Komisyon kaçağını önlemek ve dolandırıcılık mağduriyeti yaşamamak için tüm ödemeler platform üzerinden Havuz (Escrow) sistemiyle yapılmalıdır. Dışarıdan veya elden ödeme yapmayınız.
+              <strong className="font-bold text-navy-900">{safetyCopy.bannerTitle}</strong> {safetyCopy.bannerText}
             </div>
           </div>
           <button
@@ -1011,7 +1014,7 @@ export default function MessagesClient() {
                     Güvenli Mesajlaşma & Ödeme Uyarısı
                   </h3>
                   <p className="text-xs text-amber-700 font-semibold mt-0.5">
-                    Platform Dışı Ödeme ve Komisyon Kaçağı Önleme Kuralı
+                    {safetyCopy.modalSubtitle}
                   </p>
                 </div>
               </div>
@@ -1020,23 +1023,19 @@ export default function MessagesClient() {
                 <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-900 font-semibold space-y-1">
                   <div className="flex items-center gap-1.5 font-black text-red-800">
                     <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-                    <span>Dışarıdan Ödeme Kesinlikle Yasaktır!</span>
+                    <span>{safetyCopy.alertTitle}</span>
                   </div>
                   <p className="text-xs font-normal">
-                    Şahsi IBAN&apos;a havale/EFT, elden nakit ödeme veya harici kaparo gönderilmesi platform kurallarımıza aykırıdır.
+                    {safetyCopy.alertText}
                   </p>
                 </div>
 
                 <ul className="space-y-2 list-disc list-inside text-slate-700">
-                  <li>
-                    <strong className="text-navy-900">Havuz Güvencesi:</strong> Ödemeleriniz ŞantiyeGO Havuz (Escrow) hesabında tutulur, iş veya teslimat onaylanana kadar firmaya aktarılmaz.
-                  </li>
-                  <li>
-                    <strong className="text-navy-900">Mağduriyet Sorumluluğu:</strong> Platform dışından yapılan ödemeler güvence kapsamı dışındadır ve doğabilecek dolandırıcılık veya anlaşmazlıklardan ŞantiyeGO sorumlu tutulamaz.
-                  </li>
-                  <li>
-                    <strong className="text-navy-900">Hesap Kapatma Cezası:</strong> Komisyon kaçağı ve sistem dışı işlem teklifinde bulunan kullanıcı ve firmaların hesapları süresiz askıya alınır.
-                  </li>
+                  {safetyCopy.bullets.map((bullet) => (
+                    <li key={bullet.title}>
+                      <strong className="text-navy-900">{bullet.title}</strong> {bullet.text}
+                    </li>
+                  ))}
                 </ul>
               </div>
 
@@ -1047,7 +1046,7 @@ export default function MessagesClient() {
                   className="w-full sm:w-auto px-6 py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-black text-xs sm:text-sm tracking-wide transition shadow-lg flex items-center justify-center gap-2"
                 >
                   <Check className="w-4 h-4" />
-                  <span>Kuralları okudum, kabul ediyorum</span>
+                  <span>{safetyCopy.acceptLabel}</span>
                 </button>
               </div>
             </div>
