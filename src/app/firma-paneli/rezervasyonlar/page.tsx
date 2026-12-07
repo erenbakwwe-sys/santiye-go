@@ -31,11 +31,13 @@ import {
   DeliveryWaybill,
 } from '@/lib/services/delivery-service';
 import DigitalWaybillCard from '@/components/delivery/DigitalWaybillCard';
+import { bookingStatusLabel } from '@/lib/utils/booking-status';
 
 export default function CompanyBookingsPage() {
   const [bookings, setBookings] = useState<BookingWithDetails[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionNotice, setActionNotice] = useState('');
+  const [actionFailed, setActionFailed] = useState(false);
   const [waybillModalOpen, setWaybillModalOpen] = useState(false);
   const [activeWaybill, setActiveWaybill] = useState<DeliveryWaybill | null>(null);
 
@@ -78,6 +80,7 @@ export default function CompanyBookingsPage() {
 
   const handleApprove = async (id: string) => {
     const res = await approveBooking(id);
+    setActionFailed(!res.success);
     setActionNotice(
       res.success ? 'Rezervasyon onaylandı ve takvime otomatik işlendi!' : res.error || 'Rezervasyon onaylanamadı.'
     );
@@ -87,6 +90,7 @@ export default function CompanyBookingsPage() {
 
   const handleReject = async (id: string) => {
     const res = await rejectBooking(id);
+    setActionFailed(!res.success);
     setActionNotice(res.success ? 'Rezervasyon talebi reddedildi.' : res.error || 'Rezervasyon reddedilemedi.');
     loadData();
     setTimeout(() => setActionNotice(''), 4000);
@@ -128,8 +132,19 @@ export default function CompanyBookingsPage() {
         </div>
 
         {actionNotice && (
-          <div className="p-3.5 bg-emerald-50 border border-emerald-300 text-emerald-900 rounded-xl text-xs font-bold flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+          <div
+            role={actionFailed ? 'alert' : 'status'}
+            className={`p-3.5 border rounded-xl text-xs font-bold flex items-center gap-2 ${
+              actionFailed
+                ? 'bg-red-50 border-red-300 text-red-900'
+                : 'bg-emerald-50 border-emerald-300 text-emerald-900'
+            }`}
+          >
+            {actionFailed ? (
+              <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+            ) : (
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            )}
             <span>{actionNotice}</span>
           </div>
         )}
@@ -149,7 +164,7 @@ export default function CompanyBookingsPage() {
           <div className="space-y-4">
             {bookings.map((b) => {
               const isPending = b.status === 'pending';
-              const isApproved = b.status === 'approved';
+              const isApproved = b.status === 'approved' || b.status === 'confirmed';
 
               return (
                 <div
@@ -180,7 +195,7 @@ export default function CompanyBookingsPage() {
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">
-                          {b.status}
+                          {bookingStatusLabel(b.status)}
                         </span>
                       )}
                     </div>

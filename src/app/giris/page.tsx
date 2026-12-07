@@ -7,6 +7,7 @@ import { Mail, Lock, AlertCircle, Eye, EyeOff, CheckCircle2 } from 'lucide-react
 import { createClient } from '@/lib/supabase/client';
 import { checkRateLimit, sanitizeRedirectUrl } from '@/lib/security/rate-limiter';
 import { loginUser } from '@/lib/services/auth-service';
+import { loginNotice } from '@/lib/utils/login-notice';
 import Logo from '@/components/brand/Logo';
 
 function LoginForm() {
@@ -14,7 +15,7 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const rawRedirect = searchParams.get('redirect');
   const safeRedirect = sanitizeRedirectUrl(rawRedirect, '');
-  const verifiedNotice = searchParams.get('verified');
+  const verifiedNotice = loginNotice(searchParams.get('verified'), searchParams.get('reset'));
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -101,7 +102,7 @@ function LoginForm() {
         {verifiedNotice && (
           <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
-            <span>Hesabınız başarıyla doğrulandı! Şimdi giriş yapabilirsiniz.</span>
+            <span>{verifiedNotice}</span>
           </div>
         )}
 

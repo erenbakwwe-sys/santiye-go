@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { comparablePrices, cheapestId, unitRatePrice, unitLabel } from '../src/lib/utils/listing-price';
+import { comparablePrices, cheapestId, unitRatePrice, unitLabel, listingTypeLabel, panelPriceText } from '../src/lib/utils/listing-price';
 
 test('satılık ilanda günlük/haftalık/aylık kira fiyatı gösterilmez', () => {
   const p = comparablePrices({ listing_type: 'sale', price_daily: 5300, price_weekly: 1, price_monthly: 2, price_sale: 5500 });
@@ -119,4 +119,26 @@ test('unitLabel: bilinen birimler okunur etikete, bilinmeyen "/" olur, boş boş
   assert.equal(unitLabel('foo_bar'), 'foo/bar');
   assert.equal(unitLabel(''), '');
   assert.equal(unitLabel(null), '');
+});
+
+test('panel türü: hizmet ilanı Satılık diye görünmez', () => {
+  assert.equal(listingTypeLabel('rental'), 'Kiralık');
+  assert.equal(listingTypeLabel('sale'), 'Satılık');
+  assert.equal(listingTypeLabel('service'), 'Hizmet');
+  assert.equal(listingTypeLabel(null), 'İlan');
+});
+
+test('panel fiyatı: ilan kartıyla aynı kural, 0 ₺ yazılmaz', () => {
+  assert.equal(panelPriceText({ listing_type: 'rental', price_daily: 26000 }), '26.000 ₺ / gün');
+  assert.equal(panelPriceText({ listing_type: 'rental', price_monthly: 90000 }), '90.000 ₺ / ay');
+  assert.equal(panelPriceText({ listing_type: 'rental' }), 'Fiyat girilmedi');
+  assert.equal(panelPriceText({ listing_type: 'sale', price_sale: 1500000 }), '1.500.000 ₺');
+  assert.equal(panelPriceText({ listing_type: 'sale', price_sale: 0 }), 'Fiyat girilmedi');
+  assert.equal(panelPriceText({ listing_type: 'service', pricing_type: 'custom_quote' }), 'Teklif usulü');
+  assert.equal(panelPriceText({ listing_type: 'service' }), 'Teklif usulü');
+  assert.equal(
+    panelPriceText({ listing_type: 'service', pricing_type: 'unit_rate', price_daily: 180, price_unit: 'm² başına' }),
+    '180 ₺ / m² başına',
+  );
+  assert.equal(panelPriceText({ listing_type: 'rental', pricing_type: 'custom_quote', price_daily: 0 }), 'Teklif usulü');
 });
