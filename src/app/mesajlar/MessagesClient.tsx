@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { messagesGateState } from '@/lib/utils/messages-gate';
 import { formatMessageTime } from '@/lib/utils/message-time';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -511,7 +512,20 @@ export default function MessagesClient() {
     setTimeout(() => setActionNotice(''), 4000);
   };
 
-  if (isAuthenticating || !currentUserId) {
+  const gateState = messagesGateState(isAuthenticating, currentUserId);
+
+  if (gateState === 'loading') {
+    return (
+      <div
+        role="status"
+        className="bg-slate-100 min-h-[calc(100vh-80px)] flex items-center justify-center p-8 text-xs text-slate-500"
+      >
+        Mesajlarınız yükleniyor...
+      </div>
+    );
+  }
+
+  if (gateState === 'login' || !currentUserId) {
     return (
       <div className="bg-slate-100 min-h-[calc(100vh-80px)] flex items-center justify-center py-12 px-4">
         <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm max-w-md w-full text-center space-y-4">
