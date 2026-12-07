@@ -347,6 +347,7 @@ function CheckoutPage() {
 
 export default withDemoModuleGate(CheckoutPage, {
   title: 'Güvenli Ödeme',
+  paymentlessTitle: 'ŞantiyeGO üzerinden ödeme şu an yapılmıyor',
   backHref: '/alici-paneli/rezervasyonlar',
   backLabel: 'Rezervasyonlarıma Dön',
 });
