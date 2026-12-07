@@ -19,6 +19,7 @@ import { CITIES } from '@/lib/mock-data';
 import { createClient } from '@/lib/supabase/client';
 import { uploadCompanyDocument } from '@/lib/services/storage-service';
 import { companyStatus } from '@/lib/utils/company-status';
+import { profileSaveOutcome } from '@/lib/utils/profile-save';
 import { SUPPORT_EMAIL, accountDeletionMailto } from '@/lib/utils/support-contact';
 
 export default function CompanyProfilePage() {
@@ -132,8 +133,10 @@ export default function CompanyProfilePage() {
           data: { user },
         } = await supabase.auth.getUser();
 
+        let failed = false;
+        let updatedRows = 0;
         if (user) {
-          const { error } = await supabase
+          const { data, error } = await supabase
             .from('companies')
             .update({
               name,
@@ -146,16 +149,25 @@ export default function CompanyProfilePage() {
               tax_document_url: taxPlateUrl,
               signature_circular_url: signatureCircularUrl,
             })
-            .eq('user_id', user.id);
+            .eq('user_id', user.id)
+            .select('id');
+          if (error) console.error('Profil kaydedilemedi:', error);
+          failed = Boolean(error);
+          updatedRows = data?.length ?? 0;
+        }
 
-          if (error) throw error;
+        const outcome = profileSaveOutcome({ hasUser: Boolean(user), failed, updatedRows });
+        if (!outcome.ok) {
+          setErrorMsg(outcome.message);
+          return;
         }
       }
 
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Profil güncellenirken bir hata oluştu.');
+    } catch (err) {
+      console.error('Profil kaydedilemedi:', err);
+      setErrorMsg('Profil kaydedilemedi. Lütfen tekrar deneyin.');
     }
   };
 
