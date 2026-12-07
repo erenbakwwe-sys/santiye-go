@@ -512,6 +512,7 @@ function CompanyEarningsPage() {
 
 export default withDemoModuleGate(CompanyEarningsPage, {
   title: 'Kazançlarım',
+  paymentlessTitle: 'Kazanç ve hakediş takibi şu an kapalı',
   backHref: '/firma-paneli',
   backLabel: 'Firma Paneline Dön',
 });

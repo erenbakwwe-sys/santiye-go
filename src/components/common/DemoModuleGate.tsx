@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import type { ComponentType } from 'react';
 import { isDemoFallbackAllowed } from '@/lib/config/runtime';
+import { isPaymentlessMode } from '@/lib/paymentless-mode';
+import NoPlatformPaymentNotice from '@/components/NoPlatformPaymentNotice';
 
 /**
  * Henüz gerçek veritabanına bağlanmamış (yalnızca demo verisiyle çalışan) modülleri
@@ -9,9 +11,19 @@ import { isDemoFallbackAllowed } from '@/lib/config/runtime';
  */
 export function withDemoModuleGate<P extends object>(
   Component: ComponentType<P>,
-  options: { title: string; backHref: string; backLabel: string }
+  options: { title: string; backHref: string; backLabel: string; paymentlessTitle?: string }
 ) {
   function GatedModule(props: P) {
+    // Ödeme altyapısı yokken "Yakında" demek ödeme vaadi olur; onun yerine açık not gösterilir.
+    if (options.paymentlessTitle && isPaymentlessMode()) {
+      return (
+        <NoPlatformPaymentNotice
+          title={options.paymentlessTitle}
+          backHref={options.backHref}
+          backLabel={options.backLabel}
+        />
+      );
+    }
     if (isDemoFallbackAllowed()) return <Component {...props} />;
     return (
       <div className="bg-slate-50 min-h-[60vh] flex items-center justify-center px-4 py-16">
