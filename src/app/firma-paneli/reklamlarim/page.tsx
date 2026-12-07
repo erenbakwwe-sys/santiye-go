@@ -1,5 +1,6 @@
 'use client';
 
+import { isPaymentlessMode } from '@/lib/paymentless-mode';
 import { withDemoModuleGate } from '@/components/common/DemoModuleGate';
 import { useState } from 'react';
 import Link from 'next/link';
@@ -112,6 +113,7 @@ function MyAdCampaignsPage() {
           </p>
         </div>
 
+        {!isPaymentlessMode() && (
         <Link
           href="/firma-paneli/one-cikar"
           className="px-5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-black shadow-lg flex items-center justify-center gap-2 transition"
@@ -119,6 +121,7 @@ function MyAdCampaignsPage() {
           <PlusCircle className="w-4 h-4" />
           Yeni Reklam Ver
         </Link>
+        )}
       </div>
 
       {/* Filter Tabs */}
@@ -151,6 +154,7 @@ function MyAdCampaignsPage() {
           <p className="text-xs text-slate-500 max-w-sm mx-auto">
             İlanlarınızı arama sonuçlarında en üst sıralara taşımak için yeni bir öne çıkarma reklamı başlatabilirsiniz.
           </p>
+          {!isPaymentlessMode() && (
           <Link
             href="/firma-paneli/one-cikar"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition shadow-md"
@@ -158,6 +162,7 @@ function MyAdCampaignsPage() {
             <PlusCircle className="w-4 h-4" />
             Hemen Reklam Ver
           </Link>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -240,7 +245,7 @@ function MyAdCampaignsPage() {
                     </div>
                   </div>
 
-                  {camp.status === 'expired' && (
+                  {camp.status === 'expired' && !isPaymentlessMode() && (
                     <button
                       type="button"
                       onClick={() => handleRenew(camp.id)}
