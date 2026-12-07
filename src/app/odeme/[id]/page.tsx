@@ -4,6 +4,8 @@ import { withDemoModuleGate } from '@/components/common/DemoModuleGate';
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { isPaymentlessMode } from '@/lib/paymentless-mode';
+import NoPlatformPaymentNotice from '@/components/NoPlatformPaymentNotice';
 import {
   ShieldCheck,
   Calendar,
@@ -136,6 +138,16 @@ function CheckoutPage() {
       setIsProcessing(false);
     }
   };
+
+  if (isPaymentlessMode()) {
+    return (
+      <NoPlatformPaymentNotice
+        title="ŞantiyeGO üzerinden ödeme şu an yapılmıyor"
+        backHref="/alici-paneli/rezervasyonlar"
+        backLabel="Rezervasyonlarıma dön"
+      />
+    );
+  }
 
   if (loading) {
     return <div className="p-12 text-center text-slate-400 font-bold text-xs">Rezervasyon yükleniyor...</div>;

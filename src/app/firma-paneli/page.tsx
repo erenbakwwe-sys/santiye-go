@@ -348,6 +348,7 @@ export default function CompanyDashboardPage() {
           </p>
         </Link>
 
+        {!isPaymentlessMode() && (
         <Link
           href="/firma-paneli/kazanclarim"
           className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm hover:border-orange-500 hover:shadow-md transition group space-y-2"
@@ -362,6 +363,7 @@ export default function CompanyDashboardPage() {
             Kazanç ve ödeme takibi yakında açılacak.
           </p>
         </Link>
+        )}
 
         {!isPaymentlessMode() && (
         <Link

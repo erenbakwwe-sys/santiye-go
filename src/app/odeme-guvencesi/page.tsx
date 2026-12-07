@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { isPaymentlessMode } from '@/lib/paymentless-mode';
+import NoPlatformPaymentNotice from '@/components/NoPlatformPaymentNotice';
 import { ArrowLeft, ShieldAlert, ShieldCheck, Lock, RotateCcw, AlertTriangle } from 'lucide-react';
 
 export const metadata = {
@@ -7,6 +9,9 @@ export const metadata = {
 };
 
 export default function PaymentGuaranteePage() {
+  if (isPaymentlessMode()) {
+    return <NoPlatformPaymentNotice title="Ödeme güvencesi şu an kullanılmıyor" />;
+  }
   return (
     <div className="bg-slate-50 min-h-screen py-10">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-6">
