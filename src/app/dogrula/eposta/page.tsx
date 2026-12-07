@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { otpVerifyOutcome, OTP_VERIFY_NETWORK_MESSAGE } from '@/lib/utils/otp-verify';
 import { Mail, CheckCircle2, AlertCircle, ArrowRight, ShieldCheck, RotateCw } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
@@ -144,9 +145,10 @@ function EmailVerificationContent() {
         }),
       });
 
-      const data = await res.json();
-      if (!data.success) {
-        throw new Error(data.message || 'Kod doğrulanamadı.');
+      const outcome = otpVerifyOutcome(await res.json().catch(() => null));
+      if (!outcome.ok) {
+        setErrorMsg(outcome.message);
+        return;
       }
 
       setSuccess(true);
@@ -154,8 +156,9 @@ function EmailVerificationContent() {
       setTimeout(() => {
         router.push('/giris?verified=1');
       }, 1500);
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Doğrulama işlemi başarısız oldu.');
+    } catch (err: unknown) {
+      console.error('Kod doğrulama hatası:', err);
+      setErrorMsg(OTP_VERIFY_NETWORK_MESSAGE);
     } finally {
       setLoading(false);
     }
