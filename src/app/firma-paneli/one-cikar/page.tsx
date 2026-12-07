@@ -1,5 +1,7 @@
 'use client';
 
+import { isPaymentlessMode } from '@/lib/paymentless-mode';
+import PaymentlessNotice from '@/components/PaymentlessNotice';
 import { withDemoModuleGate } from '@/components/common/DemoModuleGate';
 import { useState } from 'react';
 import Link from 'next/link';
@@ -88,6 +90,14 @@ function PromoteListingPage() {
       setIsSubmitting(false);
     }
   };
+
+  if (isPaymentlessMode()) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
+        <PaymentlessNotice title="Reklam ve öne çıkarma satın alma şu an kapalı" />
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-8">

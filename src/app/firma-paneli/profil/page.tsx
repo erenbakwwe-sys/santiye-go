@@ -19,6 +19,8 @@ import { CITIES } from '@/lib/mock-data';
 import { createClient } from '@/lib/supabase/client';
 import { uploadCompanyDocument } from '@/lib/services/storage-service';
 import { companyStatus } from '@/lib/utils/company-status';
+import { profileSaveOutcome } from '@/lib/utils/profile-save';
+import { SUPPORT_EMAIL, accountDeletionMailto } from '@/lib/utils/support-contact';
 
 export default function CompanyProfilePage() {
   const [name, setName] = useState('');
@@ -131,8 +133,10 @@ export default function CompanyProfilePage() {
           data: { user },
         } = await supabase.auth.getUser();
 
+        let failed = false;
+        let updatedRows = 0;
         if (user) {
-          const { error } = await supabase
+          const { data, error } = await supabase
             .from('companies')
             .update({
               name,
@@ -145,16 +149,25 @@ export default function CompanyProfilePage() {
               tax_document_url: taxPlateUrl,
               signature_circular_url: signatureCircularUrl,
             })
-            .eq('user_id', user.id);
+            .eq('user_id', user.id)
+            .select('id');
+          if (error) console.error('Profil kaydedilemedi:', error);
+          failed = Boolean(error);
+          updatedRows = data?.length ?? 0;
+        }
 
-          if (error) throw error;
+        const outcome = profileSaveOutcome({ hasUser: Boolean(user), failed, updatedRows });
+        if (!outcome.ok) {
+          setErrorMsg(outcome.message);
+          return;
         }
       }
 
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Profil güncellenirken bir hata oluştu.');
+    } catch (err) {
+      console.error('Profil kaydedilemedi:', err);
+      setErrorMsg('Profil kaydedilemedi. Lütfen tekrar deneyin.');
     }
   };
 
@@ -503,21 +516,17 @@ export default function CompanyProfilePage() {
               Verilerimi indir
             </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                const confirmDelete = window.confirm(
-                  'Dikkat: Hesabınızı silme talebinde bulunmak üzeresiniz. Tüm aktif ilanlarınız yayından kaldırılacak ve kimlik bilgileriniz anonimleştirilecektir. Onaylıyor musunuz?'
-                );
-                if (confirmDelete) {
-                  alert('Hesap silme talebiniz KVKK birimimize iletildi. 24 saat içinde işleme alınacaktır.');
-                }
-              }}
+            <a
+              href={accountDeletionMailto(SUPPORT_EMAIL, name)}
               className="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 font-bold text-xs transition border border-red-200"
             >
-              Hesabımı Silme / Kapatma Talebi
-            </button>
+              Hesap silme talebi için e-posta yaz
+            </a>
           </div>
+          <p className="text-xs text-slate-500 leading-relaxed">
+            Hesap silme talebi buradan otomatik gönderilmez. Talebinizi {SUPPORT_EMAIL} adresine
+            e-postayla iletmeniz gerekir; yukarıdaki bağlantı e-postayı sizin için hazırlar.
+          </p>
         </div>
       </div>
     </div>
