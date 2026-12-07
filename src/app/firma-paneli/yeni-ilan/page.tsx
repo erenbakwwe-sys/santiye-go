@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { validateListingStep, firstInvalidStep } from '@/lib/utils/listing-steps';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -32,6 +32,7 @@ import { uploadPhotoBatch } from '@/lib/utils/photo-upload';
 import { createClient } from '@/lib/supabase/client';
 import { sanitizeContent } from '@/lib/security/contact-masker';
 import { getActiveProfile } from '@/lib/services/auth-service';
+import { LISTING_DRAFT_KEY, encodeListingDraft, decodeListingDraft } from '@/lib/utils/listing-draft';
 import { getFreeListingQuota, evaluateListingQuota, QuotaDecision } from '@/lib/listing-quota';
 import { countCompanyQuotaListings } from '@/lib/services/listing-quota-service';
 
@@ -262,6 +263,111 @@ export default function NewListingPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  // Taslak: yazılanlar ve fotoğraflar tarayıcıda saklanır (yenileme, oturum düşmesi, sekme kapanması).
+  const [draftRestored, setDraftRestored] = useState(false);
+  const draftReady = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      let raw: string | null = null;
+      try {
+        raw = localStorage.getItem(LISTING_DRAFT_KEY);
+      } catch {}
+      const d = decodeListingDraft(raw, Date.now());
+      if (d && !cancelled) {
+        const f = d.fields;
+        const str = (k: string) => (typeof f[k] === 'string' ? (f[k] as string) : null);
+        const bool = (k: string) => (typeof f[k] === 'boolean' ? (f[k] as boolean) : null);
+        const cat = str('categoryId');
+        if (cat && CATEGORIES.some((c) => c.id === cat || c.subcategories?.some((s) => s.id === cat))) {
+          await handleCategoryChange(cat);
+          if (cancelled) return;
+          setDynamicSpecs((prev) => ({ ...prev, ...d.specs }));
+        }
+        if (str('title') !== null) setTitle(str('title')!);
+        if (str('description') !== null) setDescription(str('description')!);
+        const lt = str('listingType');
+        if (lt === 'rental' || lt === 'sale' || lt === 'service') setListingType(lt as ListingType);
+        const pt = str('pricingType');
+        if (pt === 'fixed' || pt === 'custom_quote' || pt === 'unit_rate') setPricingType(pt);
+        if (str('priceDaily') !== null) setPriceDaily(str('priceDaily')!);
+        if (str('priceWeekly') !== null) setPriceWeekly(str('priceWeekly')!);
+        if (str('priceMonthly') !== null) setPriceMonthly(str('priceMonthly')!);
+        if (str('priceSale') !== null) setPriceSale(str('priceSale')!);
+        if (str('priceUnitRate') !== null) setPriceUnitRate(str('priceUnitRate')!);
+        if (str('priceUnit') !== null) setPriceUnit(str('priceUnit')!);
+        if (str('minOrderQty') !== null) setMinOrderQty(str('minOrderQty')!);
+        if (bool('deliveryAvailable') !== null) setDeliveryAvailable(bool('deliveryAvailable')!);
+        if (str('deliveryMaxDistance') !== null) setDeliveryMaxDistance(str('deliveryMaxDistance')!);
+        const sat = str('serviceAreaType');
+        if (sat === 'radius' || sat === 'cities') setServiceAreaType(sat);
+        if (str('serviceRadiusKm') !== null) setServiceRadiusKm(str('serviceRadiusKm')!);
+        if (d.serviceCityIds.length > 0) setServiceCityIds(d.serviceCityIds);
+        if (str('scopeDescription') !== null) setScopeDescription(str('scopeDescription')!);
+        if (str('teamSize') !== null) setTeamSize(str('teamSize')!);
+        if (str('experienceYears') !== null) setExperienceYears(str('experienceYears')!);
+        if (bool('hasLicenseDoc') !== null) setHasLicenseDoc(bool('hasLicenseDoc')!);
+        if (bool('isOperatorIncluded') !== null) setIsOperatorIncluded(bool('isOperatorIncluded')!);
+        if (bool('isFuelIncluded') !== null) setIsFuelIncluded(bool('isFuelIncluded')!);
+        if (bool('isTransportIncluded') !== null) setIsTransportIncluded(bool('isTransportIncluded')!);
+        const city = str('cityId');
+        if (city && CITIES.some((c) => String(c.id) === city)) {
+          setCityId(city);
+          const dist = str('districtId');
+          if (dist && DISTRICTS.some((x) => String(x.id) === dist && String(x.city_id) === city)) setDistrictId(dist);
+        }
+        if (str('addressDetail') !== null) setAddressDetail(str('addressDetail')!);
+        if (typeof f.lat === 'number' && typeof f.lng === 'number') setCoords({ lat: f.lat, lng: f.lng });
+        setImages(d.images);
+        setStep(d.step);
+        setDraftRestored(true);
+      }
+      if (!cancelled) draftReady.current = true;
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!draftReady.current || success) return;
+    const raw = encodeListingDraft(
+      {
+        fields: {
+          title, description, categoryId, listingType, pricingType, priceDaily, priceWeekly, priceMonthly,
+          priceSale, priceUnitRate, priceUnit, minOrderQty, deliveryAvailable, deliveryMaxDistance,
+          serviceAreaType, serviceRadiusKm, scopeDescription, teamSize, experienceYears, hasLicenseDoc,
+          isOperatorIncluded, isFuelIncluded, isTransportIncluded, cityId, districtId, addressDetail,
+          lat: coords.lat, lng: coords.lng,
+        },
+        images,
+        specs: dynamicSpecs,
+        serviceCityIds,
+        step,
+      },
+      Date.now(),
+    );
+    try {
+      if (decodeListingDraft(raw, Date.now())) localStorage.setItem(LISTING_DRAFT_KEY, raw);
+      else localStorage.removeItem(LISTING_DRAFT_KEY);
+    } catch {}
+  }, [
+    title, description, categoryId, listingType, pricingType, priceDaily, priceWeekly, priceMonthly,
+    priceSale, priceUnitRate, priceUnit, minOrderQty, deliveryAvailable, deliveryMaxDistance,
+    serviceAreaType, serviceRadiusKm, scopeDescription, teamSize, experienceYears, hasLicenseDoc,
+    isOperatorIncluded, isFuelIncluded, isTransportIncluded, cityId, districtId, addressDetail,
+    coords, images, dynamicSpecs, serviceCityIds, step, success,
+  ]);
+
+  const clearDraft = () => {
+    try {
+      localStorage.removeItem(LISTING_DRAFT_KEY);
+    } catch {}
+    window.location.reload();
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     // Enter tuşu son adımdan önce formu göndermesin; bir sonraki adıma geçsin.
@@ -294,7 +400,7 @@ export default function NewListingPage() {
     try {
       const profile = await getActiveProfile();
       if (!profile) {
-        alert('İlan oluşturabilmek için lütfen giriş yapınız.');
+        alert('İlan oluşturabilmek için lütfen giriş yapınız. Yazdıklarınız ve fotoğraflarınız saklandı; girişten sonra kaldığınız yerden devam edebilirsiniz.');
         router.push('/giris?redirect=/firma-paneli/yeni-ilan');
         return;
       }
@@ -419,9 +525,10 @@ export default function NewListingPage() {
         }
       }
 
-      // Eski yerel demo artıklarını temizle
+      // Eski yerel demo artıklarını ve bu ilanın taslağını temizle
       try {
         localStorage.removeItem('santiyego_my_listings');
+        localStorage.removeItem(LISTING_DRAFT_KEY);
       } catch {}
 
       setSuccess(true);
@@ -478,6 +585,23 @@ export default function NewListingPage() {
                 ? 'İlan yayına alındı. Tedarik ilanlarına yönlendiriliyorsunuz...'
                 : 'İlanınız kaydedildi. Kısa bir kontrolden sonra yayına alınacak; durumu firma panelinizden takip edebilirsiniz.'}
             </span>
+          </div>
+        )}
+
+        {draftRestored && !success && (
+          <div
+            role="status"
+            data-testid="listing-draft-restored"
+            className="p-4 bg-orange-50 border border-orange-300 rounded-xl flex flex-col sm:flex-row sm:items-center gap-3 text-sm font-bold text-navy-900"
+          >
+            <span className="flex-1">Yarım kalan ilanınız geri yüklendi. Kaldığınız yerden devam edebilirsiniz.</span>
+            <button
+              type="button"
+              onClick={clearDraft}
+              className="self-start sm:self-auto px-3 py-2 rounded-lg border border-orange-300 bg-white text-xs font-bold text-orange-700 hover:bg-orange-100 transition"
+            >
+              Baştan başla
+            </button>
           </div>
         )}
 
