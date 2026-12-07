@@ -9,17 +9,17 @@ function check(desc: string, cond: boolean) {
   if (!cond) failed++;
 }
 
-// Varsayılan kapalı: yalnız açıkça "1" / "true" / "on" açar
-check('ayar yoksa kapalı', readPaymentlessMode(undefined) === false);
-check('boş kapalı', readPaymentlessMode('') === false);
-check('"0" kapalı', readPaymentlessMode('0') === false);
-check('"false" kapalı', readPaymentlessMode('false') === false);
-check('"off" kapalı', readPaymentlessMode('off') === false);
-check('anlamsız değer kapalı', readPaymentlessMode('evet belki') === false);
-check('"1" açar', readPaymentlessMode('1') === true);
-check('"true" açar', readPaymentlessMode('true') === true);
-check('" TRUE " açar', readPaymentlessMode(' TRUE ') === true);
-check('"on" açar', readPaymentlessMode('on') === true);
+// Varsayılan AÇIK: paralı üyelik henüz yok. Yalnız açıkça "0" / "false" / "off" kapatır
+check('ayar yoksa açık', readPaymentlessMode(undefined) === true);
+check('boş açık', readPaymentlessMode('') === true);
+check('anlamsız değer açık', readPaymentlessMode('evet belki') === true);
+check('"1" açık', readPaymentlessMode('1') === true);
+check('"true" açık', readPaymentlessMode('true') === true);
+check('"on" açık', readPaymentlessMode('on') === true);
+check('"0" kapatır', readPaymentlessMode('0') === false);
+check('"false" kapatır', readPaymentlessMode('false') === false);
+check('" FALSE " kapatır', readPaymentlessMode(' FALSE ') === false);
+check('"off" kapatır', readPaymentlessMode('off') === false);
 
 if (failed) {
   console.error(`\n${failed} test kırıldı.`);
