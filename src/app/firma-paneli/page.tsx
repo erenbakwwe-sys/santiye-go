@@ -30,6 +30,7 @@ import { countUnansweredRequests } from '@/lib/utils/quote-count';
 import { getCompanyQuoteRequests } from '@/lib/services/quote-service';
 import { listingTypeLabel, panelPriceText } from '@/lib/utils/listing-price';
 import { statusChangeResult } from '@/lib/utils/listing-status';
+import { canOpenPublicListing } from '@/lib/utils/listing-form-hints';
 
 export default function CompanyDashboardPage() {
   const router = useRouter();
@@ -467,7 +468,7 @@ export default function CompanyDashboardPage() {
                         </div>
                         <div className="max-w-xs">
                           <Link
-                            href={`/ilan/${l.slug || l.id}`}
+                            href={canOpenPublicListing(l.status) ? `/ilan/${l.slug || l.id}` : `/firma-paneli/yeni-ilan?edit=${l.id}`}
                             className="font-bold text-navy-900 hover:text-orange-600 line-clamp-1"
                           >
                             {l.title}
@@ -534,13 +535,15 @@ export default function CompanyDashboardPage() {
 
                     {/* Actions */}
                     <td className="py-3 px-4 text-right space-x-2">
-                      <Link
-                        href={`/ilan/${l.slug || l.id}`}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-navy-900 hover:bg-slate-100 inline-block"
-                        title="Görüntüle"
-                      >
-                        <Eye className="w-4 h-4" />
-                      </Link>
+                      {canOpenPublicListing(l.status) && (
+                        <Link
+                          href={`/ilan/${l.slug || l.id}`}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-navy-900 hover:bg-slate-100 inline-block"
+                          title="Görüntüle"
+                        >
+                          <Eye className="w-4 h-4" />
+                        </Link>
+                      )}
                       <Link
                         href={`/firma-paneli/yeni-ilan?edit=${l.id}`}
                         className="p-1.5 rounded-lg text-slate-400 hover:text-orange-600 hover:bg-slate-100 inline-block"

@@ -37,6 +37,7 @@ import { friendlyListingSaveError } from '@/lib/utils/listing-save-error';
 import { LISTING_DRAFT_KEY, encodeListingDraft, decodeListingDraft } from '@/lib/utils/listing-draft';
 import { getFreeListingQuota, evaluateListingQuota, QuotaDecision } from '@/lib/listing-quota';
 import { countCompanyQuotaListings } from '@/lib/services/listing-quota-service';
+import { attributePlaceholder, listingSubmitLabel, listingTitlePlaceholder } from '@/lib/utils/listing-form-hints';
 
 const STEPS = ['Tür', 'Bilgiler', 'Fiyat', 'Konum', 'Fotoğraflar'];
 
@@ -616,9 +617,11 @@ export default function NewListingPage() {
       } catch {}
 
       setSuccess(true);
+      // Kaydet düğmesi sayfanın altında; onay yazısı üstte kaldığı için görünür olsun.
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch {}
       setTimeout(() => {
         router.push(isPlatformAccount ? '/admin/tedarik' : '/firma-paneli');
-      }, 1500);
+      }, 3000);
     } catch (err: any) {
       alert(friendlyListingSaveError(err, !editId && !isCopy));
     } finally {
@@ -877,7 +880,7 @@ export default function NewListingPage() {
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Örn: 24m Eklemli Dizel Manlift Platform veya 1.000 m² Flanşlı Cephe İskelesi"
+                placeholder={listingTitlePlaceholder(currentCategory?.slug)}
                 className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold focus:border-orange-500 focus:outline-none"
               />
             </div>
@@ -942,7 +945,7 @@ export default function NewListingPage() {
                         type={attr.attribute_type === 'number' ? 'number' : 'text'}
                         value={dynamicSpecs[attr.slug] || ''}
                         onChange={(e) => handleDynamicSpecChange(attr.slug, e.target.value)}
-                        placeholder={`Örn: ${attr.name}`}
+                        placeholder={attributePlaceholder(attr.slug)}
                         className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold focus:border-orange-500 focus:outline-none"
                       />
                     )}
@@ -1340,7 +1343,7 @@ export default function NewListingPage() {
               ) : (
                 <button type="submit" disabled={loading || (!editId && quotaInfo?.allowed === false)} className="btn-primary sm:min-w-[220px] disabled:opacity-50">
                   <PlusCircle className="w-5 h-5" />
-                  {loading ? 'Kaydediliyor...' : editOriginalStatus === 'rejected' ? 'Kaydet ve onaya gönder' : editId ? 'Değişiklikleri kaydet' : 'İlanı yayınla'}
+                  {loading ? 'Kaydediliyor...' : listingSubmitLabel({ isEdit: !!editId, wasRejected: editOriginalStatus === 'rejected', isPlatformAccount })}
                 </button>
               )}
             </div>
