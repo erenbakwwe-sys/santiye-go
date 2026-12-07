@@ -149,7 +149,9 @@ export default function CompanyDashboardPage() {
           const { count: bookingCount } = await supabase
             .from('bookings')
             .select('*', { count: 'exact', head: true })
-            .eq('company_id', comp.id);
+            .eq('company_id', comp.id)
+            // Yalnız onay bekleyenler: karttaki sayı "yapılacak iş" demek
+            .eq('status', 'pending');
 
           const activeListings = combinedListings.filter((l: any) => l.status === 'active').length;
           setStats({
@@ -324,7 +326,7 @@ export default function CompanyDashboardPage() {
             Rezervasyonlar
           </div>
           <h3 className="font-extrabold text-navy-900 text-base group-hover:text-orange-600 transition">
-            Kiralama Rezervasyonları {stats.pendingBookings > 0 ? `(${stats.pendingBookings})` : ''}
+            Kiralama Rezervasyonları {stats.pendingBookings > 0 ? `(${stats.pendingBookings} bekliyor)` : ''}
           </h3>
           <p className="text-xs text-slate-500">
             Tarihli rezervasyonları 48 saat içinde onaylayın veya reddedin.
