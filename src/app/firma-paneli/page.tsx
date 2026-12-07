@@ -428,8 +428,9 @@ export default function CompanyDashboardPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 text-slate-500 font-bold border-b border-slate-200">
+            {/* Telefonda tablo yerine alt alta kart: başlık üstte, işlemler altta, yana kaydırma yok */}
+            <table className="w-full text-left text-xs max-md:block max-md:[&_tbody]:block max-md:[&_tr]:grid max-md:[&_tr]:grid-cols-2 max-md:[&_tr]:py-2 max-md:[&_td]:py-1.5 max-md:[&_td:first-child]:col-span-2 max-md:[&_td:last-child]:col-span-2 max-md:[&_td:last-child]:flex max-md:[&_td:last-child]:justify-end max-md:[&_td:last-child]:items-center max-md:[&_td:last-child>*]:p-2.5">
+              <thead className="bg-slate-50 text-slate-500 font-bold border-b border-slate-200 max-md:hidden">
                 <tr>
                   <th className="py-3 px-4">Görsel & Başlık</th>
                   <th className="py-3 px-4">Kategori / Tür</th>
