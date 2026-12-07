@@ -6,6 +6,7 @@
 
 import { createClient } from '@/lib/supabase/client';
 import { isDemoFallbackAllowed } from '@/lib/config/runtime';
+import { fitWithin, needsResize, PHOTO_MAX_SIDE } from '@/lib/utils/photo-upload';
 
 export interface FileUploadResult {
   success: boolean;
@@ -76,19 +77,52 @@ export async function compressImageToDataUrl(file: File, maxWidth = 1280, maxHei
 }
 
 /**
+ * Telefondan gelen büyük fotoğrafı yüklemeden önce küçültüp JPEG'e çevirir
+ * (uzun kenar en çok 2048 px). Şantiyede mobil veriyle yükleme hızlanır ve
+ * 10 MB sınırını aşan fotoğraflar da kabul edilir. Küçültme olmazsa dosya aynen döner.
+ */
+export async function shrinkPhotoForUpload(file: File, quality = 0.85): Promise<File> {
+  if (typeof window === 'undefined' || typeof createImageBitmap !== 'function') return file;
+  let bitmap: ImageBitmap | null = null;
+  try {
+    bitmap = await createImageBitmap(file);
+    if (!needsResize(file.size, bitmap.width, bitmap.height)) return file;
+    const { width, height } = fitWithin(bitmap.width, bitmap.height, PHOTO_MAX_SIDE);
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return file;
+    // Saydam PNG JPEG'e çevrilince siyah çıkmasın
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, width, height);
+    ctx.drawImage(bitmap, 0, 0, width, height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+    if (!blob || blob.size >= file.size) return file;
+    const baseName = file.name.replace(/\.[^.]+$/, '') || 'foto';
+    return new File([blob], `${baseName}.jpg`, { type: 'image/jpeg', lastModified: Date.now() });
+  } catch {
+    return file;
+  } finally {
+    bitmap?.close();
+  }
+}
+
+/**
  * 1. İLAN FOTOĞRAFI YÜKLEME (Listing Photos)
  * Supabase Storage'a yüklemeyi dener; RLS veya storage kısıtı varsa optimize edilmiş güvenli Data URL'e fallback yapar.
  */
-export async function uploadListingPhoto(file: File, listingId?: string): Promise<FileUploadResult> {
+export async function uploadListingPhoto(originalFile: File, listingId?: string): Promise<FileUploadResult> {
   // A. Tür Kontrolü
-  if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+  if (!ALLOWED_IMAGE_TYPES.has(originalFile.type)) {
     return {
       success: false,
       error: 'Geçersiz dosya formatı. Yalnızca JPEG, PNG veya WebP fotoğrafları yüklenebilir.',
     };
   }
 
-  // B. Boyut Kontrolü (Max 10MB - Sıkıştırma öncesi esneklik)
+  // B. Büyük fotoğrafı küçült, sonra boyut kontrolü (depo sınırı 10 MB)
+  const file = await shrinkPhotoForUpload(originalFile);
   if (file.size > 10 * 1024 * 1024) {
     return {
       success: false,
