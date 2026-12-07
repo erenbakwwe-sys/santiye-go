@@ -26,6 +26,7 @@ import {
 import { createClient } from '@/lib/supabase/client';
 import { Listing } from '@/types/database';
 import { companyStatus } from '@/lib/utils/company-status';
+import { listingTypeLabel, panelPriceText } from '@/lib/utils/listing-price';
 import { statusChangeResult } from '@/lib/utils/listing-status';
 
 export default function CompanyDashboardPage() {
@@ -479,15 +480,13 @@ export default function CompanyDashboardPage() {
                         {l.category?.name || 'Genel'}
                       </span>
                       <div className="text-xs text-slate-400 font-bold mt-0.5">
-                        {l.listing_type === 'rental' ? 'Kiralık' : 'Satılık'}
+                        {listingTypeLabel(l.listing_type)}
                       </div>
                     </td>
 
                     {/* Price */}
                     <td className="py-3 px-4 font-bold text-navy-900">
-                      {l.listing_type === 'sale'
-                        ? `${Number(l.price_sale || 0).toLocaleString('tr-TR')} ₺`
-                        : `${Number(l.price_daily || 0).toLocaleString('tr-TR')} ₺ / gün`}
+                      {panelPriceText(l)}
                     </td>
 
                     {/* Location */}
