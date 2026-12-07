@@ -19,6 +19,7 @@ import {
   moderateListing,
 } from '@/lib/services/admin-service';
 import { Listing } from '@/types/database';
+import { adminListingStatus, moderationNotice } from '@/lib/utils/admin-listing-status';
 
 export default function AdminListingsPage() {
   const [listings, setListings] = useState<Listing[]>([]);
@@ -26,7 +27,7 @@ export default function AdminListingsPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const [rejectModalOpen, setRejectModalOpen] = useState(false);
   const [rejectTargetId, setRejectTargetId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState('fotografta_iletisim');
@@ -50,20 +51,36 @@ export default function AdminListingsPage() {
     reason: string = ''
   ) => {
     const res = await moderateListing(id, action, reason, 'admin-super-001');
-    setNotice(res.success ? `İlan işlemi (${action}) başarıyla uygulandı.` : res.error || 'İlan güncellenemedi.');
+    const next = moderationNotice(res, action);
+    setNotice(next);
     loadData();
-    setTimeout(() => setNotice(''), 3000);
+    // Hata yazısı kendiliğinden kapanmaz; admin görmeden kaybolmasın.
+    if (next.ok) setTimeout(() => setNotice((cur) => (cur === next ? null : cur)), 3000);
   };
 
   const handleBatchRemove = async () => {
     if (selectedIds.length === 0) return;
     if (confirm(`Seçili ${selectedIds.length} ilanı yayından kaldırmak istediğinize emin misiniz?`)) {
+      let failed = 0;
+      let lastError = '';
       for (const id of selectedIds) {
-        await moderateListing(id, 'remove', 'Toplu moderasyon işlemi', 'admin-super-001');
+        const res = await moderateListing(id, 'remove', 'Toplu moderasyon işlemi', 'admin-super-001');
+        if (!res.success) {
+          failed += 1;
+          lastError = res.error || '';
+        }
       }
-      setNotice(`${selectedIds.length} ilan toplu olarak yayından kaldırıldı.`);
+      const done = selectedIds.length - failed;
+      const next =
+        failed === 0
+          ? { ok: true, text: `${done} ilan toplu olarak yayından kaldırıldı.` }
+          : {
+              ok: false,
+              text: `${failed} ilan yayından kaldırılamadı, ${done} ilan kaldırıldı.${lastError ? ` Sebep: ${lastError}` : ''}`,
+            };
+      setNotice(next);
       loadData();
-      setTimeout(() => setNotice(''), 3000);
+      if (next.ok) setTimeout(() => setNotice((cur) => (cur === next ? null : cur)), 3000);
     }
   };
 
@@ -112,9 +129,25 @@ export default function AdminListingsPage() {
       </div>
 
       {notice && (
-        <div className="p-3.5 bg-emerald-50 border border-emerald-300 text-emerald-900 rounded-xl text-xs font-bold flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          <span>{notice}</span>
+        <div
+          role={notice.ok ? 'status' : 'alert'}
+          className={`p-3.5 border rounded-xl text-xs font-bold flex items-center gap-2 ${
+            notice.ok
+              ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+              : 'bg-red-50 border-red-300 text-red-900'
+          }`}
+        >
+          {notice.ok && <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />}
+          <span className="flex-1">{notice.text}</span>
+          {!notice.ok && (
+            <button
+              type="button"
+              onClick={() => setNotice(null)}
+              className="px-2 py-1 rounded-lg bg-white border border-red-300 text-red-800 hover:bg-red-100 transition"
+            >
+              Kapat
+            </button>
+          )}
         </div>
       )}
 
@@ -233,15 +266,20 @@ export default function AdminListingsPage() {
                     </td>
 
                     <td className="py-3 px-4">
-                      {l.status === 'active' ? (
-                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
-                          Yayında
-                        </span>
-                      ) : (
-                        <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">
-                          Pasif / Gizli
-                        </span>
-                      )}
+                      {(() => {
+                        const st = adminListingStatus(l.status);
+                        const tone = {
+                          live: 'bg-emerald-100 text-emerald-800',
+                          pending: 'bg-amber-100 text-amber-800',
+                          rejected: 'bg-red-100 text-red-800',
+                          off: 'bg-slate-100 text-slate-600',
+                        }[st.tone];
+                        return (
+                          <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold whitespace-nowrap ${tone}`}>
+                            {st.label}
+                          </span>
+                        );
+                      })()}
                     </td>
 
                     <td className="py-3 px-4 text-right">
