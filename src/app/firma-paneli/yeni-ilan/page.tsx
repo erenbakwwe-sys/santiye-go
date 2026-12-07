@@ -32,6 +32,7 @@ import { uploadPhotoBatch } from '@/lib/utils/photo-upload';
 import { createClient } from '@/lib/supabase/client';
 import { sanitizeContent } from '@/lib/security/contact-masker';
 import { getActiveProfile } from '@/lib/services/auth-service';
+import { friendlyListingSaveError } from '@/lib/utils/listing-save-error';
 import { LISTING_DRAFT_KEY, encodeListingDraft, decodeListingDraft } from '@/lib/utils/listing-draft';
 import { getFreeListingQuota, evaluateListingQuota, QuotaDecision } from '@/lib/listing-quota';
 import { countCompanyQuotaListings } from '@/lib/services/listing-quota-service';
@@ -520,8 +521,8 @@ export default function NewListingPage() {
       if (isSupabaseConfigured) {
         const { error: insertError } = await supabase.from('listings').insert(listingData);
         if (insertError) {
-          console.error('[yeni-ilan] Supabase insert error:', insertError.message);
-          throw new Error('İlan veritabanına kaydedilemedi: ' + insertError.message);
+          console.error('[yeni-ilan] Supabase insert error:', insertError.code, insertError.message);
+          throw insertError;
         }
       }
 
@@ -536,7 +537,7 @@ export default function NewListingPage() {
         router.push(isPlatformAccount ? '/admin/tedarik' : '/firma-paneli');
       }, 1500);
     } catch (err: any) {
-      alert(err.message || 'İlan kaydedilemedi.');
+      alert(friendlyListingSaveError(err));
     } finally {
       setLoading(false);
     }
