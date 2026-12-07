@@ -240,7 +240,8 @@ export async function reportMessage(
     }
     return { success: true };
   } catch (err: any) {
-    return { success: false, error: err.message || 'Bağlantı hatası oluştu.' };
+    console.error('[message-service] Ağ hatası:', err?.message);
+    return { success: false, error: 'Sunucuyla bağlantı kurulamadı. Lütfen tekrar deneyiniz.' };
   }
 }
 
@@ -263,6 +264,7 @@ export async function blockUser(
     }
     return { success: true };
   } catch (err: any) {
-    return { success: false, error: err.message || 'Bağlantı hatası oluştu.' };
+    console.error('[message-service] Ağ hatası:', err?.message);
+    return { success: false, error: 'Sunucuyla bağlantı kurulamadı. Lütfen tekrar deneyiniz.' };
   }
 }
