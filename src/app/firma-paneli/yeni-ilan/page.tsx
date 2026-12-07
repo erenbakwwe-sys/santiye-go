@@ -30,8 +30,12 @@ import { uploadListingPhoto, deleteListingPhoto } from '@/lib/services/storage-s
 import { createClient } from '@/lib/supabase/client';
 import { sanitizeContent } from '@/lib/security/contact-masker';
 import { getActiveProfile } from '@/lib/services/auth-service';
+import { getFreeListingQuota, evaluateListingQuota, QuotaDecision } from '@/lib/listing-quota';
+import { countCompanyQuotaListings } from '@/lib/services/listing-quota-service';
 
 const STEPS = ['Tür', 'Bilgiler', 'Fiyat', 'Konum', 'Fotoğraflar'];
+
+const DEMO_COMPANY_ID = 'f0000000-0000-0000-0000-000000000001';
 
 export default function NewListingPage() {
   const router = useRouter();
@@ -99,26 +103,41 @@ export default function NewListingPage() {
   // Yöneticinin firma kaydı "ŞantiyeGO Tedarik" platform hesabıysa ilan bu hesap adına,
   // doğrudan yayında açılır ve bu durum formda açıkça belirtilir.
   const [isPlatformAccount, setIsPlatformAccount] = useState(false);
+  // Ücretsiz ilan kotası (varsayılan kapalı; NEXT_PUBLIC_FREE_LISTING_QUOTA ile açılır)
+  const freeQuota = getFreeListingQuota();
+  const [quotaInfo, setQuotaInfo] = useState<QuotaDecision | null>(null);
   useEffect(() => {
     let cancelled = false;
     (async () => {
+      const supabaseReady =
+        !!process.env.NEXT_PUBLIC_SUPABASE_URL &&
+        !process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder');
+      // Supabase bağlı değilse (yerel demo) demo firması sayılır; bağlıysa yalnız oturumdaki firma.
+      let quotaCompanyId: string | null = supabaseReady ? null : DEMO_COMPANY_ID;
+      let platform = false;
       try {
         const {
           data: { user },
         } = await supabase.auth.getUser();
-        if (!user) return;
-        const { data } = await supabase
-          .from('companies')
-          .select('is_platform')
-          .eq('user_id', user.id)
-          .maybeSingle();
-        if (!cancelled && data?.is_platform) {
-          setIsPlatformAccount(true);
-          setStatus('active');
+        if (user) {
+          const { data } = await supabase
+            .from('companies')
+            .select('id, is_platform')
+            .eq('user_id', user.id)
+            .maybeSingle();
+          quotaCompanyId = data?.id ?? null;
+          if (!cancelled && data?.is_platform) {
+            platform = true;
+            setIsPlatformAccount(true);
+            setStatus('active');
+          }
         }
       } catch {
         // platform kontrolü başarısızsa normal firma akışı sürer
       }
+      if (!freeQuota.enabled || platform || !quotaCompanyId) return;
+      const used = await countCompanyQuotaListings(quotaCompanyId);
+      if (!cancelled && used !== null) setQuotaInfo(evaluateListingQuota(freeQuota, used));
     })();
     return () => {
       cancelled = true;
@@ -295,7 +314,7 @@ export default function NewListingPage() {
         process.env.NEXT_PUBLIC_SUPABASE_URL &&
         !process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder');
 
-      let companyId = 'f0000000-0000-0000-0000-000000000001';
+      let companyId = DEMO_COMPANY_ID;
 
       if (isSupabaseConfigured) {
         const {
@@ -331,6 +350,16 @@ export default function NewListingPage() {
               companyId = newComp.id;
             }
           }
+        }
+      }
+
+      // Ücretsiz ilan kotası: kaydetmeden hemen önce yeniden say (sekmede beklerken değişmiş olabilir)
+      if (freeQuota.enabled && !isPlatformAccount) {
+        const used = await countCompanyQuotaListings(companyId);
+        if (used !== null) {
+          const decision = evaluateListingQuota(freeQuota, used);
+          setQuotaInfo(decision);
+          if (!decision.allowed) throw new Error(decision.message);
         }
       }
 
@@ -460,6 +489,26 @@ export default function NewListingPage() {
                 ? 'İlan yayına alındı. Tedarik ilanlarına yönlendiriliyorsunuz...'
                 : 'İlanınız kaydedildi. Kısa bir kontrolden sonra yayına alınacak; durumu firma panelinizden takip edebilirsiniz.'}
             </span>
+          </div>
+        )}
+
+        {quotaInfo && quotaInfo.limit !== null && (
+          <div
+            data-testid="free-listing-quota"
+            className={
+              quotaInfo.allowed
+                ? 'p-4 bg-sky-50 border border-sky-200 text-sky-900 text-sm rounded-xl'
+                : 'p-4 bg-red-50 border border-red-200 text-red-800 text-sm rounded-xl'
+            }
+          >
+            {quotaInfo.allowed ? (
+              <span>
+                Ücretsiz ilan hakkı: <strong>{quotaInfo.used} / {quotaInfo.limit}</strong> kullanıldı, bu
+                ilanla birlikte {quotaInfo.remaining} hakkınız var.
+              </span>
+            ) : (
+              <span>{quotaInfo.message}</span>
+            )}
           </div>
         )}
 
@@ -1072,7 +1121,7 @@ export default function NewListingPage() {
                   <ArrowRight className="w-5 h-5" />
                 </button>
               ) : (
-                <button type="submit" disabled={loading} className="btn-primary sm:min-w-[220px] disabled:opacity-50">
+                <button type="submit" disabled={loading || quotaInfo?.allowed === false} className="btn-primary sm:min-w-[220px] disabled:opacity-50">
                   <PlusCircle className="w-5 h-5" />
                   {loading ? 'Kaydediliyor...' : 'İlanı yayınla'}
                 </button>

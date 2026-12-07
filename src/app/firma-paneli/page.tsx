@@ -1,5 +1,6 @@
 'use client';
 
+import { isPaymentlessMode } from '@/lib/paymentless-mode';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -349,6 +350,7 @@ export default function CompanyDashboardPage() {
           </p>
         </Link>
 
+        {!isPaymentlessMode() && (
         <Link
           href="/firma-paneli/uyelik"
           className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm hover:border-orange-500 hover:shadow-md transition group space-y-2"
@@ -363,6 +365,7 @@ export default function CompanyDashboardPage() {
             İlan limitinizi, fotoğraf haklarınızı ve komisyon oranlarınızı yönetin.
           </p>
         </Link>
+        )}
 
         <Link
           href="/mesajlar"
