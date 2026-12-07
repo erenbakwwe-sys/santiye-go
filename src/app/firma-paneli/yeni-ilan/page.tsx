@@ -32,7 +32,7 @@ import { uploadPhotoBatch } from '@/lib/utils/photo-upload';
 import { createClient } from '@/lib/supabase/client';
 import { sanitizeContent } from '@/lib/security/contact-masker';
 import { getActiveProfile } from '@/lib/services/auth-service';
-import { listingToFormValues, toListingUpdate } from '@/lib/utils/listing-edit';
+import { listingToFormValues, toCopyValues, toListingUpdate } from '@/lib/utils/listing-edit';
 import { friendlyListingSaveError } from '@/lib/utils/listing-save-error';
 import { LISTING_DRAFT_KEY, encodeListingDraft, decodeListingDraft } from '@/lib/utils/listing-draft';
 import { getFreeListingQuota, evaluateListingQuota, QuotaDecision } from '@/lib/listing-quota';
@@ -154,21 +154,26 @@ export default function NewListingPage() {
   const [editId, setEditId] = useState<string | null>(null);
   const [editLoadError, setEditLoadError] = useState('');
   const [editOriginalStatus, setEditOriginalStatus] = useState('');
+  const [isCopy, setIsCopy] = useState(false);
   const [loadedCoords, setLoadedCoords] = useState<{ lat: number; lng: number } | null>(null);
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get('edit');
+    const params = new URLSearchParams(window.location.search);
+    const editParam = params.get('edit');
+    const id = editParam || params.get('copy');
     if (!id) return;
-    setEditId(id);
+    const copying = !editParam;
+    if (copying) setIsCopy(true);
+    else setEditId(id);
     let cancelled = false;
     (async () => {
       const { data, error } = await supabase.from('listings').select('*').eq('id', id).maybeSingle();
       if (cancelled) return;
       if (error || !data) {
-        setEditLoadError('Düzenlenecek ilan bulunamadı. Firma panelinize dönüp tekrar deneyin.');
+        setEditLoadError(`${copying ? 'Kopyalanacak' : 'Düzenlenecek'} ilan bulunamadı. Firma panelinize dönüp tekrar deneyin.`);
         return;
       }
-      setEditOriginalStatus(String(data.status || ''));
-      const v = listingToFormValues(data);
+      if (!copying) setEditOriginalStatus(String(data.status || ''));
+      const v = copying ? toCopyValues(listingToFormValues(data)) : listingToFormValues(data);
       setTitle(v.title);
       setDescription(v.description);
       setCategoryId(v.categoryId);
@@ -329,8 +334,9 @@ export default function NewListingPage() {
   const draftReady = useRef(false);
 
   useEffect(() => {
-    // Düzenleme modunda taslak ne yüklenir ne yazılır: yarım kalan yeni ilan taslağı bozulmasın.
-    if (new URLSearchParams(window.location.search).get('edit')) return;
+    // Düzenleme ve kopyalama modunda taslak ne yüklenir ne yazılır: yarım kalan yeni ilan taslağı bozulmasın.
+    const modeParams = new URLSearchParams(window.location.search);
+    if (modeParams.get('edit') || modeParams.get('copy')) return;
     let cancelled = false;
     (async () => {
       let raw: string | null = null;
@@ -606,7 +612,7 @@ export default function NewListingPage() {
       // Eski yerel demo artıklarını ve bu ilanın taslağını temizle
       try {
         localStorage.removeItem('santiyego_my_listings');
-        if (!editId) localStorage.removeItem(LISTING_DRAFT_KEY);
+        if (!editId && !isCopy) localStorage.removeItem(LISTING_DRAFT_KEY);
       } catch {}
 
       setSuccess(true);
@@ -614,7 +620,7 @@ export default function NewListingPage() {
         router.push(isPlatformAccount ? '/admin/tedarik' : '/firma-paneli');
       }, 1500);
     } catch (err: any) {
-      alert(friendlyListingSaveError(err, !editId));
+      alert(friendlyListingSaveError(err, !editId && !isCopy));
     } finally {
       setLoading(false);
     }
@@ -652,6 +658,12 @@ export default function NewListingPage() {
               yer alır. Gelen mesajlar ve teklif talepleri size düşer. Yayınlamadan önce tedarikçiden fiyat ve
               müsaitlik teyidi almanızı öneririz.
             </p>
+          </div>
+        )}
+
+        {isCopy && !editLoadError && (
+          <div className="p-4 bg-sky-50 border border-sky-200 text-sky-800 text-sm rounded-xl">
+            Mevcut ilanınızın kopyası açıldı. Farklı olan yerleri değiştirip kaydedin; yeni ilan olarak eklenir, eski ilanınız değişmez.
           </div>
         )}
 

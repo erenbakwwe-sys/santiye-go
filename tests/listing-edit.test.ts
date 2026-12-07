@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { listingToFormValues, toListingUpdate } from '../src/lib/utils/listing-edit';
+import { listingToFormValues, toCopyValues, toListingUpdate } from '../src/lib/utils/listing-edit';
 
 const row = {
   id: 'L1', company_id: 'C1', slug: 'manlift-abc', status: 'active', is_demo: false,
@@ -57,4 +57,17 @@ test('reddedilen ilan düzenlenince yeniden onaya gönderilir', () => {
 test('yayındaki ilanın durumu düzenlemede değişmez', () => {
   const u = toListingUpdate({ title: 'Yeni', status: 'pending_approval' }, 'active');
   assert.equal('status' in u, false);
+});
+
+test('kopya: başlığa (kopya) eklenir, diğer alanlar aynı kalır', () => {
+  const f = toCopyValues(listingToFormValues(row));
+  assert.equal(f.title, 'Manlift (kopya)');
+  assert.equal(f.priceDaily, '8500');
+  assert.deepEqual(f.images, ['https://x/a.jpg']);
+  assert.equal(f.dynamicSpecs.yukseklik, '24');
+});
+
+test('kopya: zaten kopya olan başlığa ikinci kez eklenmez, boş başlık boş kalır', () => {
+  assert.equal(toCopyValues(listingToFormValues({ ...row, title: 'Manlift (kopya)' })).title, 'Manlift (kopya)');
+  assert.equal(toCopyValues(listingToFormValues({ ...row, title: '' })).title, '');
 });
