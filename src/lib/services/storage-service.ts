@@ -4,6 +4,7 @@
  * güvenli yükleme, silme ve URL çözümleme.
  */
 
+import { documentUploadErrorMessage } from '@/lib/utils/document-upload-error';
 import { createClient } from '@/lib/supabase/client';
 import { isDemoFallbackAllowed } from '@/lib/config/runtime';
 import { fitWithin, needsResize, PHOTO_MAX_SIDE } from '@/lib/utils/photo-upload';
@@ -287,7 +288,8 @@ export async function uploadCompanyDocument(
       });
 
     if (error) {
-      return { success: false, error: `Belge yüklenemedi: ${error.message}` };
+      console.error('[uploadCompanyDocument] Storage hatası:', error.message);
+      return { success: false, error: documentUploadErrorMessage(error) };
     }
 
     // Özel (private) bucket olduğu için signed URL veya storage path döndürülür
@@ -297,6 +299,7 @@ export async function uploadCompanyDocument(
       url: data.path,
     };
   } catch (err: any) {
-    return { success: false, error: `Belge yükleme hatası: ${err.message}` };
+    console.error('[uploadCompanyDocument] Çağrı hatası:', err?.message);
+    return { success: false, error: documentUploadErrorMessage(err) };
   }
 }
