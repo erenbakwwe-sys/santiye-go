@@ -47,3 +47,14 @@ test('düzenlemede sahiplik, adres (slug), durum ve demo alanı değişmez', () 
   const upd = toListingUpdate({ company_id: 'X', slug: 'yeni', status: 'active', is_demo: true, title: 'T', price_daily: 1 });
   assert.deepEqual(upd, { title: 'T', price_daily: 1 });
 });
+
+test('reddedilen ilan düzenlenince yeniden onaya gönderilir', () => {
+  const u = toListingUpdate({ title: 'Yeni', status: 'pending_approval', company_id: 'C1' }, 'rejected');
+  assert.equal(u.status, 'pending_approval');
+  assert.equal(u.company_id, undefined);
+});
+
+test('yayındaki ilanın durumu düzenlemede değişmez', () => {
+  const u = toListingUpdate({ title: 'Yeni', status: 'pending_approval' }, 'active');
+  assert.equal('status' in u, false);
+});

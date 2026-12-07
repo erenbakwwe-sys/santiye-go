@@ -153,6 +153,7 @@ export default function NewListingPage() {
   // Firma panelindeki "Düzenle" bu sayfayı ?edit=<ilan id> ile açar: kayıtlı ilan forma dolar.
   const [editId, setEditId] = useState<string | null>(null);
   const [editLoadError, setEditLoadError] = useState('');
+  const [editOriginalStatus, setEditOriginalStatus] = useState('');
   const [loadedCoords, setLoadedCoords] = useState<{ lat: number; lng: number } | null>(null);
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get('edit');
@@ -166,6 +167,7 @@ export default function NewListingPage() {
         setEditLoadError('Düzenlenecek ilan bulunamadı. Firma panelinize dönüp tekrar deneyin.');
         return;
       }
+      setEditOriginalStatus(String(data.status || ''));
       const v = listingToFormValues(data);
       setTitle(v.title);
       setDescription(v.description);
@@ -579,7 +581,7 @@ export default function NewListingPage() {
 
       // Düzenleme: mevcut ilanı güncelle (sahip firma, adres, durum değişmez)
       if (editId && isSupabaseConfigured) {
-        const update = toListingUpdate(listingData);
+        const update = toListingUpdate(listingData, editOriginalStatus);
         // Harita iğnesi oynatılmadıysa kayıtlı konum korunur.
         if (loadedCoords && coords.lat === loadedCoords.lat && coords.lng === loadedCoords.lng) delete update.location;
         const { data: updated, error: updateError } = await supabase
@@ -653,6 +655,12 @@ export default function NewListingPage() {
           </div>
         )}
 
+        {editOriginalStatus === 'rejected' && (
+          <div className="p-4 bg-amber-50 border border-amber-200 text-amber-800 text-sm rounded-xl">
+            Bu ilan reddedilmişti. Düzeltip kaydettiğinizde yeniden yönetici onayına gönderilir.
+          </div>
+        )}
+
         {editLoadError && (
           <div className="p-4 bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl">{editLoadError}</div>
         )}
@@ -662,7 +670,9 @@ export default function NewListingPage() {
             <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
             <span>
               {editId
-                ? 'Değişiklikler kaydedildi. Firma panelinize yönlendiriliyorsunuz...'
+                ? editOriginalStatus === 'rejected'
+                  ? 'İlanınız düzeltildi ve yeniden onaya gönderildi. Firma panelinize yönlendiriliyorsunuz...'
+                  : 'Değişiklikler kaydedildi. Firma panelinize yönlendiriliyorsunuz...'
                 : isPlatformAccount
                 ? 'İlan yayına alındı. Tedarik ilanlarına yönlendiriliyorsunuz...'
                 : 'İlanınız kaydedildi. Kısa bir kontrolden sonra yayına alınacak; durumu firma panelinizden takip edebilirsiniz.'}
@@ -1318,7 +1328,7 @@ export default function NewListingPage() {
               ) : (
                 <button type="submit" disabled={loading || (!editId && quotaInfo?.allowed === false)} className="btn-primary sm:min-w-[220px] disabled:opacity-50">
                   <PlusCircle className="w-5 h-5" />
-                  {loading ? 'Kaydediliyor...' : editId ? 'Değişiklikleri kaydet' : 'İlanı yayınla'}
+                  {loading ? 'Kaydediliyor...' : editOriginalStatus === 'rejected' ? 'Kaydet ve onaya gönder' : editId ? 'Değişiklikleri kaydet' : 'İlanı yayınla'}
                 </button>
               )}
             </div>
