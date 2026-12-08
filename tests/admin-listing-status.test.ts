@@ -1,6 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { adminListingStatus, moderationNotice } from '../src/lib/utils/admin-listing-status';
+import {
+  ADMIN_LISTING_FILTERS,
+  adminListingFilterFromQuery,
+  adminListingStatus,
+  moderationNotice,
+  pendingListingsAlert,
+} from '../src/lib/utils/admin-listing-status';
 
 test('onay bekleyen ilan kaldırılmış ilandan ayrı görünür', () => {
   const pending = adminListingStatus('pending_approval');
@@ -42,4 +48,22 @@ test('hata yazısı kalıcıdır ve sunucunun sebebini taşır', () => {
   const bare = moderationNotice({ success: false }, 'remove');
   assert.equal(bare.ok, false);
   assert.ok(bare.text.includes('yayından kaldırılamadı'));
+});
+
+test('filtrelerde onay bekleyenler ayrı bir seçenek', () => {
+  const keys = ADMIN_LISTING_FILTERS.map((f) => f.key);
+  assert.deepEqual(keys, ['all', 'pending_approval', 'active', 'inactive']);
+  assert.equal(ADMIN_LISTING_FILTERS[1].label, 'Onay bekleyenler');
+});
+
+test('adresteki durum yalnız bilinen filtreyi seçer', () => {
+  assert.equal(adminListingFilterFromQuery('?durum=onay-bekleyen'), 'pending_approval');
+  assert.equal(adminListingFilterFromQuery('?durum=baska'), 'all');
+  assert.equal(adminListingFilterFromQuery(''), 'all');
+});
+
+test('bekleyen ilan yoksa panel uyarısı çıkmaz, varsa sayıyı söyler', () => {
+  assert.equal(pendingListingsAlert(0), null);
+  assert.equal(pendingListingsAlert(1), '1 ilan onayınızı bekliyor.');
+  assert.equal(pendingListingsAlert(4), '4 ilan onayınızı bekliyor.');
 });
