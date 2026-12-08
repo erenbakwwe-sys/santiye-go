@@ -21,7 +21,9 @@ import {
   getCompaniesForVerification,
   getAdminReports,
   getRecentAdminLogs,
+  getAdminListings,
 } from '@/lib/services/admin-service';
+import { PENDING_LISTINGS_HREF, pendingListingsAlert } from '@/lib/utils/admin-listing-status';
 import { Company, Report, AdminAuditLog } from '@/types/database';
 
 export default function AdminDashboardPage() {
@@ -29,16 +31,19 @@ export default function AdminDashboardPage() {
   const [companies, setCompanies] = useState<Company[]>([]);
   const [reports, setReports] = useState<Report[]>([]);
   const [logs, setLogs] = useState<AdminAuditLog[]>([]);
+  const [pendingListingCount, setPendingListingCount] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function load() {
-      const [m, c, r, l] = await Promise.all([
+      const [m, c, r, l, pending] = await Promise.all([
         getAdminDashboardMetrics(),
         getCompaniesForVerification(),
         getAdminReports(),
         getRecentAdminLogs(),
+        getAdminListings('pending_approval'),
       ]);
+      setPendingListingCount(pending.length);
       setMetrics(m);
       setCompanies(c);
       setReports(r);
@@ -61,6 +66,7 @@ export default function AdminDashboardPage() {
 
   const pendingCompanies = companies.filter((c) => c.verification_status === 'pending');
   const openReports = reports.filter((r) => r.status === 'pending' || r.status === 'investigating');
+  const pendingListingsText = pendingListingsAlert(pendingListingCount);
 
   return (
     <div className="space-y-8">
@@ -94,6 +100,21 @@ export default function AdminDashboardPage() {
           </Link>
         </div>
       </div>
+
+      {pendingListingsText && (
+        <Link
+          href={PENDING_LISTINGS_HREF}
+          className="flex items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-900 hover:bg-amber-100 transition"
+        >
+          <span className="flex items-center gap-2">
+            <Clock className="w-4 h-4 shrink-0" />
+            {pendingListingsText}
+          </span>
+          <span className="flex items-center gap-1 text-xs shrink-0">
+            İlanları incele <ArrowRight className="w-3.5 h-3.5" />
+          </span>
+        </Link>
+      )}
 
       {/* KPI Counters */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

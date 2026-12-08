@@ -19,7 +19,12 @@ import {
   moderateListing,
 } from '@/lib/services/admin-service';
 import { Listing } from '@/types/database';
-import { adminListingStatus, moderationNotice } from '@/lib/utils/admin-listing-status';
+import {
+  ADMIN_LISTING_FILTERS,
+  adminListingFilterFromQuery,
+  adminListingStatus,
+  moderationNotice,
+} from '@/lib/utils/admin-listing-status';
 
 export default function AdminListingsPage() {
   const [listings, setListings] = useState<Listing[]>([]);
@@ -40,6 +45,12 @@ export default function AdminListingsPage() {
     setSelectedIds([]);
     setLoading(false);
   };
+
+  useEffect(() => {
+    // Panel uyarısından gelindiyse liste onay bekleyenlerle açılır.
+    const fromQuery = adminListingFilterFromQuery(window.location.search);
+    if (fromQuery !== 'all') setSelectedStatus(fromQuery);
+  }, []);
 
   useEffect(() => {
     loadData();
@@ -153,18 +164,18 @@ export default function AdminListingsPage() {
 
       {/* Filters & Search */}
       <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
-          {['all', 'active', 'inactive'].map((st) => (
+        <div className="flex flex-wrap items-center gap-2">
+          {ADMIN_LISTING_FILTERS.map((f) => (
             <button
-              key={st}
-              onClick={() => setSelectedStatus(st)}
+              key={f.key}
+              onClick={() => setSelectedStatus(f.key)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
-                selectedStatus === st
+                selectedStatus === f.key
                   ? 'bg-navy-900 text-white'
                   : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
               }`}
             >
-              {st === 'all' ? 'Tüm İlanlar' : st === 'active' ? 'Yayındakiler' : 'Pasif / Kaldırılan'}
+              {f.label}
             </button>
           ))}
         </div>
