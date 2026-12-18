@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceRoleClient, hasServiceRoleKey } from '@/lib/supabase/service-role';
+import { notifyWhatsappSellerApproved } from '@/lib/whatsapp/notify';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -65,6 +67,21 @@ export async function POST(req: NextRequest) {
       ip_address: (req.headers.get('x-forwarded-for') || '').split(',')[0].trim().slice(0, 45) || null,
       details: { action, reason, new_status: newStatus },
     });
+
+    // Ana sayfa ve şehir/kategori sayfaları önbellekten yenilensin (yeni ilan hemen görünsün).
+    try {
+      revalidatePath('/');
+      revalidatePath('/[city]/[...slug]', 'page');
+    } catch (e) {
+      console.warn('[api/admin/listings/moderate] revalidate error:', e);
+    }
+
+    if (action === 'approve') {
+      // WhatsApp'tan gelen ilan: satıcıya (24 saatlik pencere açıksa) yayın haberi gönderilir.
+      await notifyWhatsappSellerApproved(admin, listingId).catch((e) =>
+        console.warn('[api/admin/listings/moderate] whatsapp notify error:', e instanceof Error ? e.message : e)
+      );
+    }
 
     return NextResponse.json({ success: true, status: newStatus });
   } catch (err) {

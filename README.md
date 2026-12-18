@@ -37,6 +37,10 @@ npm run start
 
 ---
 
+## 💬 WhatsApp İlan Botu
+
+Tedarikçiler WhatsApp'tan ilan verebilir; kurulum ve Meta ayarları için bkz. [docs/whatsapp-bot.md](docs/whatsapp-bot.md).
+
 ## 🗄️ Veritabanı Kurulumu (Supabase + PostGIS)
 
 Proje veritabanı şeması ve tohum (seed) SQL betikleri `supabase/` dizinindedir:
