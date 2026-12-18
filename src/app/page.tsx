@@ -102,6 +102,11 @@ function EmptyListings({ title, text }: { title: string; text: string }) {
   );
 }
 
+// Ana sayfa ilan listeleri veritabanından okunur. Statik üretilirse deploy anındaki ilanlarda
+// donup kalıyordu (yeni onaylanan ilan görünmüyordu): en geç 60 sn'de bir yenilenir; ilan
+// onaylanınca /api/admin/listings/moderate ayrıca anında yeniler.
+export const revalidate = 60;
+
 export default async function HomePage() {
   const { listings: showcaseListings } = getActiveAdsForSlot({
     productId: 'showcase_home',

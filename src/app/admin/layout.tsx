@@ -24,6 +24,7 @@ import {
   MessageSquare,
   Truck,
   Inbox,
+  MessageCircle,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { getActiveProfile } from '@/lib/services/auth-service';
@@ -158,6 +159,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     { label: 'İlan Moderasyonu', href: '/admin/ilanlar', icon: Layers },
     { label: 'ŞantiyeGO Tedarik İlanları', href: '/admin/tedarik', icon: Truck },
     { label: 'Teklif Talepleri', href: '/admin/talepler', icon: Inbox },
+    { label: 'WhatsApp İlanları', href: '/admin/whatsapp', icon: MessageCircle },
     { label: 'Reklam & Vitrin', href: '/admin/reklamlar', icon: Sparkles },
     { label: 'Bölgesel Analiz', href: '/admin/analiz', icon: BarChart3 },
     { label: 'Kategori Yönetimi', href: '/admin/kategoriler', icon: FolderTree },
