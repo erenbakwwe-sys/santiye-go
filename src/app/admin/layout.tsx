@@ -25,6 +25,7 @@ import {
   Truck,
   Inbox,
   MessageCircle,
+  Award,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { getActiveProfile } from '@/lib/services/auth-service';
@@ -160,6 +161,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     { label: 'ŞantiyeGO Tedarik İlanları', href: '/admin/tedarik', icon: Truck },
     { label: 'Teklif Talepleri', href: '/admin/talepler', icon: Inbox },
     { label: 'WhatsApp İlanları', href: '/admin/whatsapp', icon: MessageCircle },
+    { label: 'Kurucu Üyeler', href: '/admin/kurucu-uyeler', icon: Award },
     { label: 'Reklam & Vitrin', href: '/admin/reklamlar', icon: Sparkles },
     { label: 'Bölgesel Analiz', href: '/admin/analiz', icon: BarChart3 },
     { label: 'Kategori Yönetimi', href: '/admin/kategoriler', icon: FolderTree },

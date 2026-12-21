@@ -2,6 +2,8 @@
 
 import { isPaymentlessMode } from '@/lib/paymentless-mode';
 import PaymentlessNotice from '@/components/PaymentlessNotice';
+import FounderCard from '@/components/FounderCard';
+import { founderPriceCents, type FounderMember } from '@/lib/founder';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
@@ -31,6 +33,7 @@ export default function CompanyMembershipPage() {
   const [subscription, setSubscription] = useState<CompanySubscription | null>(null);
   const [limits, setLimits] = useState<any>(null);
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
+  const [founder, setFounder] = useState<FounderMember | null>(null);
 
   const [upgrading, setUpgrading] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -68,6 +71,12 @@ export default function CompanyMembershipPage() {
 
         if (comp?.id) {
           setCompanyId(comp.id);
+          const { data: f } = await supabase
+            .from('founder_members')
+            .select('*')
+            .eq('company_id', comp.id)
+            .maybeSingle();
+          setFounder((f as FounderMember | null) ?? null);
           loadData(comp.id);
           return;
         }
@@ -105,7 +114,10 @@ export default function CompanyMembershipPage() {
     return (
       <div className="bg-slate-50 min-h-screen py-8 sm:py-10">
         <div className="max-w-3xl mx-auto px-4 sm:px-6">
-          <PaymentlessNotice title="Paket satın alma şu an kapalı" />
+          <div className="space-y-4">
+            <PaymentlessNotice title="Paket satın alma şu an kapalı" />
+            {!loading && <FounderCard companyId={companyId || undefined} />}
+          </div>
         </div>
       </div>
     );
@@ -179,6 +191,8 @@ export default function CompanyMembershipPage() {
           )}
         </div>
 
+        {!loading && <FounderCard companyId={companyId || undefined} />}
+
         {notice && (
           <div
             className={`p-4 border-2 rounded-2xl flex items-center gap-3 text-xs sm:text-sm shadow-md ${
@@ -236,8 +250,9 @@ export default function CompanyMembershipPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {MEMBERSHIP_PLANS.map((plan) => {
             const isCurrent = currentPlan.id === plan.id;
-            const price =
+            const regularPrice =
               billingCycle === 'yearly' ? plan.price_yearly_cents : plan.price_monthly_cents;
+            const price = founderPriceCents(regularPrice, billingCycle, founder);
 
             return (
               <div
@@ -262,6 +277,11 @@ export default function CompanyMembershipPage() {
 
                   <div>
                     <h3 className="text-xl font-black text-navy-900">{plan.name}</h3>
+                    {price !== regularPrice && (
+                      <div className="mt-2 text-sm font-bold text-slate-400 line-through">
+                        {formatPrice(regularPrice)}
+                      </div>
+                    )}
                     <div className="mt-2 flex items-baseline gap-1">
                       <span className="text-3xl font-black text-navy-900">
                         {formatPrice(price)}
