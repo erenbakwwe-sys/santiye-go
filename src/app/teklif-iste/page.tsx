@@ -20,17 +20,21 @@ import {
   Clock,
   Layers,
   Calculator,
+  Users,
+  Zap,
 } from 'lucide-react';
 import { CATEGORIES, CITIES, DISTRICTS } from '@/lib/mock-data';
 import { createQuoteRequest } from '@/lib/services/quote-service';
 import { getActiveProfile } from '@/lib/services/auth-service';
 import { sortByTurkishName } from '@/lib/utils/city-sort';
 import { serializeDraft, parseDraft } from '@/lib/utils/form-draft';
+import { isExpressMainCategory, type Fulfillment } from '@/lib/express';
 
 const DRAFT_KEY = 'santiyego_teklif_taslak';
 const DRAFT_FIELDS = [
   'selectedMainCat', 'selectedSubCat', 'title', 'description', 'quantity', 'startDate', 'endDate',
   'cityId', 'districtId', 'addressDetail', 'searchRadiusKm', 'needOperator', 'needFuel', 'needTransport',
+  'fulfillment',
 ] as const;
 
 const MAX_TITLE_LEN = 250; // quote_requests.title VARCHAR(250)
@@ -85,6 +89,14 @@ function MultiVendorQuoteForm() {
   const [searchRadiusKm, setSearchRadiusKm] = useState<number>(50);
 
   const [needOperator, setNeedOperator] = useState(false);
+  // Standart: firmalar teklif verir. Express: ŞantiyeGO halleder (?express=1 ile önceden seçilir).
+  const [fulfillment, setFulfillment] = useState<Fulfillment>(
+    searchParams.get('express') === '1' ? 'express' : 'standard'
+  );
+  const expressAvailable = isExpressMainCategory(selectedMainCat);
+  const isExpress = fulfillment === 'express' && expressAvailable;
+  // Express'te iş makinesi her zaman operatörüyle gelir
+  const operatorLocked = isExpress && currentCategory.slug === 'is-makineleri';
   const [needFuel, setNeedFuel] = useState(false);
   const [needTransport, setNeedTransport] = useState(false);
 
@@ -150,6 +162,9 @@ function MultiVendorQuoteForm() {
     if (bool('needOperator') !== null) setNeedOperator(bool('needOperator')!);
     if (bool('needFuel') !== null) setNeedFuel(bool('needFuel')!);
     if (bool('needTransport') !== null) setNeedTransport(bool('needTransport')!);
+    if (str('fulfillment') === 'express' || str('fulfillment') === 'standard') {
+      setFulfillment(str('fulfillment') as Fulfillment);
+    }
     setDraftRestored(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -170,6 +185,13 @@ function MultiVendorQuoteForm() {
     if (cat?.subcategories?.[0]) {
       setSelectedSubCat(cat.subcategories[0].id);
     }
+    if (fulfillment === 'express' && cat?.slug === 'is-makineleri') setNeedOperator(true);
+  };
+
+  const chooseFulfillment = (value: Fulfillment) => {
+    setFulfillment(value);
+    // Express'te makineler operatörlü gelir
+    if (value === 'express' && currentCategory.slug === 'is-makineleri') setNeedOperator(true);
   };
 
   const [step, setStep] = useState(0);
@@ -240,6 +262,7 @@ function MultiVendorQuoteForm() {
             serializeDraft({
               selectedMainCat, selectedSubCat, title, description, quantity, startDate, endDate,
               cityId, districtId, addressDetail, searchRadiusKm, needOperator, needFuel, needTransport,
+              fulfillment,
             }),
           );
         } catch {}
@@ -267,11 +290,12 @@ function MultiVendorQuoteForm() {
         address_detail: addressDetail.trim() || `${targetDistrict?.name || ''}, ${targetCity?.name || ''}`,
         lat: targetDistrict?.lat || targetCity?.lat || 41.0,
         lng: targetDistrict?.lng || targetCity?.lng || 29.0,
-        need_operator: needOperator,
+        need_operator: needOperator || operatorLocked,
         need_fuel: needFuel,
         need_transport: needTransport,
         search_radius_km: Number(searchRadiusKm),
         max_recipients: 10,
+        fulfillment: isExpress ? 'express' : 'standard',
       });
 
       if (res.success) {
@@ -344,12 +368,11 @@ function MultiVendorQuoteForm() {
         <div className="bg-navy-900 rounded-2xl p-6 sm:p-8 text-white shadow-xl mb-8 relative overflow-hidden">
           <div className="relative z-10 max-w-2xl">
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight leading-snug">
-              İhtiyacınızı bir kez yazın, bölgenizdeki firmalardan teklif alın
+              İhtiyacınızı bir kez yazın, gerisini kolaylaştıralım
             </h1>
             <p className="text-sm text-slate-300 mt-2 leading-relaxed">
-              İş makinesi, yapı malzemesi veya nakliye ihtiyacınızı belirtin. Talebiniz seçtiğiniz
-              yarıçaptaki en fazla 10 firmaya iletilir. Gelen teklifleri
-              karşılaştırıp size uygun olanı seçin.
+              İş makinesi, yapı malzemesi veya nakliye ihtiyacınızı belirtin. İsterseniz bölgenizdeki
+              firmalardan teklif toplayın, isterseniz işi ŞantiyeGO Express ile bize bırakın.
             </p>
             <Link href="/operatorler" className="mt-3 inline-block font-bold text-orange-400 hover:underline">Makineniz için operatör bulun →</Link>
           </div>
@@ -360,10 +383,11 @@ function MultiVendorQuoteForm() {
           <div className="p-6 bg-emerald-50 border-2 border-emerald-500 text-emerald-900 rounded-2xl mb-8 shadow-sm flex items-start gap-3">
             <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-bold text-base">Teklif talebiniz başarıyla oluşturuldu!</h3>
+              <h3 className="font-bold text-base">Talebiniz alındı!</h3>
               <p className="text-xs text-emerald-700 mt-1">
-                Talebiniz bölgenizdeki tedarikçilere iletildi. Firmaların yanıtlarını
-                karşılaştırmak üzere Tekliflerim sayfasına yönlendiriliyorsunuz...
+                {isExpress
+                  ? 'ŞantiyeGO ekibi en kısa sürede sizi arayacak. Taleplerim sayfasına yönlendiriliyorsunuz...'
+                  : 'Talebiniz bölgenizdeki tedarikçilere iletildi. Firmaların yanıtlarını karşılaştırmak üzere Taleplerim sayfasına yönlendiriliyorsunuz...'}
               </p>
             </div>
           </div>
@@ -411,7 +435,7 @@ function MultiVendorQuoteForm() {
                 Neye ihtiyacınız var?
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Aşağıdan size uyan türü seçin. Talebiniz bu alanda çalışan firmalara gider.
+                Aşağıdan size uyan türü seçin, sonra nasıl ilerlemek istediğinizi belirleyin.
               </p>
             </div>
 
@@ -457,6 +481,63 @@ function MultiVendorQuoteForm() {
                 </select>
               </div>
             )}
+
+            {/* Standart mı Express mi? */}
+            <fieldset className="pt-2">
+              <legend className="block text-sm font-extrabold text-navy-900 mb-2">
+                Nasıl ilerleyelim?
+              </legend>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  aria-pressed={!isExpress}
+                  onClick={() => chooseFulfillment('standard')}
+                  className={`p-4 rounded-xl border text-left transition ${
+                    !isExpress
+                      ? 'border-orange-500 bg-orange-50/50 shadow-sm'
+                      : 'border-slate-200 hover:border-slate-300 bg-white'
+                  }`}
+                >
+                  <span className="flex items-center gap-2 text-sm font-extrabold text-navy-900">
+                    <Users className="w-5 h-5 text-orange-500" />
+                    Teklifleri ben karşılaştırayım
+                  </span>
+                  <span className="block text-xs text-slate-600 mt-1.5 leading-relaxed">
+                    Talebiniz bölgenizdeki en fazla 10 firmaya gider. Gelen fiyatları siz karşılaştırır,
+                    firmayla doğrudan anlaşırsınız. <strong>Ücretsiz.</strong>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  aria-pressed={isExpress}
+                  disabled={!expressAvailable}
+                  onClick={() => chooseFulfillment('express')}
+                  className={`p-4 rounded-xl border text-left transition disabled:opacity-60 disabled:cursor-not-allowed ${
+                    isExpress
+                      ? 'border-orange-500 bg-orange-50/50 shadow-sm'
+                      : 'border-slate-200 hover:border-slate-300 bg-white'
+                  }`}
+                >
+                  <span className="flex items-center gap-2 text-sm font-extrabold text-navy-900">
+                    <Zap className="w-5 h-5 text-orange-500" />
+                    ŞantiyeGO Express: siz halledin
+                  </span>
+                  <span className="block text-xs text-slate-600 mt-1.5 leading-relaxed">
+                    {expressAvailable
+                      ? 'Firma aramakla uğraşmayın. Ekibimiz sizi arar, uygun makineyi veya aracı bulur, size tek bir fiyat verir.'
+                      : 'Şu an yalnızca iş makinesi ve nakliye için sunuluyor.'}
+                  </span>
+                </button>
+              </div>
+              {isExpress && (
+                <p className="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed">
+                  Talebiniz firmalara gönderilmez, doğrudan ŞantiyeGO ekibine gelir. Size ileteceğimiz fiyata
+                  ŞantiyeGO hizmet bedeli dahildir. Fiyatı onaylamadan hiçbir yükümlülüğünüz yoktur.
+                  {currentCategory.slug === 'is-makineleri' && ' İş makineleri operatörüyle birlikte gelir.'}
+                </p>
+              )}
+            </fieldset>
           </div>
           )}
 
@@ -469,7 +550,7 @@ function MultiVendorQuoteForm() {
                 İhtiyacınızı anlatın
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Ne kadar, ne zaman lazım? Firmalar doğru fiyat verebilsin diye birkaç cümleyle anlatın.
+                Ne kadar, ne zaman lazım? Doğru fiyat verilebilsin diye birkaç cümleyle anlatın.
               </p>
             </div>
 
@@ -561,11 +642,13 @@ function MultiVendorQuoteForm() {
                 İş nerede yapılacak?
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Şantiyenizin il ve ilçesini seçin. Talebiniz bu bölgedeki firmalara iletilir.
+                {isExpress
+                  ? 'Şantiyenizin il ve ilçesini seçin. Makineyi veya aracı bu konuma göre ayarlarız.'
+                  : 'Şantiyenizin il ve ilçesini seçin. Talebiniz bu bölgedeki firmalara iletilir.'}
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className={`grid grid-cols-1 gap-4 ${isExpress ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
               <div>
                 <label htmlFor="teklif-il" className="block text-xs font-bold text-slate-700 mb-1.5">İl *</label>
                 <select
@@ -598,6 +681,7 @@ function MultiVendorQuoteForm() {
                 </select>
               </div>
 
+              {!isExpress && (
               <div>
                 <label htmlFor="teklif-yaricap" className="block text-xs font-bold text-slate-700 mb-1.5">
                   Firma arama yarıçapı
@@ -616,6 +700,7 @@ function MultiVendorQuoteForm() {
                   <option value={500}>Tüm bölge (500 km)</option>
                 </select>
               </div>
+              )}
             </div>
 
             <div>
@@ -643,7 +728,9 @@ function MultiVendorQuoteForm() {
                 Fiyata neler dahil olsun?
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                İstediklerinizi işaretleyin. Emin değilseniz boş bırakabilirsiniz; firmalar tekliflerinde belirtir.
+                {isExpress
+                  ? 'İstediklerinizi işaretleyin. Emin değilseniz boş bırakın; ekibimiz arayınca birlikte netleştiririz.'
+                  : 'İstediklerinizi işaretleyin. Emin değilseniz boş bırakabilirsiniz; firmalar tekliflerinde belirtir.'}
               </p>
             </div>
 
@@ -651,11 +738,17 @@ function MultiVendorQuoteForm() {
               <label className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer select-none transition">
                 <input
                   type="checkbox"
-                  checked={needOperator}
+                  checked={needOperator || operatorLocked}
+                  disabled={operatorLocked}
                   onChange={(e) => setNeedOperator(e.target.checked)}
                   className="w-4 h-4 text-orange-600 rounded focus:ring-orange-500"
                 />
-                <span className="text-xs font-bold text-slate-800">Operatör dahil olsun</span>
+                <span className="text-xs font-bold text-slate-800">
+                  Operatör dahil olsun
+                  {operatorLocked && (
+                    <span className="block font-normal text-slate-500">Express&apos;te makine operatörüyle gelir</span>
+                  )}
+                </span>
               </label>
 
               <label className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer select-none transition">
@@ -687,8 +780,9 @@ function MultiVendorQuoteForm() {
               <div className="flex items-start gap-2 text-sm text-slate-600">
                 <Info className="w-5 h-5 text-slate-500 shrink-0 mt-0.5" />
                 <span>
-                  Talebiniz bölgenizdeki en fazla 10 uygun firmaya iletilir. Teklif istemek ücretsizdir ve sizi
-                  hiçbir firmayla anlaşmaya zorlamaz.
+                  {isExpress
+                    ? 'Talebiniz ŞantiyeGO Express ekibine gider ve sizi telefonla ararız. Fiyatı onaylamadan hiçbir yükümlülüğünüz yoktur.'
+                    : 'Talebiniz bölgenizdeki en fazla 10 uygun firmaya iletilir. Teklif istemek ücretsizdir ve sizi hiçbir firmayla anlaşmaya zorlamaz.'}
                 </span>
               </div>
             )}
@@ -709,7 +803,7 @@ function MultiVendorQuoteForm() {
               ) : (
                 <button type="submit" disabled={loading || success} className="btn-primary sm:min-w-[240px] disabled:opacity-50">
                   <Send className="w-5 h-5" />
-                  {loading ? 'Gönderiliyor...' : 'Teklif talebimi gönder'}
+                  {loading ? 'Gönderiliyor...' : isExpress ? 'Express talebimi gönder' : 'Teklif talebimi gönder'}
                 </button>
               )}
             </div>

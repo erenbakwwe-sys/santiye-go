@@ -82,6 +82,8 @@ export interface Company {
   address?: string | null;
   is_verified: boolean;
   is_demo: boolean;
+  /** ŞantiyeGO Tedarik platform hesabı (Express fiyatları bu hesaptan gelir) */
+  is_platform?: boolean;
   is_sponsored?: boolean;
   ad_campaign_id?: string;
   rating_avg?: number;
@@ -287,6 +289,9 @@ export interface QuoteRequest {
   max_quote_slots?: number;
   used_quote_slots?: number;
   credit_cost?: number;
+  /** standard: firmalara gider; express: ŞantiyeGO halleder (migration 50) */
+  fulfillment?: 'standard' | 'express';
+  express_converted_at?: string | null;
   expires_at: string;
   is_demo: boolean;
   created_at: string;
