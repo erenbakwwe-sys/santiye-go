@@ -31,43 +31,12 @@ export const DEFAULT_CREDIT_CONFIG: QuoteCreditConfig = {
   exempt_single_listing: true,
 };
 
+// 1 kredi = 1 teklif. Paketsiz birim fiyat 150 ₺; indirim oranı bu birim fiyata göredir.
 export const DEMO_CREDIT_PACKAGES: CreditPackage[] = [
-  {
-    id: 'pkg-001',
-    name: 'Başlangıç Paketi',
-    credits: 10,
-    price: 499,
-    discount_percentage: 0,
-    is_active: true,
-    sort_order: 1,
-  },
-  {
-    id: 'pkg-002',
-    name: 'Standart Paket (En Çok Tercih Edilen)',
-    credits: 30,
-    price: 1299,
-    discount_percentage: 13,
-    is_active: true,
-    sort_order: 2,
-  },
-  {
-    id: 'pkg-003',
-    name: 'Profesyonel Paket',
-    credits: 75,
-    price: 2799,
-    discount_percentage: 25,
-    is_active: true,
-    sort_order: 3,
-  },
-  {
-    id: 'pkg-004',
-    name: 'Kurumsal Mega Paket',
-    credits: 200,
-    price: 6499,
-    discount_percentage: 35,
-    is_active: true,
-    sort_order: 4,
-  },
+  { id: 'pkg-001', name: 'Başlangıç Paketi', credits: 5, price: 750, discount_percentage: 0, is_active: true, sort_order: 1 },
+  { id: 'pkg-002', name: 'Standart Paket', credits: 15, price: 1990, discount_percentage: 12, is_active: true, sort_order: 2 },
+  { id: 'pkg-003', name: 'Profesyonel Paket', credits: 40, price: 4490, discount_percentage: 25, is_active: true, sort_order: 3 },
+  { id: 'pkg-004', name: 'Kurumsal Paket', credits: 100, price: 9990, discount_percentage: 33, is_active: true, sort_order: 4 },
 ];
 
 export const DEMO_CREDIT_LEDGERS: CompanyCreditLedger[] = [
@@ -212,7 +181,7 @@ export async function saveCreditPackage(
     id: targetId,
     name: pkg.name || 'Özel Kredi Paketi',
     credits: Number(pkg.credits) || 10,
-    price: Number(pkg.price) || 499,
+    price: Number(pkg.price) || 750,
     discount_percentage: Number(pkg.discount_percentage) || 0,
     is_active: pkg.is_active !== undefined ? pkg.is_active : true,
     sort_order: Number(pkg.sort_order) || RUNTIME_PACKAGES.length + 1,

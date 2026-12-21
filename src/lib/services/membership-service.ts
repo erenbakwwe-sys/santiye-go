@@ -10,7 +10,7 @@ export const MEMBERSHIP_PLANS: MembershipPlan[] = [
     price_yearly_cents: 0,
     listing_limit: 3,
     photo_limit: 3,
-    monthly_quote_limit: 5,
+    monthly_quote_limit: 3,
     commission_discount_percent: 0.0,
     has_premium_badge: false,
     is_active: true,
@@ -19,12 +19,12 @@ export const MEMBERSHIP_PLANS: MembershipPlan[] = [
   },
   {
     id: 'pro',
-    name: 'Profesyonel Tedarikçi',
-    price_monthly_cents: 149000, // 1.490 ₺
-    price_yearly_cents: 1490000, // 14.900 ₺ (2 ay indirimli)
+    name: 'Profesyonel',
+    price_monthly_cents: 199000, // 1.990 ₺ + KDV
+    price_yearly_cents: 1990000, // 19.900 ₺ + KDV (2 ay bedava)
     listing_limit: 15,
     photo_limit: 8,
-    monthly_quote_limit: 30,
+    monthly_quote_limit: 20,
     commission_discount_percent: 1.0, // %1 komisyon indirimi
     has_premium_badge: true,
     is_active: true,
@@ -33,9 +33,9 @@ export const MEMBERSHIP_PLANS: MembershipPlan[] = [
   },
   {
     id: 'premium',
-    name: 'Premium Tedarikçi',
-    price_monthly_cents: 349000, // 3.490 ₺
-    price_yearly_cents: 3490000, // 34.900 ₺
+    name: 'Filo',
+    price_monthly_cents: 499000, // 4.990 ₺ + KDV
+    price_yearly_cents: 4990000, // 49.900 ₺ + KDV (2 ay bedava)
     listing_limit: 999, // Sınırsız
     photo_limit: 15,
     monthly_quote_limit: 9999,
