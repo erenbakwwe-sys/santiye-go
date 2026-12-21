@@ -160,6 +160,7 @@ export async function createQuoteRequest(
     need_fuel: data.need_fuel ?? false,
     need_transport: data.need_transport ?? false,
     status: 'sent',
+    fulfillment: data.fulfillment === 'express' ? 'express' : 'standard',
     max_recipients: data.max_recipients || 10,
     search_radius_km: data.search_radius_km || 50,
     expires_at: new Date(Date.now() + 86400000 * 7).toISOString(),
@@ -194,6 +195,7 @@ export async function createQuoteRequest(
       max_recipients: newRequest.max_recipients,
       search_radius_km: newRequest.search_radius_km,
       expires_at: newRequest.expires_at,
+      fulfillment: newRequest.fulfillment,
     };
 
     const { data: dbData, error } = await supabase
@@ -234,7 +236,7 @@ export async function getBuyerQuoteRequests(buyerId: string): Promise<QuoteReque
           *,
           quotes:quotes(
             *,
-            company:companies(name, phone, whatsapp, logo_url)
+            company:companies(name, phone, whatsapp, logo_url, is_platform)
           ),
           city:cities(name),
           district:districts(name)
@@ -271,6 +273,24 @@ export async function getBuyerQuoteRequests(buyerId: string): Promise<QuoteReque
 
   // Tarihe göre sırala
   return results.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+}
+
+/**
+ * Standart talebi ŞantiyeGO Express'e devreder (alıcı veya yönetici). Talep tedarikçilerden
+ * geri çekilir. Bir tedarikçi teklif verdiyse veritabanı reddeder.
+ */
+export async function convertRequestToExpress(
+  requestId: string
+): Promise<{ success: boolean; error?: string }> {
+  if (!isSupabaseConfigured()) return { success: false, error: 'Bu işlem şu an yapılamıyor.' };
+  try {
+    const supabase = createClient();
+    const { error } = await supabase.rpc('convert_quote_request_to_express', { p_request_id: requestId });
+    if (error) return { success: false, error: quoteRequestErrorMessage(error.message) };
+    return { success: true };
+  } catch (err) {
+    return { success: false, error: quoteRequestErrorMessage(err) };
+  }
 }
 
 export async function getCompanyQuoteRequests(companyId: string): Promise<QuoteRequest[]> {

@@ -248,6 +248,14 @@ export default function CompanyQuoteRequestsPage() {
                           ? 'İlana Özel Talep'
                           : 'Bölgesel Çoklu Talep'}
                       </span>
+                      {req.fulfillment === 'express' && (
+                        <span
+                          className="px-2.5 py-0.5 rounded text-xs font-black bg-orange-500 text-white"
+                          title="Müşteri işi ŞantiyeGO'ya bıraktı. Fiyata hizmet bedelini dahil edin; maliyet ve kârı Yönetim > Talepler'e yazın."
+                        >
+                          ŞantiyeGO Express
+                        </span>
+                      )}
                       <span className="text-xs text-slate-400 font-semibold flex items-center gap-1">
                         <Clock className="w-3.5 h-3.5" />
                         {new Date(req.created_at).toLocaleDateString('tr-TR', {
