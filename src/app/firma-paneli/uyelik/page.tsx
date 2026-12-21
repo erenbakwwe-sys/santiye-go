@@ -87,7 +87,7 @@ export default function CompanyMembershipPage() {
     if (res.success === true) {
       setNoticeError(false);
       setNotice(
-        `Tebrikler! ${planId === 'premium' ? 'Premium Tedarikçi' : 'Profesyonel'} paketine başarıyla geçtiniz.`
+        `Tebrikler! ${planId === 'premium' ? 'Filo' : 'Profesyonel'} paketine başarıyla geçtiniz.`
       );
       loadData(companyId);
     } else {

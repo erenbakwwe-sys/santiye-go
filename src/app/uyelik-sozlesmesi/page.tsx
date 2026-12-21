@@ -122,7 +122,7 @@ export default function MembershipAgreementPage() {
           <section className="space-y-2">
             <h2 className="text-base font-extrabold text-navy-900">MADDE 5 – ABONELİK PLANLARI VE KULLANIM LİMİTLERİ</h2>
             <p>
-              5.1. Ücretsiz üyelik paketi sınırlı sayıda ilan ve teklif hakkı sunar. ÜYE FİRMA dilerse aylık veya yıllık abonelikle &quot;Profesyonel&quot; veya &quot;Premium&quot; paketlere geçebilir.
+              5.1. Ücretsiz üyelik paketi sınırlı sayıda ilan ve teklif hakkı sunar. ÜYE FİRMA dilerse aylık veya yıllık abonelikle &quot;Profesyonel&quot; veya &quot;Filo&quot; paketlere geçebilir.
             </p>
             <p>
               5.2. Abonelik süresi sona erdiğinde ve yenileme yapılmadığında hesap otomatik olarak Ücretsiz plana düşürülür; limit fazlası ilanlar silinmez, yalnızca pasife (&apos;inactive&apos;) alınır.
