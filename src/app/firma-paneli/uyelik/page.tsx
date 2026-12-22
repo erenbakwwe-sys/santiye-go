@@ -184,9 +184,9 @@ export default function CompanyMembershipPage() {
           {limits && (
             <div className="bg-navy-950/80 p-5 rounded-2xl border border-navy-800 text-xs w-full md:w-72 space-y-3 shrink-0">
               <div className="flex items-center justify-between font-bold">
-                <span className="text-slate-300">Aktif İlan Kullanımı:</span>
+                <span className="text-slate-300">İlan kullanımı (onay bekleyenler dahil):</span>
                 <span className="text-orange-400">
-                  {limits.activeListingsCount} / {limits.listingLimit}
+                  {limits.activeListingsCount} / {limits.listingLimit >= 999 ? 'Sınırsız' : limits.listingLimit}
                 </span>
               </div>
               <div className="w-full bg-navy-800 h-2 rounded-full overflow-hidden">

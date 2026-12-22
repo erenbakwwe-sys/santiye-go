@@ -1,3 +1,4 @@
+-- YERİNE GEÇEN: 53_plan_listing_limits.sql (bu dosya canlıya uygulanmadı).
 -- 46: Ücretsiz ilan kotası (varsayılan KAPALI)
 --
 -- Ne yapar: bir firma en çok N tane "yayında / onay bekleyen / rezerve / bakımda" ilan tutabilir.

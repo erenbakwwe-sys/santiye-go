@@ -114,6 +114,7 @@ export async function checkCompanyLimits(companyId: string): Promise<{
 }> {
   const { plan } = await getCompanySubscription(companyId);
   let activeListingsCount = 0;
+  // Veritabanındaki sınırla (migration 53) aynı durumlar sayılır.
 
   try {
     const supabase = createClient();
@@ -121,7 +122,7 @@ export async function checkCompanyLimits(companyId: string): Promise<{
       .from('listings')
       .select('*', { count: 'exact', head: true })
       .eq('company_id', companyId)
-      .eq('status', 'active');
+      .in('status', ['active', 'pending_approval', 'reserved', 'maintenance']);
     activeListingsCount = count || 0;
   } catch {
     activeListingsCount = 0;

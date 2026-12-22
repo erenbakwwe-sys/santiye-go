@@ -15,5 +15,7 @@ export function statusChangeResult(newStatus: string, res: UpdateResponse): { ok
   if (res.error?.message.includes('yönetici onayı')) {
     return { ok: false, message: 'Bu ilan henüz yönetici tarafından onaylanmadı; onaylandığında otomatik yayına girer.' };
   }
+  // Paket sınırı mesajı kullanıcıya yazılmış hâlde gelir (listings_quota_guard).
+  if (res.error?.message.includes('ilan hakkı doldu')) return { ok: false, message: res.error.message };
   return { ok: false, message: 'İlan durumu güncellenemedi. Lütfen tekrar deneyin.' };
 }

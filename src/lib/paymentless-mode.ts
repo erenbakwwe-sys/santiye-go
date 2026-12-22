@@ -6,8 +6,8 @@
  * (veya false/off) verilir, ekranlar geri gelir.
  * İstisna: üyelik paketi ve ek teklif kredisi Havale / EFT ile alınır (/firma-paneli/uyelik);
  * yönetici onayıyla açıldığı için bu ekran ödemesiz modda da görünür.
- * Yalnız görünümü değiştirir: üyelik ayarları, ödeme kodu, teklif kredisi harcaması ve ücretsiz
- * ilan kotası (src/lib/listing-quota.ts) yerinde durur.
+ * Yalnız görünümü değiştirir: üyelik ayarları, ödeme kodu, teklif kredisi harcaması ve paketteki
+ * ilan hakkı (src/lib/listing-quota.ts) yerinde durur.
  */
 export function readPaymentlessMode(raw: string | undefined | null): boolean {
   const v = (raw ?? '').trim().toLowerCase();

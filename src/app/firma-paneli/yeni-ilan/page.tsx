@@ -35,8 +35,8 @@ import { getActiveProfile } from '@/lib/services/auth-service';
 import { listingToFormValues, toCopyValues, toListingUpdate } from '@/lib/utils/listing-edit';
 import { friendlyListingSaveError } from '@/lib/utils/listing-save-error';
 import { LISTING_DRAFT_KEY, encodeListingDraft, decodeListingDraft } from '@/lib/utils/listing-draft';
-import { getFreeListingQuota, evaluateListingQuota, QuotaDecision } from '@/lib/listing-quota';
-import { countCompanyQuotaListings } from '@/lib/services/listing-quota-service';
+import { describeListingQuota, type ListingQuotaNotice } from '@/lib/listing-quota';
+import { getMyListingAllowance } from '@/lib/services/listing-quota-service';
 import { attributePlaceholder, listingSubmitLabel, listingTitlePlaceholder } from '@/lib/utils/listing-form-hints';
 
 const STEPS = ['Tür', 'Bilgiler', 'Fiyat', 'Konum', 'Fotoğraflar'];
@@ -109,18 +109,11 @@ export default function NewListingPage() {
   // Yöneticinin firma kaydı "ŞantiyeGO Tedarik" platform hesabıysa ilan bu hesap adına,
   // doğrudan yayında açılır ve bu durum formda açıkça belirtilir.
   const [isPlatformAccount, setIsPlatformAccount] = useState(false);
-  // Ücretsiz ilan kotası (varsayılan kapalı; NEXT_PUBLIC_FREE_LISTING_QUOTA ile açılır)
-  const freeQuota = getFreeListingQuota();
-  const [quotaInfo, setQuotaInfo] = useState<QuotaDecision | null>(null);
+  // Paketteki ilan hakkı (bilgi amaçlı; sınırı veritabanı uygular)
+  const [quotaInfo, setQuotaInfo] = useState<ListingQuotaNotice | null>(null);
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const supabaseReady =
-        !!process.env.NEXT_PUBLIC_SUPABASE_URL &&
-        !process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder');
-      // Supabase bağlı değilse (yerel demo) demo firması sayılır; bağlıysa yalnız oturumdaki firma.
-      let quotaCompanyId: string | null = supabaseReady ? null : DEMO_COMPANY_ID;
-      let platform = false;
       try {
         const {
           data: { user },
@@ -131,9 +124,7 @@ export default function NewListingPage() {
             .select('id, is_platform')
             .eq('user_id', user.id)
             .maybeSingle();
-          quotaCompanyId = data?.id ?? null;
           if (!cancelled && data?.is_platform) {
-            platform = true;
             setIsPlatformAccount(true);
             setStatus('active');
           }
@@ -141,9 +132,8 @@ export default function NewListingPage() {
       } catch {
         // platform kontrolü başarısızsa normal firma akışı sürer
       }
-      if (!freeQuota.enabled || platform || !quotaCompanyId) return;
-      const used = await countCompanyQuotaListings(quotaCompanyId);
-      if (!cancelled && used !== null) setQuotaInfo(evaluateListingQuota(freeQuota, used));
+      const allowance = await getMyListingAllowance();
+      if (!cancelled) setQuotaInfo(describeListingQuota(allowance));
     })();
     return () => {
       cancelled = true;
@@ -518,16 +508,6 @@ export default function NewListingPage() {
         }
       }
 
-      // Ücretsiz ilan kotası: kaydetmeden hemen önce yeniden say (sekmede beklerken değişmiş olabilir)
-      if (freeQuota.enabled && !isPlatformAccount && !editId) {
-        const used = await countCompanyQuotaListings(companyId);
-        if (used !== null) {
-          const decision = evaluateListingQuota(freeQuota, used);
-          setQuotaInfo(decision);
-          if (!decision.allowed) throw new Error(decision.message);
-        }
-      }
-
       // Slug üretimi
       const baseSlug = title
         .toLowerCase()
@@ -712,22 +692,20 @@ export default function NewListingPage() {
           </div>
         )}
 
-        {!editId && quotaInfo && quotaInfo.limit !== null && (
+        {!editId && quotaInfo && (
           <div
-            data-testid="free-listing-quota"
+            data-testid="listing-quota"
             className={
               quotaInfo.allowed
                 ? 'p-4 bg-sky-50 border border-sky-200 text-sky-900 text-sm rounded-xl'
                 : 'p-4 bg-red-50 border border-red-200 text-red-800 text-sm rounded-xl'
             }
           >
-            {quotaInfo.allowed ? (
-              <span>
-                Ücretsiz ilan hakkı: <strong>{quotaInfo.used} / {quotaInfo.limit}</strong> kullanıldı, bu
-                ilanla birlikte {quotaInfo.remaining} hakkınız var.
-              </span>
-            ) : (
-              <span>{quotaInfo.message}</span>
+            <span>{quotaInfo.text}</span>
+            {!quotaInfo.allowed && (
+              <Link href="/firma-paneli/uyelik" className="block mt-2 font-bold underline">
+                Paketleri gör
+              </Link>
             )}
           </div>
         )}

@@ -1,30 +1,13 @@
 import { createClient } from '@/lib/supabase/client';
-import { DEMO_LISTINGS } from '@/lib/mock-data';
-import { countsTowardQuota, QUOTA_COUNTED_STATUSES } from '@/lib/listing-quota';
+import { isSupabaseConfigured } from '@/lib/config/runtime';
+import type { ListingAllowance } from '@/lib/listing-quota';
 
-/**
- * Firmanın kotaya sayılan (yayında / onay bekleyen) ilan sayısı.
- * Supabase bağlı değilse (yerel demo) demo ilanlardan sayılır.
- * Sayım başarısız olursa null döner: arayüz engellemez, son söz veritabanı kuralındadır.
- */
-export async function countCompanyQuotaListings(companyId: string): Promise<number | null> {
-  const isSupabaseConfigured =
-    process.env.NEXT_PUBLIC_SUPABASE_URL &&
-    !process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder');
-
-  if (!isSupabaseConfigured) {
-    return DEMO_LISTINGS.filter((l) => l.company_id === companyId && countsTowardQuota(l.status)).length;
-  }
-
+/** Oturumdaki firmanın ilan hakkı. Alınamazsa null: arayüz engellemez, son söz veritabanındadır. */
+export async function getMyListingAllowance(): Promise<ListingAllowance | null> {
+  if (!isSupabaseConfigured()) return null;
   try {
-    const supabase = createClient();
-    const { count, error } = await supabase
-      .from('listings')
-      .select('id', { count: 'exact', head: true })
-      .eq('company_id', companyId)
-      .in('status', QUOTA_COUNTED_STATUSES);
-    if (error) return null;
-    return count ?? 0;
+    const { data, error } = await createClient().rpc('get_my_listing_allowance');
+    return error ? null : (data as ListingAllowance | null);
   } catch {
     return null;
   }
