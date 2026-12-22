@@ -1,8 +1,6 @@
 'use client';
 
-import { isPaymentlessMode } from '@/lib/paymentless-mode';
-import PaymentlessNotice from '@/components/PaymentlessNotice';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import {
   ShieldCheck,
@@ -12,17 +10,23 @@ import {
   CheckCircle2,
   AlertCircle,
   HelpCircle,
-  Zap,
+  Coins,
 } from 'lucide-react';
 import {
   MEMBERSHIP_PLANS,
   getCompanySubscription,
-  upgradeCompanyPlan,
   checkCompanyLimits,
 } from '@/lib/services/membership-service';
-import { MembershipPlan, CompanySubscription } from '@/types/database';
+import { getCreditPackages } from '@/lib/services/credit-service';
+import {
+  getMyBankTransfers,
+  getMyQuoteAllowance,
+  type QuoteAllowance,
+} from '@/lib/services/bank-transfer-service';
+import { BANK_TRANSFER_STATUS_LABEL, formatKurus, type BankTransferRequest } from '@/lib/bank-transfer';
+import BankTransferBox, { type BankTransferSelection } from '@/components/payments/BankTransferBox';
+import { MembershipPlan, CompanySubscription, CreditPackage } from '@/types/database';
 import { createClient } from '@/lib/supabase/client';
-import { isDemoFallbackAllowed } from '@/lib/config/runtime';
 import { showRenewal } from '@/lib/utils/panel-helpers';
 
 export default function CompanyMembershipPage() {
@@ -32,13 +36,16 @@ export default function CompanyMembershipPage() {
   const [limits, setLimits] = useState<any>(null);
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
 
-  const [upgrading, setUpgrading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState('');
   const [noticeError, setNoticeError] = useState(false);
 
-  // Çevrimiçi ödeme henüz yok: yükseltme düğmeleri yalnız demo/geliştirme modunda etkin.
-  const upgradeEnabled = isDemoFallbackAllowed();
+  // Havale / EFT: seçilen paket veya kredi paketi. Paket yalnızca yönetici onayıyla açılır.
+  const [selection, setSelection] = useState<BankTransferSelection | null>(null);
+  const [creditPackages, setCreditPackages] = useState<CreditPackage[]>([]);
+  const [transfers, setTransfers] = useState<BankTransferRequest[]>([]);
+  const [allowance, setAllowance] = useState<QuoteAllowance | null>(null);
+  const paymentRef = useRef<HTMLDivElement>(null);
 
   const supabase = createClient();
 
@@ -46,15 +53,23 @@ export default function CompanyMembershipPage() {
     const targetId = activeCompId || companyId;
     if (!targetId) return;
 
-    const [{ subscription: s, plan: p }, l] = await Promise.all([
+    const [{ subscription: s, plan: p }, l, t, a] = await Promise.all([
       getCompanySubscription(targetId),
       checkCompanyLimits(targetId),
+      getMyBankTransfers(targetId),
+      getMyQuoteAllowance(),
     ]);
     setSubscription(s);
     setCurrentPlan(p);
     setLimits(l);
+    setTransfers(t);
+    setAllowance(a);
     setLoading(false);
   };
+
+  useEffect(() => {
+    getCreditPackages(true).then(setCreditPackages);
+  }, []);
 
   useEffect(() => {
     async function initUserCompany() {
@@ -78,38 +93,48 @@ export default function CompanyMembershipPage() {
     initUserCompany();
   }, []);
 
-  const handleUpgrade = async (planId: 'pro' | 'premium') => {
-    if (!companyId) return;
-    if (!upgradeEnabled) return;
-    setUpgrading(true);
-    const res = await upgradeCompanyPlan(companyId, planId, billingCycle);
-    setUpgrading(false);
-    if (res.success === true) {
-      setNoticeError(false);
-      setNotice(
-        `Tebrikler! ${planId === 'premium' ? 'Filo' : 'Profesyonel'} paketine başarıyla geçtiniz.`
-      );
-      loadData(companyId);
-    } else {
-      setNoticeError(true);
-      setNotice(res.message || 'Paket yükseltme gerçekleştirilemedi. Lütfen daha sonra tekrar deneyin.');
-    }
-    setTimeout(() => setNotice(''), 4000);
+  const scrollToPayment = () => {
+    setTimeout(() => paymentRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  };
+
+  const selectPlan = (plan: MembershipPlan) => {
+    setSelection({
+      kind: 'plan',
+      planId: plan.id,
+      billingCycle,
+      label: `${plan.name} – ${billingCycle === 'yearly' ? 'Yıllık' : 'Aylık'}`,
+    });
+    scrollToPayment();
+  };
+
+  const selectCredits = (pkg: CreditPackage) => {
+    setSelection({ kind: 'credits', creditPackageId: pkg.id, label: `${pkg.name} (${pkg.credits} kredi)` });
+    scrollToPayment();
+  };
+
+  // Aylık/yıllık değişince seçili paketin tutarı da değişsin
+  useEffect(() => {
+    setSelection((cur) => {
+      if (!cur || cur.kind !== 'plan' || cur.billingCycle === billingCycle) return cur;
+      const plan = MEMBERSHIP_PLANS.find((p) => p.id === cur.planId);
+      return {
+        ...cur,
+        billingCycle,
+        label: `${plan?.name ?? ''} – ${billingCycle === 'yearly' ? 'Yıllık' : 'Aylık'}`,
+      };
+    });
+  }, [billingCycle]);
+
+  const handleSubmitted = () => {
+    setNoticeError(false);
+    setNotice('Ödeme bildiriminiz alındı. Onaylanınca paketiniz açılır ve size bildirim gelir.');
+    setTimeout(() => setNotice(''), 6000);
+    loadData(companyId);
   };
 
   const formatPrice = (cents: number) => {
     return (cents / 100).toLocaleString('tr-TR') + ' ₺';
   };
-
-  if (isPaymentlessMode()) {
-    return (
-      <div className="bg-slate-50 min-h-screen py-8 sm:py-10">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6">
-          <PaymentlessNotice title="Paket satın alma şu an kapalı" />
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="bg-slate-50 min-h-screen py-8 sm:py-10">
@@ -175,6 +200,19 @@ export default function CompanyMembershipPage() {
               <div className="text-xs text-slate-400">
                 Fotoğraf Limiti: <strong>{currentPlan.photo_limit} adet / ilan</strong>
               </div>
+              {allowance && !allowance.is_platform && (
+                <div className="text-xs text-slate-400 pt-2 border-t border-navy-800 space-y-1">
+                  <div>
+                    Bu ay verilen teklif:{' '}
+                    <strong className="text-white">
+                      {allowance.used_this_month} / {allowance.unlimited ? 'Sınırsız' : allowance.monthly_limit}
+                    </strong>
+                  </div>
+                  <div>
+                    Teklif kredisi: <strong className="text-white">{allowance.credit_balance}</strong>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -226,16 +264,11 @@ export default function CompanyMembershipPage() {
           </span>
         </div>
 
-        {!upgradeEnabled && (
-          <p className="text-xs font-semibold text-slate-500 text-center">
-            Paket yükseltme çevrimiçi ödeme açıldığında etkinleşecek.
-          </p>
-        )}
-
         {/* Pricing Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {MEMBERSHIP_PLANS.map((plan) => {
             const isCurrent = currentPlan.id === plan.id;
+            const isSelected = selection?.kind === 'plan' && selection.planId === plan.id;
             const price =
               billingCycle === 'yearly' ? plan.price_yearly_cents : plan.price_monthly_cents;
 
@@ -325,14 +358,15 @@ export default function CompanyMembershipPage() {
                   ) : (
                     <button
                       type="button"
-                      disabled={upgrading || !upgradeEnabled}
-                      onClick={() => handleUpgrade(plan.id as 'pro' | 'premium')}
-                      className="w-full py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-black text-xs shadow-md transition flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-orange-500"
+                      onClick={() => selectPlan(plan)}
+                      className={`w-full py-3 rounded-xl font-black text-xs shadow-md transition flex items-center justify-center gap-1.5 ${
+                        isSelected
+                          ? 'bg-navy-900 hover:bg-navy-800 text-white'
+                          : 'bg-orange-500 hover:bg-orange-600 text-white'
+                      }`}
                     >
-                      <Sparkles className="w-4 h-4" />
-                      <span>
-                        {!upgradeEnabled ? 'Yakında' : upgrading ? 'İşleniyor...' : 'Bu Pakete Yükselt'}
-                      </span>
+                      {isSelected ? <Check className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
+                      <span>{isSelected ? 'Seçildi – aşağıdan ödeyin' : 'Bu Pakete Yükselt'}</span>
                     </button>
                   )}
                 </div>
@@ -340,6 +374,86 @@ export default function CompanyMembershipPage() {
             );
           })}
         </div>
+
+        {/* Ek teklif kredisi (paket yükseltmeden) */}
+        {creditPackages.length > 0 && (
+          <div className="space-y-3">
+            <div>
+              <h2 className="text-lg font-black text-navy-900 flex items-center gap-2">
+                <Coins className="w-5 h-5 text-orange-500" />
+                Ek teklif kredisi
+              </h2>
+              <p className="text-xs text-slate-500">
+                Paketinizin aylık teklif hakkı bitince her teklif için 1 kredi kullanılır. Paket yükseltmeden kredi alabilirsiniz.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              {creditPackages.map((pkg) => {
+                const isSelected = selection?.kind === 'credits' && selection.creditPackageId === pkg.id;
+                return (
+                  <button
+                    type="button"
+                    key={pkg.id}
+                    onClick={() => selectCredits(pkg)}
+                    className={`text-left bg-white rounded-2xl border p-4 shadow-sm transition ${
+                      isSelected
+                        ? 'border-2 border-orange-500 ring-2 ring-orange-100'
+                        : 'border-slate-200 hover:border-slate-300'
+                    }`}
+                  >
+                    <div className="text-xs font-bold text-slate-500">{pkg.name}</div>
+                    <div className="mt-1 text-2xl font-black text-navy-900">
+                      {pkg.credits} <span className="text-xs font-bold text-slate-500">kredi</span>
+                    </div>
+                    <div className="mt-1 text-sm font-black text-orange-600">
+                      {formatKurus(Math.round(Number(pkg.price) * 100))}
+                    </div>
+                    {isSelected && <div className="mt-1 text-xs font-bold text-navy-900">Seçildi – aşağıdan ödeyin</div>}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Havale / EFT */}
+        <div ref={paymentRef} className="scroll-mt-24">
+          <BankTransferBox selection={selection} onSubmitted={handleSubmitted} />
+        </div>
+
+        {/* Ödeme bildirimlerim */}
+        {transfers.length > 0 && (
+          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
+            <h2 className="text-base font-black text-navy-900">Ödeme bildirimlerim</h2>
+            <ul className="divide-y divide-slate-100 text-xs sm:text-sm">
+              {transfers.map((t) => (
+                <li key={t.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <div className="font-bold text-navy-900">{t.item_name}</div>
+                    <div className="text-slate-500">
+                      {formatKurus(t.amount_kurus)} · Kod: {t.reference_code} ·{' '}
+                      {new Date(t.paid_marked_at || t.created_at).toLocaleDateString('tr-TR')}
+                    </div>
+                    {t.status === 'rejected' && t.admin_note && (
+                      <div className="text-red-700 mt-0.5">Not: {t.admin_note}</div>
+                    )}
+                  </div>
+                  <span
+                    className={`self-start sm:self-auto px-2.5 py-1 rounded-full text-xs font-black ${
+                      t.status === 'approved'
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : t.status === 'rejected'
+                        ? 'bg-red-100 text-red-800'
+                        : 'bg-amber-100 text-amber-900'
+                    }`}
+                  >
+                    {BANK_TRANSFER_STATUS_LABEL[t.status]}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         {/* Graceful Downgrade Assurance Banner */}
         <div className="p-5 bg-white rounded-2xl border border-slate-200 shadow-sm text-xs text-slate-600 flex items-start gap-3">

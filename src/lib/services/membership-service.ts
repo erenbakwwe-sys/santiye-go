@@ -73,6 +73,7 @@ export async function getCompanySubscription(
       .select('*')
       .eq('company_id', companyId)
       .eq('status', 'active')
+      .gt('current_period_end', new Date().toISOString())
       .order('created_at', { ascending: false })
       .limit(1)
       .maybeSingle();
@@ -143,49 +144,9 @@ export async function checkCompanyLimits(companyId: string): Promise<{
   };
 }
 
-export async function upgradeCompanyPlan(
-  companyId: string,
-  planId: 'pro' | 'premium',
-  billingCycle: 'monthly' | 'yearly' = 'monthly'
-): Promise<{ success: boolean; subscription?: CompanySubscription; message?: string }> {
-  const failMessage = 'Paket yükseltme şu anda gerçekleştirilemedi. Lütfen daha sonra tekrar deneyin.';
-  const targetPlan = MEMBERSHIP_PLANS.find((p) => p.id === planId);
-  if (!targetPlan) return { success: false, message: 'Seçilen paket bulunamadı.' };
-
-  const durationDays = billingCycle === 'yearly' ? 365 : 30;
-  const start = new Date().toISOString();
-  const end = new Date(Date.now() + 86400000 * durationDays).toISOString();
-
-  try {
-    const supabase = createClient();
-    const { data, error } = await supabase
-      .from('company_subscriptions')
-      .upsert({
-        company_id: companyId,
-        plan_id: planId,
-        billing_cycle: billingCycle,
-        status: 'active',
-        current_period_start: start,
-        current_period_end: end,
-        cancel_at_period_end: false,
-        is_demo: false,
-      })
-      .select()
-      .single();
-
-    if (error) {
-      console.error('[membership-service] upgradePlan error:', error);
-      return { success: false, message: failMessage };
-    }
-    if (!data) {
-      return { success: false, message: failMessage };
-    }
-    return { success: true, subscription: data as CompanySubscription };
-  } catch (err) {
-    console.error('[membership-service] upgradePlan error:', err);
-    return { success: false, message: failMessage };
-  }
-}
+// Paket yükseltme istemciden yapılmaz: firma Havale / EFT bildirimi gönderir, paket yalnızca
+// yönetici onayıyla açılır (bank_transfer_review, migration 51). company_subscriptions tablosuna
+// yalnızca yönetici yazabilir.
 
 /**
  * Graceful Downgrade Handler:
