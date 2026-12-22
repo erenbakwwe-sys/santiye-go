@@ -366,7 +366,7 @@ export default function CompanyDashboardPage() {
         </Link>
         )}
 
-        {!isPaymentlessMode() && (
+        {/* Paket Havale / EFT ile alınır; ödemesiz moddan bağımsız */}
         <Link
           href="/firma-paneli/uyelik"
           className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm hover:border-orange-500 hover:shadow-md transition group space-y-2"
@@ -381,7 +381,6 @@ export default function CompanyDashboardPage() {
             İlan limitinizi, fotoğraf haklarınızı ve komisyon oranlarınızı yönetin.
           </p>
         </Link>
-        )}
 
         <Link
           href="/mesajlar"

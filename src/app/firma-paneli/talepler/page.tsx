@@ -20,6 +20,8 @@ import {
 } from 'lucide-react';
 import { QuoteRequest, Quote } from '@/types/database';
 import { getCompanyQuoteRequests, submitQuote } from '@/lib/services/quote-service';
+import { getMyQuoteAllowance, type QuoteAllowance } from '@/lib/services/bank-transfer-service';
+import { previewQuoteCharge } from '@/lib/quote-allowance';
 import { quoteStatusView } from '@/lib/utils/quote-status';
 
 const QUOTE_TONE_CLASS = {
@@ -45,6 +47,8 @@ export default function CompanyQuoteRequestsPage() {
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [companyId, setCompanyId] = useState<string | null>(null);
+  // Bu ayki teklif hakkı ve kredi bakiyesi (asıl kontrol veritabanında)
+  const [allowance, setAllowance] = useState<QuoteAllowance | null>(null);
 
   const loadRequests = async () => {
     setLoading(true);
@@ -62,8 +66,12 @@ export default function CompanyQuoteRequestsPage() {
 
         const activeCompanyId = comp?.id || user.id;
         setCompanyId(comp?.id || null);
-        const data = await getCompanyQuoteRequests(activeCompanyId);
+        const [data, allow] = await Promise.all([
+          getCompanyQuoteRequests(activeCompanyId),
+          comp?.id ? getMyQuoteAllowance() : Promise.resolve(null),
+        ]);
         setRequests(data);
+        setAllowance(allow);
       } else {
         setRequests([]);
       }
@@ -88,7 +96,10 @@ export default function CompanyQuoteRequestsPage() {
     setNotes('');
     setSubmitSuccess(false);
     setSubmitError('');
+    if (companyId) getMyQuoteAllowance().then(setAllowance);
   };
+
+  const chargePreview = activeRequest ? previewQuoteCharge(allowance, activeRequest) : null;
 
   const handleQuoteSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -175,6 +186,22 @@ export default function CompanyQuoteRequestsPage() {
             </Link>
           </div>
         </div>
+
+        {/* Bu ayki teklif hakkı */}
+        {allowance && allowance.mode === 'ACTIVE' && !allowance.is_platform && (
+          <div className="px-4 py-3 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
+            <span className="text-slate-600">
+              <strong className="text-navy-900">{allowance.plan_name}</strong> · Bu ay verilen teklif:{' '}
+              <strong className="text-navy-900">
+                {allowance.used_this_month} / {allowance.unlimited ? 'Sınırsız' : allowance.monthly_limit}
+              </strong>{' '}
+              · Teklif kredisi: <strong className="text-navy-900">{allowance.credit_balance}</strong>
+            </span>
+            <Link href="/firma-paneli/uyelik" className="font-bold text-orange-600 hover:underline shrink-0">
+              Paketi yükselt / kredi al →
+            </Link>
+          </div>
+        )}
 
         {/* Filter Tabs */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1">
@@ -500,6 +527,28 @@ export default function CompanyQuoteRequestsPage() {
                   />
                 </div>
 
+                {chargePreview && !submitSuccess && (
+                  <div
+                    className={`p-3 rounded-xl border text-xs sm:text-sm leading-relaxed ${
+                      chargePreview.kind === 'blocked'
+                        ? 'bg-red-50 border-red-200 text-red-800'
+                        : chargePreview.kind === 'credit'
+                        ? 'bg-amber-50 border-amber-200 text-amber-900'
+                        : 'bg-slate-50 border-slate-200 text-slate-700'
+                    }`}
+                  >
+                    {chargePreview.text}
+                    {chargePreview.kind === 'blocked' && (
+                      <>
+                        {' '}
+                        <Link href="/firma-paneli/uyelik" className="font-bold underline">
+                          Paketler ve kredi
+                        </Link>
+                      </>
+                    )}
+                  </div>
+                )}
+
                 <div className="pt-2 flex items-center justify-end gap-2">
                   <button
                     type="button"
@@ -510,10 +559,14 @@ export default function CompanyQuoteRequestsPage() {
                   </button>
                   <button
                     type="submit"
-                    disabled={submitting || submitSuccess}
+                    disabled={submitting || submitSuccess || chargePreview?.kind === 'blocked'}
                     className="px-6 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-black text-xs shadow-md transition disabled:opacity-50"
                   >
-                    {submitting ? 'Gönderiliyor...' : 'Teklifi İlet'}
+                    {submitting
+                      ? 'Gönderiliyor...'
+                      : chargePreview?.kind === 'credit'
+                      ? `Teklifi İlet (${chargePreview.cost} kredi)`
+                      : 'Teklifi İlet'}
                   </button>
                 </div>
               </form>
