@@ -9,6 +9,8 @@ import { createClient } from '@/lib/supabase/client';
 export type RevealTriggerType = 'teklif_kabul' | 'odeme' | 'talep_kredisi' | 'numara_goster_butonu';
 
 export interface ContactCardDetails {
+  /** Bilgisi gösterilen taraf */
+  side?: 'company' | 'buyer';
   fullName: string;
   companyName: string;
   phone: string;
@@ -27,9 +29,7 @@ export type RevealedContactDetails = ContactCardDetails;
  */
 export async function checkRevealStatus(
   buyerId: string,
-  companyId: string,
-  bookingId?: string,
-  quoteId?: string
+  companyId: string
 ): Promise<{ isRevealed: boolean; revealed: boolean; details?: ContactCardDetails }> {
   try {
     const supabase = createClient();
@@ -41,33 +41,28 @@ export async function checkRevealStatus(
       return { isRevealed: false, revealed: false };
     }
 
-    // contact_reveals tablosunda kayıt var mı?
-    let query = supabase
-      .from('contact_reveals')
-      .select('*, company:companies(*)')
-      .eq('buyer_id', buyerId)
-      .eq('company_id', companyId);
-
-    if (bookingId) query = query.eq('booking_id', bookingId);
-    if (quoteId) query = query.eq('quote_id', quoteId);
-
-    const { data, error } = await query.maybeSingle();
+    // Firma ve alıcı kayıtları birbirine kapalıdır; veritabanı yalnızca açılış kaydı varsa karşı tarafı döner.
+    const { data, error } = await supabase.rpc('get_revealed_contact', {
+      p_buyer_id: buyerId,
+      p_company_id: companyId,
+    });
 
     if (!error && data) {
-      const comp = data.company || {};
-      const phoneClean = (comp.phone || '').replace(/[^0-9]/g, '');
+      const phoneClean = String(data.whatsapp || data.phone || '').replace(/[^0-9]/g, '');
+      const name = data.name || (data.side === 'buyer' ? 'Alıcı' : 'Firma');
       return {
         isRevealed: true,
         revealed: true,
         details: {
-          fullName: comp.name || 'Yetkili Firma Temsilcisi',
-          companyName: comp.name || 'Firma',
-          phone: comp.phone || '',
+          side: data.side === 'buyer' ? 'buyer' : 'company',
+          fullName: name,
+          companyName: name,
+          phone: data.phone || '',
           whatsappUrl: `https://wa.me/${phoneClean}`,
-          fullAddress: comp.address || `${comp.district_id || ''} ${comp.city_id || ''}`,
-          cityName: comp.city_name || 'Türkiye',
-          districtName: comp.district_name || '',
-          revealedAt: data.created_at,
+          fullAddress: data.address || [data.district_name, data.city_name].filter(Boolean).join(', '),
+          cityName: data.city_name || '',
+          districtName: data.district_name || '',
+          revealedAt: data.revealed_at,
           triggerType: data.trigger_type as RevealTriggerType,
         },
       };
@@ -150,6 +145,14 @@ export async function canRevealByPhoneNumber(
       return { allowed: true, remainingDaily: 5 };
     }
 
+    // Yönetim "Numarayı Göster"i açmadıysa düğme hiç gösterilmez.
+    const { data: cfg } = await supabase
+      .from('system_settings')
+      .select('value')
+      .eq('key', 'numara_goster_config')
+      .maybeSingle();
+    if (cfg?.value?.enabled !== true) return { allowed: false, remainingDaily: 0 };
+
     // Kullanıcının telefonu doğrulanmış mı?
     const { data: profile } = await supabase
       .from('profiles')
@@ -189,7 +192,7 @@ export async function canRevealByPhoneNumber(
 
     return { allowed: true, remainingDaily: remaining };
   } catch {
-    return { allowed: true, remainingDaily: 5 };
+    return { allowed: false, remainingDaily: 0 };
   }
 }
 
@@ -198,7 +201,7 @@ export async function canRevealByPhoneNumber(
  */
 export async function logPhoneReveal(
   userId: string,
-  listingId: string,
+  listingId: string | null,
   companyId: string
 ): Promise<{ success: boolean; phone?: string; error?: string }> {
   try {
@@ -208,11 +211,12 @@ export async function logPhoneReveal(
       !process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder');
 
     if (isSupabaseConfigured) {
-      await supabase.from('phone_reveal_daily_logs').insert({
+      const { error: logError } = await supabase.from('phone_reveal_daily_logs').insert({
         user_id: userId,
         listing_id: listingId,
         company_id: companyId,
       });
+      if (logError) return { success: false, error: 'Numara şu an gösterilemiyor.' };
 
       const { data: comp } = await supabase
         .from('companies')
@@ -233,30 +237,19 @@ export async function logPhoneReveal(
  * 5. Yanlış Alarm İtirazı Bildir ("Bu bir iletişim bilgisi değil")
  */
 export async function reportFalsePositive(
-  logId: string,
+  messageId: string,
   reason: string
-): Promise<{ success: boolean; message?: string }> {
+): Promise<{ success: boolean; message: string }> {
   try {
-    const supabase = createClient();
-    const isSupabaseConfigured =
-      process.env.NEXT_PUBLIC_SUPABASE_URL &&
-      !process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder');
-
-    if (isSupabaseConfigured) {
-      await supabase
-        .from('compliance_mask_logs')
-        .update({
-          is_false_positive_reported: true,
-          false_positive_reason: reason,
-          review_status: 'pending',
-        })
-        .eq('id', logId);
-
-      return { success: true, message: 'İtirazınız yönetici inceleme kuyruğuna iletildi.' };
+    const { data, error } = await createClient().rpc('report_mask_false_positive', {
+      p_message_id: messageId,
+      p_reason: reason,
+    });
+    if (!error && data === true) {
+      return { success: true, message: 'İtirazınız yöneticiye iletildi.' };
     }
   } catch {
-    // fallback
+    // aşağıdaki hata mesajı döner
   }
-
-  return { success: true, message: 'İtirazınız kaydedildi.' };
+  return { success: false, message: 'İtirazınız iletilemedi. Lütfen tekrar deneyin.' };
 }

@@ -48,7 +48,11 @@ export default function AdminCompaniesPage() {
 
   const handleApprove = async (companyId: string) => {
     const { data: { user } } = await supabase.auth.getUser();
-    await verifyCompany(companyId, 'approved', '', user?.id || 'admin-super-001');
+    const res = await verifyCompany(companyId, 'approved', '', user?.id || 'admin-super-001');
+    if (!res.success) {
+      alert(res.error);
+      return;
+    }
     setActionSuccess('Firma başarıyla onaylandı ve Doğrulanmış Firma rozeti verildi!');
     setActiveCompany(null);
     loadData();
@@ -61,8 +65,12 @@ export default function AdminCompaniesPage() {
       return;
     }
     const { data: { user } } = await supabase.auth.getUser();
-    await verifyCompany(companyId, 'rejected', rejectReason, user?.id || 'admin-super-001');
-    setActionSuccess('Firma başvurusu reddedildi ve firmaya bildirildi.');
+    const res = await verifyCompany(companyId, 'rejected', rejectReason, user?.id || 'admin-super-001');
+    if (!res.success) {
+      alert(res.error);
+      return;
+    }
+    setActionSuccess('Firma başvurusu reddedildi.');
     setActiveCompany(null);
     setRejectReason('');
     loadData();

@@ -16,6 +16,13 @@ import {
   DisputeStatus,
 } from '../../types/database';
 import { triggerControlledReveal } from './reveal-service';
+import { isSupabaseConfigured } from '../config/runtime';
+
+/** Veritabanının Türkçe mesajını göster; teknik mesajları gizle. */
+function creditErrorMessage(message?: string | null): string {
+  if (message && /[ğüşıöçĞÜŞİÖÇ]/.test(message)) return message;
+  return 'İşlem kaydedilemedi. Lütfen tekrar deneyin.';
+}
 
 // -----------------------------------------------------------------------------
 // VARSAYILAN KONFİGÜRASYON VE ÖRNEK VERİLER
@@ -119,7 +126,7 @@ export async function getCreditConfig(): Promise<QuoteCreditConfig> {
 export async function updateCreditConfig(
   newConfig: Partial<QuoteCreditConfig>
 ): Promise<{ success: boolean; config: QuoteCreditConfig; error?: string }> {
-  const merged = { ...RUNTIME_CONFIG, ...newConfig };
+  const merged = { ...(await getCreditConfig()), ...newConfig };
   RUNTIME_CONFIG = merged;
 
   try {
@@ -140,8 +147,8 @@ export async function updateCreditConfig(
       }
     }
     return { success: true, config: merged };
-  } catch (err: any) {
-    return { success: true, config: merged };
+  } catch {
+    return { success: false, config: merged, error: creditErrorMessage() };
   }
 }
 
@@ -175,10 +182,7 @@ export async function getCreditPackages(onlyActive = true): Promise<CreditPackag
 export async function saveCreditPackage(
   pkg: Partial<CreditPackage>
 ): Promise<{ success: boolean; package?: CreditPackage; error?: string }> {
-  const isNew = !pkg.id;
-  const targetId = pkg.id || `pkg-${Date.now()}`;
-  const record: CreditPackage = {
-    id: targetId,
+  const fields = {
     name: pkg.name || 'Özel Kredi Paketi',
     credits: Number(pkg.credits) || 10,
     price: Number(pkg.price) || 750,
@@ -187,45 +191,28 @@ export async function saveCreditPackage(
     sort_order: Number(pkg.sort_order) || RUNTIME_PACKAGES.length + 1,
   };
 
-  try {
-    const supabase = createClient();
-    const isConfigured =
-      process.env.NEXT_PUBLIC_SUPABASE_URL &&
-      !process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder');
-
-    if (isConfigured) {
-      const { data, error } = await supabase.from('credit_packages').upsert(record).select().single();
-      if (!error && data) {
-        return { success: true, package: data as CreditPackage };
-      }
-    }
-  } catch {
-    // fallback
+  if (isSupabaseConfigured()) {
+    const table = createClient().from('credit_packages');
+    const { data, error } = pkg.id
+      ? await table.update(fields).eq('id', pkg.id).select().maybeSingle()
+      : await table.insert(fields).select().maybeSingle();
+    if (error || !data) return { success: false, error: creditErrorMessage(error?.message) };
+    return { success: true, package: data as CreditPackage };
   }
 
-  if (isNew) {
-    RUNTIME_PACKAGES.push(record);
-  } else {
-    RUNTIME_PACKAGES = RUNTIME_PACKAGES.map((p) => (p.id === targetId ? record : p));
-  }
-
+  const record: CreditPackage = { id: pkg.id || `pkg-${Date.now()}`, ...fields };
+  RUNTIME_PACKAGES = pkg.id
+    ? RUNTIME_PACKAGES.map((p) => (p.id === pkg.id ? record : p))
+    : [...RUNTIME_PACKAGES, record];
   return { success: true, package: record };
 }
 
-export async function deleteCreditPackage(pkgId: string): Promise<{ success: boolean }> {
-  try {
-    const supabase = createClient();
-    const isConfigured =
-      process.env.NEXT_PUBLIC_SUPABASE_URL &&
-      !process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder');
-
-    if (isConfigured) {
-      await supabase.from('credit_packages').delete().eq('id', pkgId);
-    }
-  } catch {
-    // fallback
+export async function deleteCreditPackage(pkgId: string): Promise<{ success: boolean; error?: string }> {
+  if (isSupabaseConfigured()) {
+    const { data, error } = await createClient().from('credit_packages').delete().eq('id', pkgId).select('id');
+    if (error || !data?.length) return { success: false, error: creditErrorMessage(error?.message) };
+    return { success: true };
   }
-
   RUNTIME_PACKAGES = RUNTIME_PACKAGES.filter((p) => p.id !== pkgId);
   return { success: true };
 }
@@ -254,6 +241,8 @@ export async function getCompanyCreditBalance(companyId: string): Promise<number
   } catch {
     // fallback
   }
+
+  if (isSupabaseConfigured()) return 0;
 
   // Defter toplamından hesaplama
   const companyLedgers = DEMO_CREDIT_LEDGERS.filter(
@@ -460,6 +449,11 @@ export async function purchaseCredits(
   companyId: string,
   packageId: string
 ): Promise<{ success: boolean; newBalance?: number; error?: string }> {
+  // Canlıda kredi yalnızca havale onayıyla yüklenir; tarayıcıdan bakiye artırılamaz.
+  if (isSupabaseConfigured()) {
+    return { success: false, error: 'Kredi almak için Üyelik sayfasındaki Havale / EFT bölümünü kullanın.' };
+  }
+
   const packages = await getCreditPackages(false);
   const selectedPkg = packages.find((p) => p.id === packageId);
 
@@ -482,25 +476,6 @@ export async function purchaseCredits(
     created_at: new Date().toISOString(),
   };
 
-  try {
-    const supabase = createClient();
-    const isConfigured =
-      process.env.NEXT_PUBLIC_SUPABASE_URL &&
-      !process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder');
-
-    if (isConfigured) {
-      // 1. Deftere ekle
-      const { error: insErr } = await supabase.from('company_credit_ledgers').insert(ledgerItem);
-      // 2. Bakiye güncelle
-      const { error: updErr } = await supabase.from('companies').update({ credit_balance: newBalance }).eq('id', companyId);
-      if (!insErr && !updErr) {
-        return { success: true, newBalance };
-      }
-    }
-  } catch {
-    // fallback
-  }
-
   DEMO_CREDIT_LEDGERS.unshift(ledgerItem);
   return { success: true, newBalance };
 }
@@ -518,6 +493,17 @@ export async function adminAdjustCredits(
     return { success: false, newBalance: 0, error: 'Kredi miktarı sıfır olamaz.' };
   }
 
+  if (isSupabaseConfigured()) {
+    // Bakiye ve defter kaydı veritabanında tek işlemde yazılır.
+    const { data, error } = await createClient().rpc('admin_adjust_credits', {
+      p_company_id: companyId,
+      p_amount: amount,
+      p_note: notes,
+    });
+    if (error) return { success: false, newBalance: 0, error: creditErrorMessage(error.message) };
+    return { success: true, newBalance: Number(data) };
+  }
+
   const currentBalance = await getCompanyCreditBalance(companyId);
   const newBalance = Math.max(0, currentBalance + amount);
 
@@ -533,23 +519,6 @@ export async function adminAdjustCredits(
     created_at: new Date().toISOString(),
   };
 
-  try {
-    const supabase = createClient();
-    const isConfigured =
-      process.env.NEXT_PUBLIC_SUPABASE_URL &&
-      !process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder');
-
-    if (isConfigured) {
-      const { error: insErr } = await supabase.from('company_credit_ledgers').insert(ledgerItem);
-      const { error: updErr } = await supabase.from('companies').update({ credit_balance: newBalance }).eq('id', companyId);
-      if (!insErr && !updErr) {
-        return { success: true, newBalance };
-      }
-    }
-  } catch {
-    // fallback
-  }
-
   DEMO_CREDIT_LEDGERS.unshift(ledgerItem);
   return { success: true, newBalance };
 }
@@ -563,6 +532,16 @@ export async function createQuoteDispute(
   reason: DisputeReason,
   description: string
 ): Promise<{ success: boolean; disputeId?: string; error?: string }> {
+  if (isSupabaseConfigured()) {
+    const { data, error } = await createClient()
+      .from('quote_disputes')
+      .insert({ request_id: requestId, company_id: companyId, reason, description })
+      .select('id')
+      .single();
+    if (error || !data) return { success: false, error: creditErrorMessage(error?.message) };
+    return { success: true, disputeId: data.id };
+  }
+
   const dispute: QuoteDispute = {
     id: `disp-${Date.now()}`,
     request_id: requestId,
@@ -572,22 +551,6 @@ export async function createQuoteDispute(
     status: 'pending',
     created_at: new Date().toISOString(),
   };
-
-  try {
-    const supabase = createClient();
-    const isConfigured =
-      process.env.NEXT_PUBLIC_SUPABASE_URL &&
-      !process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder');
-
-    if (isConfigured) {
-      const { data, error } = await supabase.from('quote_disputes').insert(dispute).select().single();
-      if (!error && data) {
-        return { success: true, disputeId: data.id };
-      }
-    }
-  } catch {
-    // fallback
-  }
 
   DEMO_DISPUTES.unshift(dispute);
   return { success: true, disputeId: dispute.id };
@@ -621,6 +584,8 @@ export async function getQuoteDisputes(status?: DisputeStatus): Promise<QuoteDis
     // fallback
   }
 
+  if (isSupabaseConfigured()) return [];
+
   if (status) {
     return DEMO_DISPUTES.filter((d) => d.status === status);
   }
@@ -633,6 +598,16 @@ export async function resolveQuoteDispute(
   status: 'approved' | 'rejected',
   adminNotes?: string
 ): Promise<{ success: boolean; error?: string }> {
+  if (isSupabaseConfigured()) {
+    const { error } = await createClient().rpc('admin_resolve_quote_dispute', {
+      p_dispute_id: disputeId,
+      p_approve: status === 'approved',
+      p_note: adminNotes || '',
+    });
+    if (error) return { success: false, error: creditErrorMessage(error.message) };
+    return { success: true };
+  }
+
   const dispute = DEMO_DISPUTES.find((d) => d.id === disputeId);
   if (!dispute) return { success: false, error: 'İtiraz kaydı bulunamadı.' };
 
@@ -643,63 +618,19 @@ export async function resolveQuoteDispute(
 
   // Onaylandıysa otomatik kredi iadesi
   if (status === 'approved') {
-    const currentBalance = await getCompanyCreditBalance(dispute.company_id);
-    const newBalance = currentBalance + 1;
-
     const refundLedger: CompanyCreditLedger = {
       id: `ledger-${Date.now()}`,
       company_id: dispute.company_id,
       amount: 1,
-      balance_after: newBalance,
+      balance_after: (await getCompanyCreditBalance(dispute.company_id)) + 1,
       transaction_type: 'refund',
       reference_id: dispute.request_id,
       notes: `Sorunlu talep iadesi (${dispute.reason}): ${adminNotes || 'Onaylandı'}`,
       created_at: new Date().toISOString(),
     };
-
     DEMO_CREDIT_LEDGERS.unshift(refundLedger);
     dispute.refunded_ledger_id = refundLedger.id;
-
-    try {
-      const supabase = createClient();
-      const isConfigured =
-        process.env.NEXT_PUBLIC_SUPABASE_URL &&
-        !process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder');
-
-      if (isConfigured) {
-        await supabase.from('company_credit_ledgers').insert(refundLedger);
-        await supabase
-          .from('companies')
-          .update({ credit_balance: newBalance })
-          .eq('id', dispute.company_id);
-      }
-    } catch {
-      // fallback
-    }
   }
-
-  try {
-    const supabase = createClient();
-    const isConfigured =
-      process.env.NEXT_PUBLIC_SUPABASE_URL &&
-      !process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder');
-
-    if (isConfigured) {
-      await supabase
-        .from('quote_disputes')
-        .update({
-          status,
-          admin_notes: adminNotes,
-          reviewed_by: adminId,
-          resolved_at: new Date().toISOString(),
-          refunded_ledger_id: dispute.refunded_ledger_id,
-        })
-        .eq('id', disputeId);
-    }
-  } catch {
-    // fallback
-  }
-
   return { success: true };
 }
 
@@ -730,7 +661,13 @@ export async function submitQuoteOutcome(
 // 9. GÖLGE MOD VE GENEL KREDİ İSTATİSTİKLERİ
 // -----------------------------------------------------------------------------
 export async function getCreditSystemStats() {
-  const ledgers = DEMO_CREDIT_LEDGERS;
+  const live = isSupabaseConfigured();
+  let ledgers: Pick<CompanyCreditLedger, 'amount' | 'transaction_type'>[] = DEMO_CREDIT_LEDGERS;
+  if (live) {
+    const { data } = await createClient().from('company_credit_ledgers').select('amount, transaction_type');
+    ledgers = (data || []) as typeof ledgers;
+  }
+  const disputes = await getQuoteDisputes('pending');
   const purchases = ledgers.filter((l) => l.transaction_type === 'purchase');
   const spends = ledgers.filter((l) => l.transaction_type === 'spend');
   const shadowSpends = ledgers.filter((l) => l.transaction_type === 'shadow_spend');
@@ -746,7 +683,7 @@ export async function getCreditSystemStats() {
     totalRefundedCredits: refunds.reduce((sum, r) => sum + r.amount, 0),
     totalRevenue,
     shadowEstimatedRevenue,
-    activeDisputesCount: DEMO_DISPUTES.filter((d) => d.status === 'pending').length,
-    averageSlotsFilled: 2.4, // Demo ortalama slot dolumu
+    activeDisputesCount: disputes.length,
+    averageSlotsFilled: live ? null : 2.4, // Demo ortalama slot dolumu
   };
 }

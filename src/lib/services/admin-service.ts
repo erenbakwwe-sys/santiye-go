@@ -346,7 +346,8 @@ export async function verifyCompany(
   status: 'approved' | 'rejected',
   notes: string,
   adminId: string
-): Promise<{ success: boolean }> {
+): Promise<{ success: boolean; error?: string }> {
+  const failure = { success: false, error: 'Firma kaydı güncellenemedi. Lütfen tekrar deneyin.' };
   try {
     const supabase = createClient();
     const {
@@ -372,8 +373,14 @@ export async function verifyCompany(
       .or(`id.eq.${companyId},user_id.eq.${companyId}`)
       .select('id, user_id');
 
+    if (error) {
+      console.warn('[admin-service] verifyCompany update error:', error);
+      return failure;
+    }
+
     // 2. Eğer companies tablosunda kayıt yoksa, profiles'tan alarak companies tablosuna ekle
     if (!updatedRows || updatedRows.length === 0) {
+      let created = false;
       const { data: prof } = await supabase
         .from('profiles')
         .select('*')
@@ -381,7 +388,7 @@ export async function verifyCompany(
         .maybeSingle();
 
       if (prof) {
-        await supabase.from('companies').upsert({
+        const { data: inserted } = await supabase.from('companies').upsert({
           id: prof.id,
           user_id: prof.id,
           name: prof.full_name || 'Onaylı Firma',
@@ -392,12 +399,10 @@ export async function verifyCompany(
           verified_at: new Date().toISOString(),
           verified_by: effectiveAdminId,
           is_demo: false,
-        });
+        }).select('id');
+        created = Boolean(inserted?.length);
       }
-    }
-
-    if (error) {
-      console.warn('[admin-service] verifyCompany update error:', error);
+      if (!created) return failure;
     }
 
     await logAdminAction(
@@ -409,6 +414,7 @@ export async function verifyCompany(
     );
   } catch (err) {
     console.warn('[admin-service] verifyCompany error:', err);
+    return failure;
   }
 
   return { success: true };
