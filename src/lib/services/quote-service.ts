@@ -1,3 +1,4 @@
+import { getPublicCompanies } from '@/lib/services/public-company-service';
 import { createClient } from '@/lib/supabase/client';
 import { quoteRequestErrorMessage } from '@/lib/utils/quote-request-error';
 import { QuoteRequest, Quote } from '@/types/database';
@@ -234,10 +235,7 @@ export async function getBuyerQuoteRequests(buyerId: string): Promise<QuoteReque
         .from('quote_requests')
         .select(`
           *,
-          quotes:quotes(
-            *,
-            company:companies(name, phone, whatsapp, logo_url, is_platform)
-          ),
+          quotes:quotes(*),
           city:cities(name),
           district:districts(name)
         `)
@@ -246,7 +244,14 @@ export async function getBuyerQuoteRequests(buyerId: string): Promise<QuoteReque
         .order('created_at', { ascending: false });
 
       if (!error && data) {
-        results = data as QuoteRequest[];
+        const companies = await getPublicCompanies(
+          supabase,
+          data.flatMap((r: any) => (r.quotes || []).map((q: any) => q.company_id))
+        );
+        results = data.map((r: any) => ({
+          ...r,
+          quotes: (r.quotes || []).map((q: any) => ({ ...q, company: companies.get(q.company_id) })),
+        })) as QuoteRequest[];
       }
     }
   } catch (err) {

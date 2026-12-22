@@ -88,7 +88,7 @@ export async function serverGetConversations(userId?: string): Promise<ServerCon
       ? supabase.rpc('get_profile_names', { p_ids: userIds })
       : Promise.resolve({ data: [] }),
     companyIds.length > 0
-      ? supabase.from('companies').select('id, name, logo_url, user_id').in('id', companyIds)
+      ? supabase.from('public_companies').select('id, name, logo_url, user_id').in('id', companyIds)
       : Promise.resolve({ data: [] }),
     listingIds.length > 0
       ? supabase.from('listings').select('id, title').in('id', listingIds)

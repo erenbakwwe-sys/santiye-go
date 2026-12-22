@@ -1,3 +1,4 @@
+import { getPublicCompanies } from '@/lib/services/public-company-service';
 import { createClient } from '@/lib/supabase/client';
 import { Booking, Listing } from '@/types/database';
 import { DEMO_LISTINGS } from '@/lib/mock-data';
@@ -203,11 +204,12 @@ export async function getBuyerBookings(buyerId?: string): Promise<BookingWithDet
     if (user) {
       const { data, error } = await db
         .from('bookings')
-        .select('*, listing:listings(*), company:companies(name)')
+        .select('*, listing:listings(*)')
         .eq('buyer_id', user.id)
         .order('created_at', { ascending: false });
       if (error) throw new Error(error.message);
-      return (data || []).map(mapBookingRow);
+      const companies = await getPublicCompanies(db, (data || []).map((b: any) => b.company_id));
+      return (data || []).map((b: any) => mapBookingRow({ ...b, company: companies.get(b.company_id) }));
     }
     if (!isDemoFallbackAllowed()) return [];
   }

@@ -84,7 +84,7 @@ export default function MessagesClient() {
 
   // False positive dispute modal
   const [disputeModalOpen, setDisputeModalOpen] = useState(false);
-  const [disputeTargetLogId, setDisputeTargetLogId] = useState<string>('comp-log-dispute');
+  const [disputeTargetLogId, setDisputeTargetLogId] = useState<string>('');
   const [disputeNote, setDisputeNote] = useState('');
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -485,13 +485,13 @@ export default function MessagesClient() {
 
   const handleDisputeSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await reportFalsePositive(
+    const res = await reportFalsePositive(
       disputeTargetLogId,
       disputeNote || 'Bu bir iletişim bilgisi değildir (Fiyat / Tonaj / Model kodu vb.)'
     );
     setDisputeModalOpen(false);
     setDisputeNote('');
-    setActionNotice('İtirazınız admin moderasyon kuyruğuna iletildi. İnceleme sonrası düzeltilecektir.');
+    setActionNotice(res.message);
     setTimeout(() => setActionNotice(''), 4500);
   };
 
@@ -499,7 +499,7 @@ export default function MessagesClient() {
     if (!activeConv || !currentUserId) return;
     if (!confirm('Firmanın iletişim bilgilerini görüntülemek istiyor musunuz? (Bugün kalan hakkınız düşülecektir)')) return;
 
-    const res = await logPhoneReveal(currentUserId, activeConv.company_id, activeConv.listing_title || '');
+    const res = await logPhoneReveal(currentUserId, activeConv.listing_id || null, activeConv.company_id);
     if (!res.success) {
       alert(res.error || 'Numara görüntüleme kotanız doldu.');
       return;
@@ -855,7 +855,7 @@ export default function MessagesClient() {
                                   <button
                                     type="button"
                                     onClick={() => {
-                                      setDisputeTargetLogId(`log-msg-${m.id}`);
+                                      setDisputeTargetLogId(m.id);
                                       setDisputeModalOpen(true);
                                     }}
                                     className={`underline font-bold transition ${

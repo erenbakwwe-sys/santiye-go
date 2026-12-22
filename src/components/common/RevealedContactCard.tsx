@@ -8,7 +8,8 @@ interface RevealedContactCardProps {
   roleLabel?: string;
 }
 
-export default function RevealedContactCard({ details, roleLabel = 'Firma İletişim Kartı' }: RevealedContactCardProps) {
+export default function RevealedContactCard({ details, roleLabel }: RevealedContactCardProps) {
+  const isBuyer = details.side === 'buyer';
   const cleanPhone = (details.phone || '').replace(/[^0-9]/g, '');
 
   return (
@@ -20,7 +21,7 @@ export default function RevealedContactCard({ details, roleLabel = 'Firma İleti
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
-            <h4 className="text-xs font-black text-navy-900">{roleLabel}</h4>
+            <h4 className="text-xs font-black text-navy-900">{roleLabel ?? (isBuyer ? 'Müşteri İletişim Kartı' : 'Firma İletişim Kartı')}</h4>
             <div className="flex items-center gap-1 text-xs text-emerald-700 font-bold">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>Teklif/Rezervasyon Onaylandı (İletişim Açıldı)</span>

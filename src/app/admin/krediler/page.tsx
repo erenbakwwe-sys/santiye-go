@@ -1,5 +1,6 @@
 'use client';
 
+import { createClient } from '@/lib/supabase/client';
 import { useState, useEffect } from 'react';
 import {
   Coins,
@@ -59,7 +60,8 @@ export default function AdminCreditsPage() {
   const [pkgSaving, setPkgSaving] = useState(false);
 
   // Manual Adjust State
-  const [manualCompId, setManualCompId] = useState('f0000000-0000-0000-0000-000000000001');
+  const [manualCompId, setManualCompId] = useState('');
+  const [companyOptions, setCompanyOptions] = useState<{ id: string; name: string; credit_balance: number | null }[]>([]);
   const [manualAmount, setManualAmount] = useState<number>(10);
   const [manualNotes, setManualNotes] = useState('');
   const [manualSubmitting, setManualSubmitting] = useState(false);
@@ -87,6 +89,12 @@ export default function AdminCreditsPage() {
       setPackages(pkgs);
       setDisputes(disps);
       setStats(st);
+
+      const { data: comps } = await createClient()
+        .from('companies')
+        .select('id, name, credit_balance')
+        .order('name');
+      setCompanyOptions(comps || []);
     } catch {
       // fallback
     } finally {
@@ -110,6 +118,8 @@ export default function AdminCreditsPage() {
     if (res.success) {
       setConfig(res.config);
       triggerNotice(`Kredi sistemi modu [${mode}] olarak güncellendi.`);
+    } else {
+      triggerNotice(res.error || 'Ayar kaydedilemedi.', 'error');
     }
   };
 
@@ -121,6 +131,8 @@ export default function AdminCreditsPage() {
     if (res.success) {
       setConfig(res.config);
       triggerNotice('Kredi ve slot ayarları başarıyla kaydedildi.');
+    } else {
+      triggerNotice(res.error || 'Ayarlar kaydedilemedi.', 'error');
     }
   };
 
@@ -146,7 +158,11 @@ export default function AdminCreditsPage() {
   // Package Delete
   const handleDeletePackage = async (id: string) => {
     if (!confirm('Bu kredi paketini silmek istediğinize emin misiniz?')) return;
-    await deleteCreditPackage(id);
+    const res = await deleteCreditPackage(id);
+    if (!res.success) {
+      triggerNotice(res.error || 'Paket silinemedi.', 'error');
+      return;
+    }
     triggerNotice('Paket silindi.');
     loadData();
   };
@@ -366,7 +382,7 @@ export default function AdminCreditsPage() {
                 Ortalama Slot Doluluğu
               </span>
               <div className="text-3xl font-black text-emerald-600">
-                {stats?.averageSlotsFilled || 2.4} / 4
+                {stats?.averageSlotsFilled ?? '-'} / 4
               </div>
               <p className="text-xs text-slate-500">
                 Talep başına ortalama teklif veren firma sayısı.
@@ -753,13 +769,17 @@ export default function AdminCreditsPage() {
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">Firma Seçimi *</label>
               <select
+                required
                 value={manualCompId}
                 onChange={(e) => setManualCompId(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold"
               >
-                <option value="f0000000-0000-0000-0000-000000000001">Anadolu İş Makineleri Parkı</option>
-                <option value="f0000000-0000-0000-0000-000000000002">Marmara Vinç & Ağır Nakliyat</option>
-                <option value="f0000000-0000-0000-0000-000000000003">Ege Hafriyat & İş Makineleri</option>
+                <option value="">Firma seçin</option>
+                {companyOptions.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name} (bakiye: {c.credit_balance ?? 0})
+                  </option>
+                ))}
               </select>
             </div>
 

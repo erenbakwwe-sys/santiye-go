@@ -75,6 +75,24 @@ export async function getDistricts(cityId?: number): Promise<District[]> {
   return DISTRICTS;
 }
 
+const CATEGORY_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const categoryIdCache = new Map<string, string>();
+
+/** Adres çubuğunda kategori kısa adla (ör. "is-makineleri") gelir; veritabanı kimlik (uuid) bekler. */
+async function resolveCategoryId(
+  supabase: ReturnType<typeof createServerSafeClient>,
+  category?: string
+): Promise<{ id: string | null; unknown: boolean }> {
+  if (!category) return { id: null, unknown: false };
+  if (CATEGORY_UUID_RE.test(category)) return { id: category, unknown: false };
+  const cached = categoryIdCache.get(category);
+  if (cached) return { id: cached, unknown: false };
+  const { data } = await supabase.from('categories').select('id').eq('slug', category).maybeSingle();
+  if (!data?.id) return { id: null, unknown: true };
+  categoryIdCache.set(category, data.id);
+  return { id: data.id, unknown: false };
+}
+
 export async function searchListings(params: SearchParams): Promise<SearchResult> {
   const {
     q,
@@ -109,11 +127,15 @@ export async function searchListings(params: SearchParams): Promise<SearchResult
       !process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder');
 
     if (isSupabaseConfigured) {
+      const { id: categoryId, unknown } = await resolveCategoryId(supabase, category);
+      // Tanınmayan kategoride tüm ilanları göstermek yerine boş sonuç dön.
+      if (unknown && !isDemoFallbackAllowed()) return { listings: [], total: 0, page, limit, totalPages: 1 };
+
       const { data, error } = await supabase.rpc('search_listings_advanced', {
         p_user_lat: lat || null,
         p_user_lng: lng || null,
         p_radius_km: radius && radius > 0 ? radius : null,
-        p_category_id: category || null,
+        p_category_id: categoryId,
         p_subcategory_slug: subcategory || null,
         p_keyword: q || null,
         p_city_id: city ? Number(city) : null,
@@ -141,7 +163,7 @@ export async function searchListings(params: SearchParams): Promise<SearchResult
           const { data: countData } = await supabase.rpc('count_listings_by_radii', {
             p_user_lat: lat,
             p_user_lng: lng,
-            p_category_id: category || null,
+            p_category_id: categoryId,
             p_keyword: q || null,
             p_status: status || 'active',
           });
@@ -170,14 +192,14 @@ export async function searchListings(params: SearchParams): Promise<SearchResult
           .from('listings')
           .select(`
             *,
-            company:companies(name, logo_url),
+            company:public_companies(name, logo_url),
             category:categories(name, slug),
             city:cities(name),
             district:districts(name)
           `, { count: 'exact' })
           .eq('status', status || 'active');
 
-        if (category) directQuery = directQuery.eq('category_id', category);
+        if (categoryId) directQuery = directQuery.eq('category_id', categoryId);
         if (city) directQuery = directQuery.eq('city_id', Number(city));
         if (district) directQuery = directQuery.eq('district_id', Number(district));
         if (q && q.trim()) directQuery = directQuery.ilike('title', `%${q.trim()}%`);
