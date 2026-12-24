@@ -13,6 +13,7 @@
 import { cleanExtraction, cleanText, matchCategory, ruleExtractor } from './extract';
 import {
   MAX_PHOTOS,
+  GROUP_PARTS,
   categoryBySlug,
   childrenOf,
   editRows,
@@ -110,13 +111,18 @@ function greetingMessage(s: SessionSnapshot): OutboundMessage {
   };
 }
 
+/** WhatsApp liste başlığı en fazla 24 karakterdir; uzun adın tamamı açıklama satırında gösterilir. */
+function categoryRow(id: string, name: string): ListRow {
+  return name.length > 24 ? { id, title: name, description: name } : { id, title: name };
+}
+
 function groupPrompt(c: Ctx): OutboundMessage {
   const groups = groupsOf(c.categories);
   const body = 'Ne tür bir ilan vereceksiniz?';
   if (groups.length <= 3) {
     return { type: 'buttons', body, buttons: groups.map((g) => ({ id: `grp_${g.slug}`, title: g.name })) };
   }
-  return { type: 'list', body, button: 'Kategori seçin', rows: groups.slice(0, 10).map((g) => ({ id: `grp_${g.slug}`, title: g.name })) };
+  return { type: 'list', body, button: 'Kategori seçin', rows: groups.slice(0, 10).map((g) => categoryRow(`grp_${g.slug}`, g.name)) };
 }
 
 const LIST_PAGE = 9;
@@ -130,13 +136,13 @@ function categoryPrompt(c: Ctx): OutboundMessage {
       type: 'list',
       body: `${groupName} içinde hangisi?`,
       button: 'Listeden seçin',
-      rows: children.map((ch) => ({ id: `cat_${ch.slug}`, title: ch.name })),
+      rows: children.map((ch) => categoryRow(`cat_${ch.slug}`, ch.name)),
     };
   }
   const pages = Math.ceil(children.length / LIST_PAGE);
   const page = Math.min(Math.max(c.d.category_page || 0, 0), pages - 1);
   const slice = children.slice(page * LIST_PAGE, page * LIST_PAGE + LIST_PAGE);
-  const rows: ListRow[] = slice.map((ch) => ({ id: `cat_${ch.slug}`, title: ch.name }));
+  const rows: ListRow[] = slice.map((ch) => categoryRow(`cat_${ch.slug}`, ch.name));
   const next = (page + 1) % pages;
   rows.push({ id: `catpage_${next}`, title: next === 0 ? 'İlk seçenekler' : 'Diğer seçenekler', description: 'Listenin devamı' });
   return { type: 'list', body: `${groupName} içinde hangisi?`, button: 'Listeden seçin', rows };
@@ -339,6 +345,11 @@ function setGroup(c: Ctx, group: string) {
     c.d.skipped = [];
   }
   c.d.group = group;
+  // Yedek parça yalnız satılır; satılık/kiralık sorulmaz.
+  if (group === GROUP_PARTS) {
+    c.d.listing_type = 'sale';
+    delete c.d.price_period;
+  }
 }
 
 function setCategory(c: Ctx, cat: CategoryInfo) {
@@ -419,11 +430,13 @@ async function applyFields(
   // (ör. "JCB 3CX" marka cevabı seçilmiş ekskavatör kategorisini değiştirmesin).
   const canReclassify = !d.category_slug || c.s.state === 'summary';
   const cat = canReclassify ? categoryBySlug(c.categories, f.category_slug) : null;
-  if (cat && cat.slug !== d.category_slug) {
+  // "Ekskavatör pompası" yazan yedek parça satıcısı, ekskavatör kategorisine kaymasın.
+  const leavesParts = d.group === GROUP_PARTS && cat?.parentSlug !== GROUP_PARTS;
+  if (cat && !leavesParts && cat.slug !== d.category_slug) {
     setCategory(c, cat);
     any = true;
   }
-  if (f.listing_type && f.listing_type !== d.listing_type && (!d.listing_type || c.s.state === 'summary')) {
+  if (f.listing_type && d.group !== GROUP_PARTS && f.listing_type !== d.listing_type && (!d.listing_type || c.s.state === 'summary')) {
     d.listing_type = f.listing_type;
     any = true;
   }
@@ -576,6 +589,7 @@ async function onText(c: Ctx, rawText: string) {
     const n = norm(text);
     const words = ` ${n} `;
     const g = groupsOf(c.categories).find((x) => {
+      if (/yedek parca/.test(n)) return x.slug === GROUP_PARTS;
       const gn = norm(x.name);
       const first = gn.split(' ')[0];
       return (

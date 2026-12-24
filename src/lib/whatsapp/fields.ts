@@ -11,6 +11,7 @@ export const MAX_PHOTOS = 8;
 export const GROUP_MACHINES = 'is-makineleri';
 export const GROUP_MATERIALS = 'yapi-malzemeleri';
 export const GROUP_TRANSPORT = 'nakliye';
+export const GROUP_PARTS = 'is-makinesi-yedek-parca';
 
 /** Malzeme satış birimleri (attribute-service: material_unit seçenekleri). key = listings.price_unit */
 export const MATERIAL_UNITS: { key: string; label: string; short: string }[] = [
@@ -76,6 +77,12 @@ const GROUP_FIELDS: Record<string, FieldDef[]> = {
     { key: 'capacity', required: false },
     ...COMMON_TAIL,
   ],
+  [GROUP_PARTS]: [
+    { key: 'title', required: true },
+    { key: 'brand_model', required: false },
+    { key: 'condition', required: false },
+    ...COMMON_TAIL,
+  ],
 };
 
 /** Bilinmeyen bir ana kategori için (ileride eklenirse) güvenli varsayılan. */
@@ -131,17 +138,29 @@ export function nextMissingField(d: DraftData): FieldKey | null {
 }
 
 function subject(d: DraftData): string {
-  if (d.group === GROUP_MATERIALS) return 'Ürün';
+  if (d.group === GROUP_MACHINES) return 'Makine';
+  if (d.group === GROUP_PARTS) return 'Parça';
   if (d.group === GROUP_TRANSPORT) return 'Araç';
-  return 'Makine';
+  return 'Ürün';
 }
 
 /** Bir alan için tek soruluk mesaj. */
 export function questionFor(key: FieldKey, d: DraftData): OutboundMessage {
   switch (key) {
     case 'brand_model':
+      if (d.group === GROUP_PARTS) {
+        return {
+          type: 'buttons',
+          body: 'Hangi marka ve model makineye uyuyor? Örneğin: CAT 320D',
+          buttons: [{ id: 'skip', title: 'Bilmiyorum' }],
+        };
+      }
       return { type: 'text', body: 'Makinenin marka ve modeli nedir? Örneğin: JCB 3CX' };
     case 'title':
+      if (d.group === GROUP_PARTS) return { type: 'text', body: 'Hangi parçayı satıyorsunuz? Örneğin: CAT 320D hidrolik pompa' };
+      if (d.group !== GROUP_MATERIALS && d.group !== GROUP_TRANSPORT) {
+        return { type: 'text', body: 'Ne ilan etmek istiyorsunuz, kısaca yazar mısınız? Örneğin: 3x7 metre ofis konteyneri' };
+      }
       return d.group === GROUP_TRANSPORT
         ? { type: 'text', body: 'Aracınızı ya da hizmetinizi kısaca yazar mısınız? Örneğin: 10 teker damperli kamyon' }
         : { type: 'text', body: "Hangi ürünü satıyorsunuz? Örneğin: C30 hazır beton ya da 12'lik nervürlü demir" };
@@ -150,10 +169,10 @@ export function questionFor(key: FieldKey, d: DraftData): OutboundMessage {
     case 'condition':
       return {
         type: 'buttons',
-        body: 'Makine sıfır mı, ikinci el mi?',
+        body: `${subject(d)} sıfır mı, ${d.group === GROUP_PARTS ? 'çıkma mı' : 'ikinci el mi'}?`,
         buttons: [
           { id: 'cond_new', title: 'Sıfır' },
-          { id: 'cond_used', title: 'İkinci el' },
+          { id: 'cond_used', title: d.group === GROUP_PARTS ? 'Çıkma' : 'İkinci el' },
         ],
       };
     case 'working_hours':
@@ -191,7 +210,7 @@ export function questionFor(key: FieldKey, d: DraftData): OutboundMessage {
       } else if (d.listing_type === 'rental') {
         body = 'Kiralama fiyatı ne kadar? Örneğin: günlük 8.000 TL ya da aylık 150.000 TL';
       } else {
-        body = 'Satış fiyatı ne kadar? Örneğin: 1.200.000 TL';
+        body = `Satış fiyatı ne kadar? Örneğin: ${d.group === GROUP_MACHINES ? '1.200.000' : '25.000'} TL`;
       }
       return { type: 'buttons', body, buttons: [{ id: 'price_quote', title: 'Teklif alınır' }] };
     }
@@ -251,8 +270,8 @@ export function composeTitle(d: DraftData, categories: CategoryInfo[]): string {
   return d.brand_model || cat?.name || 'İlan';
 }
 
-function conditionLabel(c: DraftData['condition']): string | null {
-  return c === 'new' ? 'Sıfır' : c === 'used' ? 'İkinci el' : null;
+function conditionLabel(d: DraftData): string | null {
+  return d.condition === 'new' ? 'Sıfır' : d.condition === 'used' ? (d.group === GROUP_PARTS ? 'Çıkma (kullanılmış)' : 'İkinci el') : null;
 }
 
 const PERIOD_LABEL: Record<string, string> = { daily: 'günlük', weekly: 'haftalık', monthly: 'aylık' };
@@ -277,7 +296,7 @@ export function composeDescription(d: DraftData, categories: CategoryInfo[]): st
   const kind = d.listing_type === 'rental' ? 'Kiralık' : 'Satılık';
   parts.push(`${kind} ${title}${cat && !title.includes(cat.name) ? ` (${cat.name})` : ''}.`);
   if (typeof d.year === 'number') parts.push(`Model yılı ${d.year}.`);
-  const cond = conditionLabel(d.condition);
+  const cond = conditionLabel(d);
   if (cond) parts.push(`${cond}.`);
   if (typeof d.working_hours === 'number') parts.push(`${formatNumber(d.working_hours)} çalışma saatinde.`);
   if (typeof d.quantity === 'number') {
@@ -300,8 +319,9 @@ export function summaryText(d: DraftData, categories: CategoryInfo[]): string {
   add('İlan tipi', d.listing_type === 'rental' ? 'Kiralık' : d.listing_type === 'sale' ? 'Satılık' : null);
   add('Başlık', composeTitle(d, categories));
   if (d.group === GROUP_MACHINES) add('Marka / model', d.brand_model);
+  if (d.group === GROUP_PARTS) add('Uyumlu makine', d.brand_model);
   add('Model yılı', typeof d.year === 'number' ? String(d.year) : null);
-  add('Durum', conditionLabel(d.condition));
+  add('Durum', conditionLabel(d));
   add('Çalışma saati', typeof d.working_hours === 'number' ? formatNumber(d.working_hours) : null);
   add('Birim', unitByKey(d.unit)?.label);
   add('Miktar', typeof d.quantity === 'number' ? `${formatNumber(d.quantity)}${unitByKey(d.unit) ? ` ${unitByKey(d.unit)!.short}` : ''}` : null);
@@ -322,9 +342,9 @@ export function editRows(d: DraftData): ListRow[] {
     category: 'Kategori',
     listing_type: 'Satılık / kiralık',
     title: d.group === GROUP_TRANSPORT ? 'Araç / hizmet' : 'Ürün adı',
-    brand_model: 'Marka / model',
+    brand_model: d.group === GROUP_PARTS ? 'Uyumlu makine' : 'Marka / model',
     year: 'Model yılı',
-    condition: 'Sıfır / ikinci el',
+    condition: d.group === GROUP_PARTS ? 'Sıfır / çıkma' : 'Sıfır / ikinci el',
     working_hours: 'Çalışma saati',
     unit: 'Birim',
     quantity: 'Miktar',
@@ -338,7 +358,8 @@ export function editRows(d: DraftData): ListRow[] {
   const fieldKeys = fieldsFor(d)
     .map((f) => f.key)
     .filter((k) => k !== 'price_period');
-  const preferred: EditTarget[] = ['category', 'listing_type', ...fieldKeys, 'photos', 'seller'];
+  const typeKeys: EditTarget[] = d.group === GROUP_PARTS ? ['category'] : ['category', 'listing_type'];
+  const preferred: EditTarget[] = [...typeKeys, ...fieldKeys, 'photos', 'seller'];
   // 10 satır sınırı: önce kategori/tip, sonra alanlar; taşarsa en az kullanılanları at
   const dropOrder: EditTarget[] = ['listing_type', 'category', 'quantity', 'capacity', 'working_hours', 'year'];
   let rows = preferred;
@@ -408,9 +429,11 @@ export function toListingRecord(d: DraftData, categories: CategoryInfo[], now: D
   }
 
   const specs: Record<string, unknown> = { pricing_type: pricingType, service_area_type: 'radius' };
-  if (d.brand_model) specs.brand_model = d.brand_model;
+  const isPart = d.group === GROUP_PARTS;
+  if (d.brand_model) specs[isPart ? 'compatible_model' : 'brand_model'] = d.brand_model;
   if (typeof d.year === 'number') specs.year = d.year;
-  if (d.condition) specs.condition = d.condition === 'new' ? 'sıfır' : 'ikinci_el';
+  if (d.condition && isPart) specs.condition = d.condition === 'new' ? 'Sıfır' : 'Çıkma (kullanılmış)';
+  else if (d.condition) specs.condition = d.condition === 'new' ? 'sıfır' : 'ikinci_el';
   if (typeof d.working_hours === 'number') specs.working_hours = d.working_hours;
   if (isMaterial && d.unit) {
     specs.material_unit = unitByKey(d.unit)?.label || d.unit;

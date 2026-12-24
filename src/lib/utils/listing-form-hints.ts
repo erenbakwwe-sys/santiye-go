@@ -8,6 +8,7 @@ const TITLE_EXAMPLES: Record<string, string> = {
   'asansor-platform': 'Örn: 24 m Eklemli Dizel Manlift Platform',
   'santiye-ekipmanlari': 'Örn: 3x7 m Şantiye Ofis Konteyneri',
   'insaat-hizmetleri': 'Örn: Temel Kazısı ve Hafriyat Ekibi',
+  'is-makinesi-yedek-parca': 'Örn: CAT 320D Hidrolik Pompa',
 };
 
 const TITLE_FALLBACK = 'Örn: Ne ilan ettiğinizi kısaca yazın';
@@ -18,6 +19,8 @@ export function listingTitlePlaceholder(parentCategorySlug: string | undefined |
 
 const ATTRIBUTE_EXAMPLES: Record<string, string> = {
   brand_model: 'Örn: Caterpillar 320',
+  compatible_model: 'Örn: Caterpillar 320D, 323D',
+  part_number: 'Parçanın üstünde yazar, örn: 173-3381',
   tonnage: 'Örn: 20',
   working_hours: 'Örn: 4500',
   boom_length: 'Vinç veya platform ise, örn: 30',

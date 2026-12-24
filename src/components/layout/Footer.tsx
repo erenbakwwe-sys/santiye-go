@@ -11,6 +11,7 @@ const columns: { title: string; links: [string, string][] }[] = [
       ['/ilanlar?category=nakliye', 'Nakliye ve hafriyat'],
       ['/ilanlar?category=iskele-kalip', 'İskele ve kalıp'],
       ['/ilanlar?category=santiye-ekipmanlari', 'Şantiye ekipmanları'],
+      ['/ilanlar?category=is-makinesi-yedek-parca', 'Yedek parça'],
     ],
   },
   {

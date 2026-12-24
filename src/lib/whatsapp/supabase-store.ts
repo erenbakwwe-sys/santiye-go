@@ -261,9 +261,12 @@ let categoryCache: { at: number; value: CategoryInfo[] } | null = null;
 
 export async function loadCategories(db: SupabaseClient): Promise<CategoryInfo[]> {
   if (categoryCache && Date.now() - categoryCache.at < 10 * 60 * 1000) return categoryCache.value;
-  const { data, error } = await db.from('categories').select('id, slug, name, parent_id, is_active, order_index').order('order_index');
+  const { data, error } = await db.from('categories').select('id, slug, name, parent_id, is_active, order_index, allowed_listing_types').order('order_index');
   if (error || !data) throw new Error(`categories: ${error?.message}`);
-  const active = data.filter((c) => c.is_active !== false);
+  // Bot yalnız satılık/kiralık ilan alır; sadece hizmet verilen kategoriler (İnşaat Hizmetleri) sitedeki formdan girilir.
+  const active = data.filter(
+    (c) => c.is_active !== false && (c.parent_id || !c.allowed_listing_types || c.allowed_listing_types.some((t: string) => t !== 'service'))
+  );
   const slugById = new Map(active.map((c) => [c.id, c.slug]));
   const value: CategoryInfo[] = active
     .filter((c) => !c.parent_id || slugById.has(c.parent_id))

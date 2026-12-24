@@ -52,16 +52,19 @@ export function isPriceOnRequest(text: string): boolean {
   return /\b(teklif|pazarlik|gorusulur|konusalim|sorunuz|arayin)\b/.test(n) && parseTurkishNumber(text) === null;
 }
 
+/** Kategori adının parantezinde geçse de tek başına kategori belirtmeyen kelimeler ("JCB 3CX kırıcılı, dizel"). */
+const GENERIC_NAMES = new Set(['akulu', 'dizel', 'kirici', 'delici', 'flansli', 'guvenlikli']);
+
 /** Metinde açıkça geçen alt kategori (ad ya da parantez içi ad tam eşleşmesi). */
 export function matchCategory(text: string, categories: CategoryInfo[]): CategoryInfo | null {
-  const n = ` ${norm(text)} `;
+  const n = ` ${norm(text).replace(/[.,;:!?]/g, ' ')} `;
   const children = categories.filter((c) => c.parentSlug);
   let best: CategoryInfo | null = null;
   let bestLen = 0;
   for (const c of children) {
     const names = [c.name, ...(c.name.match(/\(([^)]*)\)/)?.[1]?.split('/') || []), c.name.replace(/\(.*\)/, '')]
-      .map((s) => norm(s).replace(/[&]/g, ' ').trim())
-      .filter((s) => s.length >= 3);
+      .map((s) => norm(s).replace(/[&.,;:!?]/g, ' ').trim())
+      .filter((s) => s.length >= 3 && !GENERIC_NAMES.has(s));
     for (const nm of names) {
       if (n.includes(` ${nm} `) || n.includes(` ${nm}`) && nm.length >= 5) {
         if (nm.length > bestLen) {

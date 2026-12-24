@@ -185,6 +185,10 @@ function MultiVendorQuoteForm() {
     if (cat?.subcategories?.[0]) {
       setSelectedSubCat(cat.subcategories[0].id);
     }
+    if (cat?.slug === 'is-makinesi-yedek-parca') {
+      setNeedOperator(false);
+      setNeedFuel(false);
+    }
     if (fulfillment === 'express' && cat?.slug === 'is-makineleri') setNeedOperator(true);
   };
 
@@ -735,6 +739,7 @@ function MultiVendorQuoteForm() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {currentCategory.slug !== 'is-makinesi-yedek-parca' && (<>
               <label className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer select-none transition">
                 <input
                   type="checkbox"
@@ -760,6 +765,7 @@ function MultiVendorQuoteForm() {
                 />
                 <span className="text-xs font-bold text-slate-800">Mazot / yakıt dahil olsun</span>
               </label>
+              </>)}
 
               <label className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer select-none transition">
                 <input
@@ -768,7 +774,7 @@ function MultiVendorQuoteForm() {
                   onChange={(e) => setNeedTransport(e.target.checked)}
                   className="w-4 h-4 text-orange-600 rounded focus:ring-orange-500"
                 />
-                <span className="text-xs font-bold text-slate-800">Şantiye nakliyesi dahil</span>
+                <span className="text-xs font-bold text-slate-800">{currentCategory.slug === 'is-makinesi-yedek-parca' ? 'Kargo / nakliye dahil' : 'Şantiye nakliyesi dahil'}</span>
               </label>
             </div>
           </div>

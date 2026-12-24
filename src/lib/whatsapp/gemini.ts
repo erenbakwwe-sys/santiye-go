@@ -61,7 +61,7 @@ Kurallar:
 - "awaiting" botun son sorduğu alandır. "2018", "evet", "Esenyurt" gibi kısa cevaplar o alana aittir.
 - Sayılar: "1.2 milyon" = 1200000, "850 bin" = 850000, "8 bin" = 8000, "1.200.000" = 1200000. Para birimi TL.
 - Kiralıkta "günlük/haftalık/aylık" ifadesi price_period'dur. "teklif alınır", "pazarlık", "fiyat sorunuz" = price_on_request true.
-- category_slug yalnızca verilen listeden ve kullanıcı makineyi/ürünü açıkça belirttiyse. Marka adı tek başına kategori değildir (JCB markası hariç: "JCB 3CX" beko loderdir).
+- category_slug yalnızca verilen listeden ve kullanıcı makineyi/ürünü açıkça belirttiyse. Marka adı tek başına kategori değildir (JCB markası hariç: "JCB 3CX" beko loderdir). Kullanıcı makinenin kendisini değil parçasını satıyorsa (ör. "CAT 320 hidrolik pompası") makine değil yedek parça kategorisi seç; makine satarken parçasından söz etmesi ("yürüyüş takımı yeni") kategoriyi değiştirmez.
 - condition: "sıfır/yeni" = new, "ikinci el/kullanılmış" = used.
 - description: yalnızca kullanıcı ürün hakkında açıklama yazdıysa (awaiting=description iken cevabın kendisi).
 - intent:
