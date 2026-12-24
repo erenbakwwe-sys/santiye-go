@@ -26,6 +26,7 @@ import {
   Inbox,
   MessageCircle,
   Landmark,
+  Share2,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { getActiveProfile } from '@/lib/services/auth-service';
@@ -163,6 +164,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     { label: 'Havale Ödemeleri', href: '/admin/havaleler', icon: Landmark },
     { label: 'WhatsApp İlanları', href: '/admin/whatsapp', icon: MessageCircle },
     { label: 'Reklam & Vitrin', href: '/admin/reklamlar', icon: Sparkles },
+    { label: 'Paylaşım İstatistikleri', href: '/admin/paylasim', icon: Share2 },
     { label: 'Bölgesel Analiz', href: '/admin/analiz', icon: BarChart3 },
     { label: 'Kategori Yönetimi', href: '/admin/kategoriler', icon: FolderTree },
     { label: 'Şikayet Masası', href: '/admin/sikayetler', icon: ShieldAlert },

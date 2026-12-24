@@ -23,7 +23,10 @@ import {
   FileCheck2,
   Copy,
 } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import { createClient } from '@/lib/supabase/client';
+import ShareListingButton from '@/components/share/ShareListingButton';
+import { markSharePrompted, pickListingToCelebrate } from '@/lib/share/prompt';
 import { Listing } from '@/types/database';
 import { companyStatus } from '@/lib/utils/company-status';
 import { countUnansweredRequests } from '@/lib/utils/quote-count';
@@ -31,6 +34,8 @@ import { getCompanyQuoteRequests } from '@/lib/services/quote-service';
 import { listingTypeLabel, panelPriceText } from '@/lib/utils/listing-price';
 import { statusChangeResult } from '@/lib/utils/listing-status';
 import { canOpenPublicListing } from '@/lib/utils/listing-form-hints';
+
+const ShareListingModal = dynamic(() => import('@/components/share/ShareListingModal'), { ssr: false });
 
 export default function CompanyDashboardPage() {
   const router = useRouter();
@@ -47,6 +52,8 @@ export default function CompanyDashboardPage() {
   } | null>(null);
 
   const [listings, setListings] = useState<Listing[]>([]);
+  // Yeni onaylanan ilan için bir kez açılan "İlanınız yayında!" ekranı
+  const [celebrateId, setCelebrateId] = useState<string | null>(null);
   const [stats, setStats] = useState({
     activeCount: 0,
     totalCount: 0,
@@ -142,6 +149,12 @@ export default function CompanyDashboardPage() {
           } catch {}
 
           setListings(combinedListings);
+          const toShare = pickListingToCelebrate(combinedListings, window.location.search);
+          if (toShare) {
+            markSharePrompted(toShare);
+            setCelebrateId(toShare);
+            if (window.location.search) window.history.replaceState(null, '', '/firma-paneli');
+          }
 
           // 3. Gelen Teklif Talepleri & Rezervasyon Sayıları
           // Talepler sayfasıyla aynı kaynak: yalnız bu firmaya iletilen, yanıt bekleyen talepler
@@ -534,6 +547,13 @@ export default function CompanyDashboardPage() {
 
                     {/* Actions */}
                     <td className="py-3 px-4 text-right space-x-2">
+                      {l.status === 'active' && (
+                        <ShareListingButton
+                          listingId={l.id}
+                          owner
+                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-orange-50 text-orange-800 hover:bg-orange-100 font-bold whitespace-nowrap"
+                        />
+                      )}
                       {canOpenPublicListing(l.status) && (
                         <Link
                           href={`/ilan/${l.slug || l.id}`}
@@ -572,6 +592,9 @@ export default function CompanyDashboardPage() {
           </div>
         )}
       </div>
+      {celebrateId && (
+        <ShareListingModal listingId={celebrateId} owner celebrate onClose={() => setCelebrateId(null)} />
+      )}
     </div>
   );
 }

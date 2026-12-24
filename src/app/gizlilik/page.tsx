@@ -19,6 +19,10 @@ export default function PrivacyPage() {
           Sitemizin güvenli oturum yönetimi (Supabase Auth oturumları), tercihlerin hatırlanması ve harita/konum filtreleme performansının optimize edilmesi için zorunlu ve analitik çerezler kullanılmaktadır.
         </p>
 
+        <p>
+          Paylaşılan ilan bağlantılarının (santiyego.com/i/...) kaç kez ve hangi kanaldan (Instagram, WhatsApp, QR kod) açıldığını ölçeriz. Bu ölçümde IP adresiniz saklanmaz; aynı kişinin bir gün içinde iki kez sayılmaması için her gün değişen, kimliğinize geri götürülemeyen bir özet kullanılır.
+        </p>
+
         <h2 className="text-lg font-bold text-navy-900 pt-2">2. Konum Bilgilerinin Korunması</h2>
         <p>
           &quot;Konumumu Kullan&quot; özelliği kullanıldığında tarayıcınızdan alınan coğrafi koordinatlar (enlem/boylam) yalnızca anlık mesafe hesaplamasında ve şantiyenize en yakın makinelerin sıralanmasında kullanılır. Bu koordinatlar ticari profilleme veya reklam hedefleme amacıyla üçüncü kişilerle paylaşılmaz.

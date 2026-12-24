@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Plus, Inbox, MessageSquare, ExternalLink, Info, Pencil } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import ShareListingButton from '@/components/share/ShareListingButton';
 import { moderateListing } from '@/lib/services/admin-service';
 
 type PlatformListing = {
@@ -245,6 +246,9 @@ export default function PlatformSupplyPage() {
                       >
                         <ExternalLink className="w-4 h-4" />
                       </Link>
+                      {l.status === 'active' && (
+                        <ShareListingButton listingId={l.id} owner className="btn-secondary !min-h-0 !py-1.5 !px-3 text-sm" />
+                      )}
                       {ownsPlatform && (
                         <Link
                           href={`/firma-paneli/yeni-ilan?edit=${l.id}`}
