@@ -1,5 +1,6 @@
 'use client';
 
+import PriceInput from '@/components/common/PriceInput';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, BadgePercent, CalendarDays, ClipboardList, MapPin, Package, Phone, Plus, Recycle, Truck, X } from 'lucide-react';
@@ -276,7 +277,7 @@ function InquiryDialog({ item, userId, close }: { item: MarketListing; userId: s
             <input name="phone" type="tel" required minLength={7} maxLength={25} pattern="[0-9+\s\(\)\-]+" inputMode="tel" autoComplete="tel" className={input + ' mt-1 font-normal'} />
           </label>
           <label className="text-sm font-bold">Teklifiniz (₺, isteğe bağlı)
-            <input name="offer" type="number" min="0.01" max="1000000000" step="0.01" className={input + ' mt-1 font-normal'} />
+            <PriceInput name="offer" className={input + ' mt-1 font-normal'} />
           </label>
           {error && <p role="alert" className="rounded-lg bg-red-50 p-2 text-sm font-semibold text-red-700">{error}</p>}
           <button disabled={busy} className={action}>{busy ? 'Gönderiliyor…' : 'Talebi Gönder'}</button>
@@ -345,7 +346,7 @@ function CreateDialog({ userId, close, onCreated }: { userId: string | null; clo
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="text-sm font-bold">{truck ? 'Nakliye bedeli (₺)' : 'Fiyat (₺)'}
-              <input name="price" type="number" required min="0.01" max="1000000000" step="0.01" className={input + ' mt-1 font-normal'} />
+              <PriceInput name="price" required className={input + ' mt-1 font-normal'} />
             </label>
             <label className="text-sm font-bold">İndirim notu
               <input name="discount_note" maxLength={LIMITS.discount} className={input + ' mt-1 font-normal'} placeholder="Piyasa fiyatının %35 altı" />

@@ -1,5 +1,6 @@
 'use client';
 
+import PriceInput from '@/components/common/PriceInput';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
@@ -454,13 +455,11 @@ export default function CompanyQuoteRequestsPage() {
                     <label className="block text-xs font-bold text-slate-700 mb-1">
                       Toplam Fiyat (₺) *
                     </label>
-                    <input
-                      type="number"
-                      min="1"
+                    <PriceInput
                       required
                       value={priceTotal || ''}
-                      onChange={(e) => setPriceTotal(Number(e.target.value))}
-                      placeholder="Örn: 45000"
+                      onValueChange={(v) => setPriceTotal(Number(v))}
+                      placeholder="Örn: 45.000"
                       className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 font-bold"
                     />
                   </div>
@@ -468,11 +467,9 @@ export default function CompanyQuoteRequestsPage() {
                     <label className="block text-xs font-bold text-slate-700 mb-1">
                       Birim Fiyat (₺ / Gün veya Adet)
                     </label>
-                    <input
-                      type="number"
-                      min="0"
+                    <PriceInput
                       value={priceUnit || ''}
-                      onChange={(e) => setPriceUnit(Number(e.target.value))}
+                      onValueChange={(v) => setPriceUnit(Number(v))}
                       placeholder="Opsiyonel"
                       className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500"
                     />
