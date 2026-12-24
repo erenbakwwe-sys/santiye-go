@@ -1,5 +1,6 @@
 'use client';
 
+import PriceInput from '@/components/common/PriceInput';
 import { useState, useEffect, useRef } from 'react';
 import { validateListingStep, firstInvalidStep } from '@/lib/utils/listing-steps';
 import { useRouter } from 'next/navigation';
@@ -987,10 +988,9 @@ export default function NewListingPage() {
                       <label className="text-xs font-bold text-slate-700 block mb-1">
                         Birim Fiyat (TL)
                       </label>
-                      <input
-                        type="number"
+                      <PriceInput
                         value={priceUnitRate}
-                        onChange={(e) => setPriceUnitRate(e.target.value)}
+                        onValueChange={setPriceUnitRate}
                         placeholder="Örn: 180"
                         className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-bold"
                       />
@@ -1021,12 +1021,11 @@ export default function NewListingPage() {
                   <label className="block text-xs font-bold text-slate-700 mb-1">
                     Günlük Fiyat (TL) *
                   </label>
-                  <input
-                    type="number"
+                  <PriceInput
                     required
                     value={priceDaily}
-                    onChange={(e) => setPriceDaily(e.target.value)}
-                    placeholder="Örn: 8500"
+                    onValueChange={setPriceDaily}
+                    placeholder="Örn: 8.500"
                     className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold focus:border-orange-500 focus:outline-none"
                   />
                 </div>
@@ -1034,11 +1033,10 @@ export default function NewListingPage() {
                   <label className="block text-xs font-bold text-slate-700 mb-1">
                     Haftalık Fiyat (TL)
                   </label>
-                  <input
-                    type="number"
+                  <PriceInput
                     value={priceWeekly}
-                    onChange={(e) => setPriceWeekly(e.target.value)}
-                    placeholder="Örn: 50000"
+                    onValueChange={setPriceWeekly}
+                    placeholder="Örn: 50.000"
                     className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold focus:border-orange-500 focus:outline-none"
                   />
                 </div>
@@ -1046,11 +1044,10 @@ export default function NewListingPage() {
                   <label className="block text-xs font-bold text-slate-700 mb-1">
                     Aylık Fiyat (TL)
                   </label>
-                  <input
-                    type="number"
+                  <PriceInput
                     value={priceMonthly}
-                    onChange={(e) => setPriceMonthly(e.target.value)}
-                    placeholder="Örn: 180000"
+                    onValueChange={setPriceMonthly}
+                    placeholder="Örn: 180.000"
                     className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold focus:border-orange-500 focus:outline-none"
                   />
                 </div>
@@ -1062,12 +1059,11 @@ export default function NewListingPage() {
                   <label className="block text-xs font-bold text-slate-700 mb-1">
                     Satış Fiyatı (TL) *
                   </label>
-                  <input
-                    type="number"
+                  <PriceInput
                     required
                     value={priceSale}
-                    onChange={(e) => setPriceSale(e.target.value)}
-                    placeholder="Örn: 1250000"
+                    onValueChange={setPriceSale}
+                    placeholder="Örn: 1.250.000"
                     className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold focus:border-orange-500 focus:outline-none"
                   />
                 </div>
@@ -1075,11 +1071,10 @@ export default function NewListingPage() {
                   <label className="block text-xs font-bold text-slate-700 mb-1">
                     Minimum Sipariş Miktarı
                   </label>
-                  <input
-                    type="number"
+                  <PriceInput
                     value={minOrderQty}
-                    onChange={(e) => setMinOrderQty(e.target.value)}
-                    placeholder="Örn: 10 Palet veya 1 Adet"
+                    onValueChange={setMinOrderQty}
+                    placeholder="Örn: 10"
                     className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold focus:border-orange-500 focus:outline-none"
                   />
                 </div>

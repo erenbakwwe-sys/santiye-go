@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Plus, Inbox, MessageSquare, ExternalLink, Info } from 'lucide-react';
+import { Plus, Inbox, MessageSquare, ExternalLink, Info, Pencil } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { moderateListing } from '@/lib/services/admin-service';
 
@@ -221,6 +221,7 @@ export default function PlatformSupplyPage() {
                   <td className="px-4 py-3">
                     <div className="font-medium text-navy-900">{l.title}</div>
                     <div className="text-slate-500">{l.category?.name}</div>
+                    <div className="md:hidden tabular text-slate-700">{price(l)}</div>
                   </td>
                   <td className="px-4 py-3 hidden md:table-cell text-slate-700">
                     {[l.city?.name, l.district?.name].filter(Boolean).join(', ')}
@@ -236,7 +237,7 @@ export default function PlatformSupplyPage() {
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    <div className="flex justify-end gap-2">
+                    <div className="flex flex-wrap justify-end gap-2">
                       <Link
                         href={`/ilan/${l.slug || l.id}`}
                         className="p-2 text-slate-600 hover:text-navy-900"
@@ -244,6 +245,15 @@ export default function PlatformSupplyPage() {
                       >
                         <ExternalLink className="w-4 h-4" />
                       </Link>
+                      {ownsPlatform && (
+                        <Link
+                          href={`/firma-paneli/yeni-ilan?edit=${l.id}`}
+                          className="btn-secondary !min-h-0 !py-1.5 !px-3 text-sm"
+                        >
+                          <Pencil className="w-4 h-4" />
+                          Düzenle
+                        </Link>
+                      )}
                       <button type="button" onClick={() => toggle(l)} className="btn-secondary !min-h-0 !py-1.5 !px-3 text-sm">
                         {l.status === 'active' ? 'Yayından kaldır' : 'Yayına al'}
                       </button>

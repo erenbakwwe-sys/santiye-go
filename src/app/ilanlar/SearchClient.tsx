@@ -1,5 +1,6 @@
 'use client';
 
+import PriceInput from '@/components/common/PriceInput';
 import { useState, useEffect, useRef } from 'react';
 import { toggleCompareId } from '@/lib/utils/compare-selection';
 import { useSearchParams, useRouter } from 'next/navigation';
@@ -509,18 +510,16 @@ export default function SearchClient() {
                 Fiyat Aralığı (₺)
               </label>
               <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="number"
+                <PriceInput
                   value={minPrice}
-                  onChange={(e) => setMinPrice(e.target.value)}
+                  onValueChange={setMinPrice}
                   onBlur={() => applyFilters()}
                   placeholder="Min ₺"
                   className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold focus:border-orange-500"
                 />
-                <input
-                  type="number"
+                <PriceInput
                   value={maxPrice}
-                  onChange={(e) => setMaxPrice(e.target.value)}
+                  onValueChange={setMaxPrice}
                   onBlur={() => applyFilters()}
                   placeholder="Max ₺"
                   className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold focus:border-orange-500"
@@ -1033,17 +1032,15 @@ export default function SearchClient() {
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">Fiyat Aralığı (₺)</label>
               <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="number"
+                <PriceInput
                   value={minPrice}
-                  onChange={(e) => setMinPrice(e.target.value)}
+                  onValueChange={setMinPrice}
                   placeholder="Min ₺"
                   className="px-3 py-2 bg-slate-50 border rounded-lg text-xs"
                 />
-                <input
-                  type="number"
+                <PriceInput
                   value={maxPrice}
-                  onChange={(e) => setMaxPrice(e.target.value)}
+                  onValueChange={setMaxPrice}
                   placeholder="Max ₺"
                   className="px-3 py-2 bg-slate-50 border rounded-lg text-xs"
                 />
