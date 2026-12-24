@@ -19,7 +19,7 @@ async function runTests() {
 
   // 1. Category Count and Structure
   console.log('\n[TEST GROUP 1: CATEGORIES & ATTRIBUTE SCHEMAS]');
-  assert(CATEGORIES.length === 7, 'Platform contains all 7 main categories');
+  assert(CATEGORIES.length === 8, 'Platform contains all 8 main categories');
   
   const iskeleCat = CATEGORIES.find((c) => c.slug === 'iskele-kalip');
   assert(!!iskeleCat, 'İskele & Kalıp Sistemleri category exists');
@@ -60,7 +60,7 @@ async function runTests() {
 
   // 4. Add Dynamic Attribute dynamically (Admin capability)
   const newAttr = await addCategoryAttribute({
-    category_id: 'cat-iskele-kalip',
+    category_id: 'a0000000-0000-0000-0000-000000000004',
     name: 'Boru Et Kalınlığı',
     slug: 'pipe_thickness_mm',
     attribute_type: 'number',

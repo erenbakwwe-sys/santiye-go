@@ -1,4 +1,5 @@
 import { CategoryAttribute } from '@/types/database';
+import { CATEGORIES } from '@/lib/mock-data';
 
 export let DEFAULT_CATEGORY_ATTRIBUTES: CategoryAttribute[] = [
   // 1. İŞ MAKİNELERİ (Mevcut Kategori)
@@ -116,7 +117,7 @@ export let DEFAULT_CATEGORY_ATTRIBUTES: CategoryAttribute[] = [
   // 4. İSKELE VE KALIP SİSTEMLERİ (Yeni Kategori)
   {
     id: 'attr-isk-1',
-    category_id: 'cat-iskele-kalip',
+    category_id: 'a0000000-0000-0000-0000-000000000004',
     name: 'İskele / Kalıp Sistemi Tipi',
     slug: 'scaffold_system_type',
     attribute_type: 'select',
@@ -135,7 +136,7 @@ export let DEFAULT_CATEGORY_ATTRIBUTES: CategoryAttribute[] = [
   },
   {
     id: 'attr-isk-2',
-    category_id: 'cat-iskele-kalip',
+    category_id: 'a0000000-0000-0000-0000-000000000004',
     name: 'Toplam Kurulu Alan / Yüzey',
     slug: 'surface_area_m2',
     attribute_type: 'number',
@@ -147,7 +148,7 @@ export let DEFAULT_CATEGORY_ATTRIBUTES: CategoryAttribute[] = [
   },
   {
     id: 'attr-isk-3',
-    category_id: 'cat-iskele-kalip',
+    category_id: 'a0000000-0000-0000-0000-000000000004',
     name: 'Maksimum Çalışma Yüksekliği',
     slug: 'max_working_height_m',
     attribute_type: 'number',
@@ -159,7 +160,7 @@ export let DEFAULT_CATEGORY_ATTRIBUTES: CategoryAttribute[] = [
   },
   {
     id: 'attr-isk-4',
-    category_id: 'cat-iskele-kalip',
+    category_id: 'a0000000-0000-0000-0000-000000000004',
     name: 'Taşıma Kapasitesi (Yük Sınıfı)',
     slug: 'load_capacity_kg_m2',
     attribute_type: 'select',
@@ -171,7 +172,7 @@ export let DEFAULT_CATEGORY_ATTRIBUTES: CategoryAttribute[] = [
   },
   {
     id: 'attr-isk-5',
-    category_id: 'cat-iskele-kalip',
+    category_id: 'a0000000-0000-0000-0000-000000000004',
     name: 'Kurulum ve Söküm Ekibi Dahil',
     slug: 'installation_included',
     attribute_type: 'boolean',
@@ -182,7 +183,7 @@ export let DEFAULT_CATEGORY_ATTRIBUTES: CategoryAttribute[] = [
   },
   {
     id: 'attr-isk-6',
-    category_id: 'cat-iskele-kalip',
+    category_id: 'a0000000-0000-0000-0000-000000000004',
     name: 'Nakliye / Şantiye Sevk Dahil',
     slug: 'scaffold_transport_included',
     attribute_type: 'boolean',
@@ -195,7 +196,7 @@ export let DEFAULT_CATEGORY_ATTRIBUTES: CategoryAttribute[] = [
   // 5. ASANSÖR VE KALDIRMA SİSTEMLERİ (Yeni Kategori)
   {
     id: 'attr-asn-1',
-    category_id: 'cat-asansor-platform',
+    category_id: 'a0000000-0000-0000-0000-000000000005',
     name: 'Kaldırma / Platform Tipi',
     slug: 'lift_system_type',
     attribute_type: 'select',
@@ -215,7 +216,7 @@ export let DEFAULT_CATEGORY_ATTRIBUTES: CategoryAttribute[] = [
   },
   {
     id: 'attr-asn-2',
-    category_id: 'cat-asansor-platform',
+    category_id: 'a0000000-0000-0000-0000-000000000005',
     name: 'Maksimum Çalışma Yüksekliği',
     slug: 'working_height_m',
     attribute_type: 'number',
@@ -227,7 +228,7 @@ export let DEFAULT_CATEGORY_ATTRIBUTES: CategoryAttribute[] = [
   },
   {
     id: 'attr-asn-3',
-    category_id: 'cat-asansor-platform',
+    category_id: 'a0000000-0000-0000-0000-000000000005',
     name: 'Kaldırma Kapasitesi',
     slug: 'lifting_capacity_kg',
     attribute_type: 'number',
@@ -239,7 +240,7 @@ export let DEFAULT_CATEGORY_ATTRIBUTES: CategoryAttribute[] = [
   },
   {
     id: 'attr-asn-4',
-    category_id: 'cat-asansor-platform',
+    category_id: 'a0000000-0000-0000-0000-000000000005',
     name: 'Periyodik Kontrol Raporu Mevcut',
     slug: 'has_periodic_inspection',
     attribute_type: 'boolean',
@@ -250,7 +251,7 @@ export let DEFAULT_CATEGORY_ATTRIBUTES: CategoryAttribute[] = [
   },
   {
     id: 'attr-asn-5',
-    category_id: 'cat-asansor-platform',
+    category_id: 'a0000000-0000-0000-0000-000000000005',
     name: 'Operatörlü Kiralama',
     slug: 'lift_operator_included',
     attribute_type: 'boolean',
@@ -263,7 +264,7 @@ export let DEFAULT_CATEGORY_ATTRIBUTES: CategoryAttribute[] = [
   // 6. ŞANTİYE EKİPMANLARI (Yeni Kategori)
   {
     id: 'attr-ekp-1',
-    category_id: 'cat-santiye-ekipmanlari',
+    category_id: 'a0000000-0000-0000-0000-000000000006',
     name: 'Ekipman Grubu',
     slug: 'equipment_type',
     attribute_type: 'select',
@@ -285,7 +286,7 @@ export let DEFAULT_CATEGORY_ATTRIBUTES: CategoryAttribute[] = [
   },
   {
     id: 'attr-ekp-2',
-    category_id: 'cat-santiye-ekipmanlari',
+    category_id: 'a0000000-0000-0000-0000-000000000006',
     name: 'Güç Kapasitesi',
     slug: 'power_output_kva',
     attribute_type: 'number',
@@ -297,7 +298,7 @@ export let DEFAULT_CATEGORY_ATTRIBUTES: CategoryAttribute[] = [
   },
   {
     id: 'attr-ekp-3',
-    category_id: 'cat-santiye-ekipmanlari',
+    category_id: 'a0000000-0000-0000-0000-000000000006',
     name: 'Ölçü / Boyut (Konteyner / Çit)',
     slug: 'dimensions_spec',
     attribute_type: 'select',
@@ -309,7 +310,7 @@ export let DEFAULT_CATEGORY_ATTRIBUTES: CategoryAttribute[] = [
   },
   {
     id: 'attr-ekp-4',
-    category_id: 'cat-santiye-ekipmanlari',
+    category_id: 'a0000000-0000-0000-0000-000000000006',
     name: 'Teslimat ve Montaj Hizmeti',
     slug: 'delivery_installation_available',
     attribute_type: 'boolean',
@@ -322,7 +323,7 @@ export let DEFAULT_CATEGORY_ATTRIBUTES: CategoryAttribute[] = [
   // 7. İNŞAAT HİZMETLERİ (Sadece Hizmet Tipi)
   {
     id: 'attr-hzm-1',
-    category_id: 'cat-insaat-hizmetleri',
+    category_id: 'a0000000-0000-0000-0000-000000000007',
     name: 'Hizmet Uzmanlık Dalı',
     slug: 'construction_service_branch',
     attribute_type: 'select',
@@ -345,7 +346,7 @@ export let DEFAULT_CATEGORY_ATTRIBUTES: CategoryAttribute[] = [
   },
   {
     id: 'attr-hzm-2',
-    category_id: 'cat-insaat-hizmetleri',
+    category_id: 'a0000000-0000-0000-0000-000000000007',
     name: 'Firma / Ekip Tecrübesi',
     slug: 'team_experience_years',
     attribute_type: 'number',
@@ -357,7 +358,7 @@ export let DEFAULT_CATEGORY_ATTRIBUTES: CategoryAttribute[] = [
   },
   {
     id: 'attr-hzm-3',
-    category_id: 'cat-insaat-hizmetleri',
+    category_id: 'a0000000-0000-0000-0000-000000000007',
     name: 'Saha Ekip Büyüklüğü',
     slug: 'crew_size_people',
     attribute_type: 'number',
@@ -369,7 +370,7 @@ export let DEFAULT_CATEGORY_ATTRIBUTES: CategoryAttribute[] = [
   },
   {
     id: 'attr-hzm-4',
-    category_id: 'cat-insaat-hizmetleri',
+    category_id: 'a0000000-0000-0000-0000-000000000007',
     name: 'Yetki / Müteahhitlik Belgesi Onaylı',
     slug: 'has_official_authorization',
     attribute_type: 'boolean',
@@ -378,21 +379,59 @@ export let DEFAULT_CATEGORY_ATTRIBUTES: CategoryAttribute[] = [
     show_in_comparison: true,
     order_index: 4,
   },
+
+  // 8. İŞ MAKİNESİ YEDEK PARÇALARI (Sadece Satış)
+  {
+    id: 'attr-prc-1',
+    category_id: 'a0000000-0000-0000-0000-000000000008',
+    name: 'Uyumlu Marka / Model',
+    slug: 'compatible_model',
+    attribute_type: 'text',
+    is_required: false,
+    is_filterable: true,
+    show_in_comparison: true,
+    order_index: 1,
+  },
+  {
+    id: 'attr-prc-2',
+    category_id: 'a0000000-0000-0000-0000-000000000008',
+    name: 'Parça Numarası',
+    slug: 'part_number',
+    attribute_type: 'text',
+    is_required: false,
+    is_filterable: false,
+    show_in_comparison: true,
+    order_index: 2,
+  },
+  {
+    id: 'attr-prc-3',
+    category_id: 'a0000000-0000-0000-0000-000000000008',
+    name: 'Parçanın Durumu',
+    slug: 'condition',
+    attribute_type: 'select',
+    options: ['Sıfır', 'Çıkma (kullanılmış)', 'Yenilenmiş'],
+    is_required: false,
+    is_filterable: true,
+    show_in_comparison: true,
+    order_index: 3,
+  },
+  {
+    id: 'attr-prc-4',
+    category_id: 'a0000000-0000-0000-0000-000000000008',
+    name: 'Orijinal / Yan Sanayi',
+    slug: 'part_origin',
+    attribute_type: 'select',
+    options: ['Orijinal', 'Yan sanayi'],
+    is_required: false,
+    is_filterable: true,
+    show_in_comparison: true,
+    order_index: 4,
+  },
 ];
 
 export async function getCategoryAttributes(categoryIdOrSlug: string): Promise<CategoryAttribute[]> {
-  const matching = DEFAULT_CATEGORY_ATTRIBUTES.filter((a) => {
-    if (a.category_id === categoryIdOrSlug) return true;
-    // Map standard slugs
-    if (categoryIdOrSlug === 'is-makineleri' && a.category_id === 'a0000000-0000-0000-0000-000000000001') return true;
-    if (categoryIdOrSlug === 'yapi-malzemeleri' && a.category_id === 'a0000000-0000-0000-0000-000000000002') return true;
-    if (categoryIdOrSlug === 'nakliye' && a.category_id === 'a0000000-0000-0000-0000-000000000003') return true;
-    if (categoryIdOrSlug === 'iskele-kalip' && a.category_id === 'cat-iskele-kalip') return true;
-    if (categoryIdOrSlug === 'asansor-platform' && a.category_id === 'cat-asansor-platform') return true;
-    if (categoryIdOrSlug === 'santiye-ekipmanlari' && a.category_id === 'cat-santiye-ekipmanlari') return true;
-    if (categoryIdOrSlug === 'insaat-hizmetleri' && a.category_id === 'cat-insaat-hizmetleri') return true;
-    return false;
-  });
+  const main = CATEGORIES.find((c) => c.slug === categoryIdOrSlug || c.id === categoryIdOrSlug);
+  const matching = DEFAULT_CATEGORY_ATTRIBUTES.filter((a) => a.category_id === (main?.id ?? categoryIdOrSlug));
 
   return matching.sort((a, b) => a.order_index - b.order_index);
 }

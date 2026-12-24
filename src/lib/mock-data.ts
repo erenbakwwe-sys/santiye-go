@@ -48,6 +48,11 @@ export const NEIGHBORHOODS: Neighborhood[] = [
   { id: 30101, city_id: 35, district_id: 301, name: 'Kazımdirik Mah.', postal_code: '35100', lat: 38.4650, lng: 27.2189, city_name: 'İzmir', district_name: 'Bornova' },
 ];
 
+/**
+ * Formların kullandığı kategori listesi. Kimlikler canlı `categories` tablosuyla birebir aynı olmalı
+ * (listings.category_id ve quote_requests.category_id oraya bağlıdır); yeni kategori eklerken migration da yazın.
+ * Eşleşmeyi tests/categories.test.ts denetler.
+ */
 export const CATEGORIES: Category[] = [
   {
     id: 'a0000000-0000-0000-0000-000000000001',
@@ -118,7 +123,7 @@ export const CATEGORIES: Category[] = [
     ]
   },
   {
-    id: 'cat-iskele-kalip',
+    id: 'a0000000-0000-0000-0000-000000000004',
     name: 'İskele ve Kalıp Sistemleri',
     slug: 'iskele-kalip',
     icon: 'Layers',
@@ -127,18 +132,18 @@ export const CATEGORIES: Category[] = [
     allowed_listing_types: ['rental', 'sale', 'service'],
     created_at: new Date().toISOString(),
     subcategories: [
-      { id: 'sub-isk-1', name: 'Cephe İskelesi (Flanşlı / Güvenlikli)', slug: 'cephe-iskelesi', order_index: 1, is_active: true, created_at: '' },
-      { id: 'sub-isk-2', name: 'Mobil & Tekerlekli İskele', slug: 'mobil-iskele', order_index: 2, is_active: true, created_at: '' },
-      { id: 'sub-isk-3', name: 'Kule İskele & Yük İskelesi', slug: 'kule-iskele', order_index: 3, is_active: true, created_at: '' },
-      { id: 'sub-isk-4', name: 'Endüstriyel Kalıp Sistemleri', slug: 'kalip-sistemleri', order_index: 4, is_active: true, created_at: '' },
-      { id: 'sub-isk-5', name: 'Betonarme Perde & Kolon Kalıpları', slug: 'beton-kaliplari', order_index: 5, is_active: true, created_at: '' },
-      { id: 'sub-isk-6', name: 'Güvenlik Ağları & Koruma Bariyerleri', slug: 'guvenlik-sistemleri', order_index: 6, is_active: true, created_at: '' },
-      { id: 'sub-isk-7', name: 'İskele Aksesuarları & Kelepçeler', slug: 'iskele-aksesuarlari', order_index: 7, is_active: true, created_at: '' },
-      { id: 'sub-isk-8', name: 'İskele Kurulum ve Söküm Hizmeti', slug: 'kurulum-sokum-hizmetleri', order_index: 8, is_active: true, created_at: '' },
+      { id: 'e4000000-0000-0000-0000-000000000001', name: 'Cephe İskelesi (Flanşlı / Güvenlikli)', slug: 'cephe-iskelesi', order_index: 1, is_active: true, created_at: '' },
+      { id: 'e4000000-0000-0000-0000-000000000002', name: 'Mobil & Tekerlekli İskele', slug: 'mobil-iskele', order_index: 2, is_active: true, created_at: '' },
+      { id: 'e4000000-0000-0000-0000-000000000003', name: 'Kule İskele & Yük İskelesi', slug: 'kule-iskele', order_index: 3, is_active: true, created_at: '' },
+      { id: 'e4000000-0000-0000-0000-000000000004', name: 'Endüstriyel Kalıp Sistemleri', slug: 'kalip-sistemleri', order_index: 4, is_active: true, created_at: '' },
+      { id: 'e4000000-0000-0000-0000-000000000005', name: 'Betonarme Perde & Kolon Kalıpları', slug: 'beton-kaliplari', order_index: 5, is_active: true, created_at: '' },
+      { id: 'e4000000-0000-0000-0000-000000000006', name: 'Güvenlik Ağları & Koruma Bariyerleri', slug: 'guvenlik-sistemleri', order_index: 6, is_active: true, created_at: '' },
+      { id: 'e4000000-0000-0000-0000-000000000007', name: 'İskele Aksesuarları & Kelepçeler', slug: 'iskele-aksesuarlari', order_index: 7, is_active: true, created_at: '' },
+      { id: 'e4000000-0000-0000-0000-000000000008', name: 'İskele Kurulum ve Söküm Hizmeti', slug: 'kurulum-sokum-hizmetleri', order_index: 8, is_active: true, created_at: '' },
     ]
   },
   {
-    id: 'cat-asansor-platform',
+    id: 'a0000000-0000-0000-0000-000000000005',
     name: 'Asansör ve Kaldırma Sistemleri',
     slug: 'asansor-platform',
     icon: 'ChevronsUp',
@@ -147,18 +152,18 @@ export const CATEGORIES: Category[] = [
     allowed_listing_types: ['rental', 'sale', 'service'],
     created_at: new Date().toISOString(),
     subcategories: [
-      { id: 'sub-asn-1', name: 'İnşaat Dış Cephe Asansörleri', slug: 'insaat-asansorleri', order_index: 1, is_active: true, created_at: '' },
-      { id: 'sub-asn-2', name: 'Personel ve Malzeme Asansörleri', slug: 'personel-asansorleri', order_index: 2, is_active: true, created_at: '' },
-      { id: 'sub-asn-3', name: 'Yük Asansörleri & Halatlı Vinçler', slug: 'yuk-asansorleri', order_index: 3, is_active: true, created_at: '' },
-      { id: 'sub-asn-4', name: 'Hareketli Mastlı Cephe Platformları', slug: 'cephe-platformlari', order_index: 4, is_active: true, created_at: '' },
-      { id: 'sub-asn-5', name: 'Makaslı Platformlar (Akülü / Dizel)', slug: 'makasli-platformlar', order_index: 5, is_active: true, created_at: '' },
-      { id: 'sub-asn-6', name: 'Eklemli & Teleskopik Platformlar (Manlift)', slug: 'eklemli-platformlar', order_index: 6, is_active: true, created_at: '' },
-      { id: 'sub-asn-7', name: 'Telehandler (Teleskopik Yükleyici)', slug: 'telehandler', order_index: 7, is_active: true, created_at: '' },
-      { id: 'sub-asn-8', name: 'Sepetli Vinç & Yük Kaldırma Sistemleri', slug: 'yuk-kaldirma-sistemleri', order_index: 8, is_active: true, created_at: '' },
+      { id: 'e5000000-0000-0000-0000-000000000001', name: 'İnşaat Dış Cephe Asansörleri', slug: 'insaat-asansorleri', order_index: 1, is_active: true, created_at: '' },
+      { id: 'e5000000-0000-0000-0000-000000000002', name: 'Personel ve Malzeme Asansörleri', slug: 'personel-asansorleri', order_index: 2, is_active: true, created_at: '' },
+      { id: 'e5000000-0000-0000-0000-000000000003', name: 'Yük Asansörleri & Halatlı Vinçler', slug: 'yuk-asansorleri', order_index: 3, is_active: true, created_at: '' },
+      { id: 'e5000000-0000-0000-0000-000000000004', name: 'Hareketli Mastlı Cephe Platformları', slug: 'cephe-platformlari', order_index: 4, is_active: true, created_at: '' },
+      { id: 'e5000000-0000-0000-0000-000000000005', name: 'Makaslı Platformlar (Akülü / Dizel)', slug: 'makasli-platformlar', order_index: 5, is_active: true, created_at: '' },
+      { id: 'e5000000-0000-0000-0000-000000000006', name: 'Eklemli & Teleskopik Platformlar (Manlift)', slug: 'eklemli-platformlar', order_index: 6, is_active: true, created_at: '' },
+      { id: 'e5000000-0000-0000-0000-000000000007', name: 'Telehandler (Teleskopik Yükleyici)', slug: 'telehandler', order_index: 7, is_active: true, created_at: '' },
+      { id: 'e5000000-0000-0000-0000-000000000008', name: 'Sepetli Vinç & Yük Kaldırma Sistemleri', slug: 'yuk-kaldirma-sistemleri', order_index: 8, is_active: true, created_at: '' },
     ]
   },
   {
-    id: 'cat-santiye-ekipmanlari',
+    id: 'a0000000-0000-0000-0000-000000000006',
     name: 'Şantiye Ekipmanları',
     slug: 'santiye-ekipmanlari',
     icon: 'HardHat',
@@ -167,22 +172,22 @@ export const CATEGORIES: Category[] = [
     allowed_listing_types: ['rental', 'sale'],
     created_at: new Date().toISOString(),
     subcategories: [
-      { id: 'sub-ekp-1', name: 'Şantiye Yaşam Konteynerleri', slug: 'santiye-konteynerleri', order_index: 1, is_active: true, created_at: '' },
-      { id: 'sub-ekp-2', name: 'WC ve Duş Konteynerleri', slug: 'wc-dus-konteynerleri', order_index: 2, is_active: true, created_at: '' },
-      { id: 'sub-ekp-3', name: 'Şantiye Ofis Konteynerleri', slug: 'ofis-konteynerleri', order_index: 3, is_active: true, created_at: '' },
-      { id: 'sub-ekp-4', name: 'Dizel Jeneratörler & Güç Sistemleri', slug: 'santiye-jeneratorleri', order_index: 4, is_active: true, created_at: '' },
-      { id: 'sub-ekp-5', name: 'Aydınlatma Kuleleri & Projektörler', slug: 'aydinlatma-sistemleri', order_index: 5, is_active: true, created_at: '' },
-      { id: 'sub-ekp-6', name: 'Şantiye Güvenlik Kameraları & Alarm', slug: 'guvenlik-kameralari', order_index: 6, is_active: true, created_at: '' },
-      { id: 'sub-ekp-7', name: 'Şantiye Çit Sistemleri & Paneller', slug: 'cit-sistemleri', order_index: 7, is_active: true, created_at: '' },
-      { id: 'sub-ekp-8', name: 'Trafik & Güvenlik Bariyerleri', slug: 'bariyerler', order_index: 8, is_active: true, created_at: '' },
-      { id: 'sub-ekp-9', name: 'Yangın Güvenliği & Söndürme Sistemleri', slug: 'yangin-guvenligi', order_index: 9, is_active: true, created_at: '' },
-      { id: 'sub-ekp-10', name: 'İş Güvenliği (İSG) Ekipmanları', slug: 'is-guvenligi-ekipmanlari', order_index: 10, is_active: true, created_at: '' },
-      { id: 'sub-ekp-11', name: 'İnşaat El Aletleri & Hırdavat', slug: 'el-aletleri', order_index: 11, is_active: true, created_at: '' },
-      { id: 'sub-ekp-12', name: 'Elektrikli El Aletleri (Kırıcı / Delici)', slug: 'elektrikli-el-aletleri', order_index: 12, is_active: true, created_at: '' },
+      { id: 'e6000000-0000-0000-0000-000000000001', name: 'Şantiye Yaşam Konteynerleri', slug: 'santiye-konteynerleri', order_index: 1, is_active: true, created_at: '' },
+      { id: 'e6000000-0000-0000-0000-000000000002', name: 'WC ve Duş Konteynerleri', slug: 'wc-dus-konteynerleri', order_index: 2, is_active: true, created_at: '' },
+      { id: 'e6000000-0000-0000-0000-000000000003', name: 'Şantiye Ofis Konteynerleri', slug: 'ofis-konteynerleri', order_index: 3, is_active: true, created_at: '' },
+      { id: 'e6000000-0000-0000-0000-000000000004', name: 'Dizel Jeneratörler & Güç Sistemleri', slug: 'santiye-jeneratorleri', order_index: 4, is_active: true, created_at: '' },
+      { id: 'e6000000-0000-0000-0000-000000000005', name: 'Aydınlatma Kuleleri & Projektörler', slug: 'aydinlatma-sistemleri', order_index: 5, is_active: true, created_at: '' },
+      { id: 'e6000000-0000-0000-0000-000000000006', name: 'Şantiye Güvenlik Kameraları & Alarm', slug: 'guvenlik-kameralari', order_index: 6, is_active: true, created_at: '' },
+      { id: 'e6000000-0000-0000-0000-000000000007', name: 'Şantiye Çit Sistemleri & Paneller', slug: 'cit-sistemleri', order_index: 7, is_active: true, created_at: '' },
+      { id: 'e6000000-0000-0000-0000-000000000008', name: 'Trafik & Güvenlik Bariyerleri', slug: 'bariyerler', order_index: 8, is_active: true, created_at: '' },
+      { id: 'e6000000-0000-0000-0000-000000000009', name: 'Yangın Güvenliği & Söndürme Sistemleri', slug: 'yangin-guvenligi', order_index: 9, is_active: true, created_at: '' },
+      { id: 'e6000000-0000-0000-0000-000000000010', name: 'İş Güvenliği (İSG) Ekipmanları', slug: 'is-guvenligi-ekipmanlari', order_index: 10, is_active: true, created_at: '' },
+      { id: 'e6000000-0000-0000-0000-000000000011', name: 'İnşaat El Aletleri & Hırdavat', slug: 'el-aletleri', order_index: 11, is_active: true, created_at: '' },
+      { id: 'e6000000-0000-0000-0000-000000000012', name: 'Elektrikli El Aletleri (Kırıcı / Delici)', slug: 'elektrikli-el-aletleri', order_index: 12, is_active: true, created_at: '' },
     ]
   },
   {
-    id: 'cat-insaat-hizmetleri',
+    id: 'a0000000-0000-0000-0000-000000000007',
     name: 'İnşaat Hizmetleri',
     slug: 'insaat-hizmetleri',
     icon: 'Hammer',
@@ -191,20 +196,42 @@ export const CATEGORIES: Category[] = [
     allowed_listing_types: ['service'],
     created_at: new Date().toISOString(),
     subcategories: [
-      { id: 'sub-hzm-1', name: 'Hafriyat & Kazı İşleri', slug: 'hafriyat-hizmetleri', order_index: 1, is_active: true, created_at: '' },
-      { id: 'sub-hzm-2', name: 'Bina Yıkımı & Enkaz Kaldırma', slug: 'yikim-hizmetleri', order_index: 2, is_active: true, created_at: '' },
-      { id: 'sub-hzm-3', name: 'Temel Kazısı & İksa / Fore Kazık', slug: 'temel-kazisi', order_index: 3, is_active: true, created_at: '' },
-      { id: 'sub-hzm-4', name: 'Hazır Beton Döküm İşçiliği', slug: 'beton-dokumu', order_index: 4, is_active: true, created_at: '' },
-      { id: 'sub-hzm-5', name: 'Demir Bağlama & Donatı İşleri', slug: 'demir-isleri', order_index: 5, is_active: true, created_at: '' },
-      { id: 'sub-hzm-6', name: 'Kalıp Çakımı & Betonarme İşçiliği', slug: 'kalip-isleri', order_index: 6, is_active: true, created_at: '' },
-      { id: 'sub-hzm-7', name: 'İskele Kurulum & Söküm Ekibi', slug: 'iskele-kurulumu', order_index: 7, is_active: true, created_at: '' },
-      { id: 'sub-hzm-8', name: 'Çatı İmalatı & İzolasyon İşleri', slug: 'cati-isleri', order_index: 8, is_active: true, created_at: '' },
-      { id: 'sub-hzm-9', name: 'Dış Cephe Sistemleri & Giydirme', slug: 'cephe-sistemleri', order_index: 9, is_active: true, created_at: '' },
-      { id: 'sub-hzm-10', name: 'Dış Cephe Mantolama & Söve', slug: 'mantolama', order_index: 10, is_active: true, created_at: '' },
-      { id: 'sub-hzm-11', name: 'Su ve Isı İzolasyon Uygulamaları', slug: 'izolasyon-uygulamalari', order_index: 11, is_active: true, created_at: '' },
-      { id: 'sub-hzm-12', name: 'Peyzaj & Şantiye Çevre Düzenleme', slug: 'peyzaj-duzenleme', order_index: 12, is_active: true, created_at: '' },
-      { id: 'sub-hzm-13', name: 'Anahtar Teslim İnşaat Müteahhitliği', slug: 'anahtar-teslim-insaat', order_index: 13, is_active: true, created_at: '' },
-      { id: 'sub-hzm-14', name: 'Mimari, Statik Proje & Danışmanlık', slug: 'mimarlik-muhendislik-proje', order_index: 14, is_active: true, created_at: '' },
+      { id: 'e7000000-0000-0000-0000-000000000001', name: 'Hafriyat & Kazı İşleri', slug: 'hafriyat-hizmetleri', order_index: 1, is_active: true, created_at: '' },
+      { id: 'e7000000-0000-0000-0000-000000000002', name: 'Bina Yıkımı & Enkaz Kaldırma', slug: 'yikim-hizmetleri', order_index: 2, is_active: true, created_at: '' },
+      { id: 'e7000000-0000-0000-0000-000000000003', name: 'Temel Kazısı & İksa / Fore Kazık', slug: 'temel-kazisi', order_index: 3, is_active: true, created_at: '' },
+      { id: 'e7000000-0000-0000-0000-000000000004', name: 'Hazır Beton Döküm İşçiliği', slug: 'beton-dokumu', order_index: 4, is_active: true, created_at: '' },
+      { id: 'e7000000-0000-0000-0000-000000000005', name: 'Demir Bağlama & Donatı İşleri', slug: 'demir-isleri', order_index: 5, is_active: true, created_at: '' },
+      { id: 'e7000000-0000-0000-0000-000000000006', name: 'Kalıp Çakımı & Betonarme İşçiliği', slug: 'kalip-isleri', order_index: 6, is_active: true, created_at: '' },
+      { id: 'e7000000-0000-0000-0000-000000000007', name: 'İskele Kurulum & Söküm Ekibi', slug: 'iskele-kurulumu', order_index: 7, is_active: true, created_at: '' },
+      { id: 'e7000000-0000-0000-0000-000000000008', name: 'Çatı İmalatı & İzolasyon İşleri', slug: 'cati-isleri', order_index: 8, is_active: true, created_at: '' },
+      { id: 'e7000000-0000-0000-0000-000000000009', name: 'Dış Cephe Sistemleri & Giydirme', slug: 'cephe-sistemleri', order_index: 9, is_active: true, created_at: '' },
+      { id: 'e7000000-0000-0000-0000-000000000010', name: 'Dış Cephe Mantolama & Söve', slug: 'mantolama', order_index: 10, is_active: true, created_at: '' },
+      { id: 'e7000000-0000-0000-0000-000000000011', name: 'Su ve Isı İzolasyon Uygulamaları', slug: 'izolasyon-uygulamalari', order_index: 11, is_active: true, created_at: '' },
+      { id: 'e7000000-0000-0000-0000-000000000012', name: 'Peyzaj & Şantiye Çevre Düzenleme', slug: 'peyzaj-duzenleme', order_index: 12, is_active: true, created_at: '' },
+      { id: 'e7000000-0000-0000-0000-000000000013', name: 'Anahtar Teslim İnşaat Müteahhitliği', slug: 'anahtar-teslim-insaat', order_index: 13, is_active: true, created_at: '' },
+      { id: 'e7000000-0000-0000-0000-000000000014', name: 'Mimari, Statik Proje & Danışmanlık', slug: 'mimarlik-muhendislik-proje', order_index: 14, is_active: true, created_at: '' },
+    ]
+  },
+  {
+    id: 'a0000000-0000-0000-0000-000000000008',
+    name: 'İş Makinesi Yedek Parçaları',
+    slug: 'is-makinesi-yedek-parca',
+    icon: 'Cog',
+    order_index: 8,
+    is_active: true,
+    allowed_listing_types: ['sale'],
+    created_at: new Date().toISOString(),
+    subcategories: [
+      { id: 'e8000000-0000-0000-0000-000000000001', name: 'Motor Parçaları', slug: 'motor-parcalari', order_index: 1, is_active: true, created_at: '' },
+      { id: 'e8000000-0000-0000-0000-000000000002', name: 'Hidrolik Pompa, Silindir ve Hortum', slug: 'hidrolik-parcalar', order_index: 2, is_active: true, created_at: '' },
+      { id: 'e8000000-0000-0000-0000-000000000003', name: 'Yürüyüş Takımı ve Palet', slug: 'yuruyus-takimi-palet', order_index: 3, is_active: true, created_at: '' },
+      { id: 'e8000000-0000-0000-0000-000000000004', name: 'Kova, Tırnak ve Bıçak', slug: 'kova-tirnak-bicak', order_index: 4, is_active: true, created_at: '' },
+      { id: 'e8000000-0000-0000-0000-000000000005', name: 'Kırıcı ve Ataşmanlar', slug: 'kirici-atasman', order_index: 5, is_active: true, created_at: '' },
+      { id: 'e8000000-0000-0000-0000-000000000006', name: 'Şanzıman ve Aktarma', slug: 'sanziman-aktarma', order_index: 6, is_active: true, created_at: '' },
+      { id: 'e8000000-0000-0000-0000-000000000007', name: 'Elektrik ve Elektronik Parçalar', slug: 'elektrik-elektronik-parcalar', order_index: 7, is_active: true, created_at: '' },
+      { id: 'e8000000-0000-0000-0000-000000000008', name: 'Filtre, Yağ ve Bakım', slug: 'filtre-yag-bakim', order_index: 8, is_active: true, created_at: '' },
+      { id: 'e8000000-0000-0000-0000-000000000009', name: 'Lastik ve Jant', slug: 'lastik-jant', order_index: 9, is_active: true, created_at: '' },
+      { id: 'e8000000-0000-0000-0000-000000000010', name: 'Kabin, Cam ve Kaporta', slug: 'kabin-cam-kaporta', order_index: 10, is_active: true, created_at: '' },
     ]
   }
 ];
@@ -1056,7 +1083,7 @@ export const DEMO_LISTINGS: Listing[] = [
   {
     id: '10000000-0000-0000-0000-000000000030',
     company_id: 'f0000000-0000-0000-0000-000000000001',
-    category_id: 'sub-isk-1', // Dış Cephe İskelesi
+    category_id: 'e4000000-0000-0000-0000-000000000001', // Dış Cephe İskelesi
     title: '[DEMO] Güvenlikli Flanşlı Dış Cephe İskelesi (10.000 m² Stok)',
     slug: 'demo-guvenlikli-flansli-dis-cephe-iskelesi',
     description: 'TSE EN 12810 normlarına uygun, galvaniz kaplı flanşlı kamalı güvenlikli dış cephe iskele sistemi. Şantiye projesine göre metraj teslimi.',
@@ -1091,7 +1118,7 @@ export const DEMO_LISTINGS: Listing[] = [
   {
     id: '10000000-0000-0000-0000-000000000031',
     company_id: 'f0000000-0000-0000-0000-000000000002',
-    category_id: 'sub-isk-2', // Mobil İskele
+    category_id: 'e4000000-0000-0000-0000-000000000002', // Mobil İskele
     title: '[DEMO] Mobil Tekerlekli Alüminyum İskele Kiralık (8 Metre)',
     slug: 'demo-mobil-tekerlekli-aluminyum-iskele',
     description: 'İç ve dış mekan tavan, havalandırma ve tesisat montajları için kilitli tekerlekli, hafif ve modüler alüminyum kule iskele.',
@@ -1124,7 +1151,7 @@ export const DEMO_LISTINGS: Listing[] = [
   {
     id: '10000000-0000-0000-0000-000000000032',
     company_id: 'f0000000-0000-0000-0000-000000000003',
-    category_id: 'sub-isk-4', // Kalıp Sistemleri
+    category_id: 'e4000000-0000-0000-0000-000000000004', // Kalıp Sistemleri
     title: '[DEMO] Masa Tipi Döşeme Ağır Yük Kalıp İskelesi Satılık',
     slug: 'demo-masa-tipi-doseme-kalip-iskelesi',
     description: 'Yüksek katlı konut ve köprü viyadük projeleri için komple ayarlanabilir masa tipi ağır yük taşıyıcı kalıp iskele seti.',
@@ -1157,7 +1184,7 @@ export const DEMO_LISTINGS: Listing[] = [
   {
     id: '10000000-0000-0000-0000-000000000033',
     company_id: 'f0000000-0000-0000-0000-000000000004',
-    category_id: 'sub-isk-7', // İskele Aksesuarları
+    category_id: 'e4000000-0000-0000-0000-000000000007', // İskele Aksesuarları
     title: '[DEMO] Teleskopik Çelik İnşaat Dikmesi (3.50 m - 1000 Adet)',
     slug: 'demo-teleskopik-celik-dikme-samsun',
     description: 'Sıcak daldırma döküm somunlu, 3.50 metreye kadar açılabilen 1. sınıf çelik teleskopik döşeme destek dikmeleri. Toptan teslim.',
@@ -1191,7 +1218,7 @@ export const DEMO_LISTINGS: Listing[] = [
   {
     id: '10000000-0000-0000-0000-000000000034',
     company_id: 'f0000000-0000-0000-0000-000000000001',
-    category_id: 'sub-isk-8', // Kurulum & Söküm
+    category_id: 'e4000000-0000-0000-0000-000000000008', // Kurulum & Söküm
     title: '[DEMO] Sertifikalı Cephe İskelesi Kurulum ve Söküm Hizmeti',
     slug: 'demo-cephe-iskelesi-kurulum-sokum-hizmeti',
     description: 'MYK belgeli profesyonel iskele montaj ustaları ile iş güvenliği kurallarına tam uyumlu kurulum, statik proje kontrolü ve söküm işçiliği.',
@@ -1229,7 +1256,7 @@ export const DEMO_LISTINGS: Listing[] = [
   {
     id: '10000000-0000-0000-0000-000000000035',
     company_id: 'f0000000-0000-0000-0000-000000000001',
-    category_id: 'sub-asn-1', // İnşaat Dış Cephe Asansörleri
+    category_id: 'e5000000-0000-0000-0000-000000000001', // İnşaat Dış Cephe Asansörleri
     title: '[DEMO] 2 Ton Çift Kabin Dış Cephe İnşaat Yük Asansörü',
     slug: 'demo-2-ton-cift-kabin-insaat-asansoru',
     description: 'Yüksek yapılarda malzeme ve personel taşıma için çift kabinli, kremayer dişli güvenlik sistemli, 60 metre mast yüksekliğine kadar hazır dış cephe asansörü.',
@@ -1262,7 +1289,7 @@ export const DEMO_LISTINGS: Listing[] = [
   {
     id: '10000000-0000-0000-0000-000000000036',
     company_id: 'f0000000-0000-0000-0000-000000000002',
-    category_id: 'sub-asn-5', // Makaslı Platformlar
+    category_id: 'e5000000-0000-0000-0000-000000000005', // Makaslı Platformlar
     title: '[DEMO] 14 Metre Akülü Makaslı Platform Kiralık (İz Bırakmayan Lastik)',
     slug: 'demo-14-metre-akulu-makasli-platform',
     description: 'Fabrika, depo ve AVM şantiyelerinde sessiz çalışma imkanı sunan dar şasi, uzatma balkonlu 14 metre çalışma yükseklikli akülü manlift.',
@@ -1295,7 +1322,7 @@ export const DEMO_LISTINGS: Listing[] = [
   {
     id: '10000000-0000-0000-0000-000000000037',
     company_id: 'f0000000-0000-0000-0000-000000000003',
-    category_id: 'sub-asn-6', // Eklemli Platformlar
+    category_id: 'e5000000-0000-0000-0000-000000000006', // Eklemli Platformlar
     title: '[DEMO] 26 Metre Dizel Eklemli Bomlu Platform (4x4 Arazi Tipi)',
     slug: 'demo-26-metre-dizel-eklemli-platform',
     description: 'Bozuk şantiye zeminlerinde 4x4 yürüyüş kabiliyetine sahip, 16 metre yatay uzanımlı Genie/JLG 26 metre dizel eklemli bom platformu.',
@@ -1328,7 +1355,7 @@ export const DEMO_LISTINGS: Listing[] = [
   {
     id: '10000000-0000-0000-0000-000000000038',
     company_id: 'f0000000-0000-0000-0000-000000000004',
-    category_id: 'sub-asn-4', // Cephe Platformları
+    category_id: 'e5000000-0000-0000-0000-000000000004', // Cephe Platformları
     title: '[DEMO] Hareketli Mastlı Çift Kolonlu Dış Cephe Çalışma Platformu',
     slug: 'demo-hareketli-mastli-cephe-platformu',
     description: 'Dış cephe giydirme, granit kaplama ve cam montajı için 28 metre platform genişliğine ulaşabilen motorlu çift mastlı çalışma platformu.',
@@ -1361,7 +1388,7 @@ export const DEMO_LISTINGS: Listing[] = [
   {
     id: '10000000-0000-0000-0000-000000000039',
     company_id: 'f0000000-0000-0000-0000-000000000001',
-    category_id: 'sub-asn-7', // Telehandler
+    category_id: 'e5000000-0000-0000-0000-000000000007', // Telehandler
     title: '[DEMO] Manitou 18 Metre Telehandler (Teleskopik Yükleyici Kiralık)',
     slug: 'demo-manitou-18-metre-telehandler',
     description: '4 ton taşıma kapasiteli, çatallı ve kovalı, 18 metre bom uzanımına sahip şantiye teleskopik yükleyicisi. Operatörlü kiralık.',
@@ -1396,7 +1423,7 @@ export const DEMO_LISTINGS: Listing[] = [
   {
     id: '10000000-0000-0000-0000-000000000040',
     company_id: 'f0000000-0000-0000-0000-000000000001',
-    category_id: 'sub-ekp-1', // Şantiye Konteynerleri
+    category_id: 'e6000000-0000-0000-0000-000000000001', // Şantiye Konteynerleri
     title: '[DEMO] 3x7 m Çift Odalı WC & Lavabolu Şantiye Yaşam Konteyneri',
     slug: 'demo-3x7-santiye-yasam-konteyneri',
     description: 'Sandviç panel izolasyonlu, elektrik ve su tesisatı çekilmiş, zemin PVC mineflo kaplı şantiye ofis ve yatakhane konteyneri.',
@@ -1428,7 +1455,7 @@ export const DEMO_LISTINGS: Listing[] = [
   {
     id: '10000000-0000-0000-0000-000000000041',
     company_id: 'f0000000-0000-0000-0000-000000000002',
-    category_id: 'sub-ekp-5', // Aydınlatma Sistemleri
+    category_id: 'e6000000-0000-0000-0000-000000000005', // Aydınlatma Sistemleri
     title: '[DEMO] 4x1000W LED Mobil Dizel Aydınlatma Işık Kulesi (9 Metre)',
     slug: 'demo-4x1000w-aydinlatma-isik-kulesi',
     description: 'Gece beton dökümü ve yol çalışmaları için dahili dizel jeneratörlü, 9 metre teleskopik mastlı mobil şantiye projektörü.',
@@ -1460,7 +1487,7 @@ export const DEMO_LISTINGS: Listing[] = [
   {
     id: '10000000-0000-0000-0000-000000000042',
     company_id: 'f0000000-0000-0000-0000-000000000003',
-    category_id: 'sub-ekp-4', // Jeneratör
+    category_id: 'e6000000-0000-0000-0000-000000000004', // Jeneratör
     title: '[DEMO] 400 kVA Süper Sessiz Kabinli Dizel Şantiye Jeneratörü',
     slug: 'demo-400-kva-santiye-jeneratoru-izmir',
     description: 'Büyük ölçekli şantiye ve kule vinç beslemeleri için düşük yakıt tüketimli, otomatik transfer panolu 400 kVA dizel jeneratör seti.',
@@ -1492,7 +1519,7 @@ export const DEMO_LISTINGS: Listing[] = [
   {
     id: '10000000-0000-0000-0000-000000000043',
     company_id: 'f0000000-0000-0000-0000-000000000004',
-    category_id: 'sub-ekp-7', // Çit Sistemleri
+    category_id: 'e6000000-0000-0000-0000-000000000007', // Çit Sistemleri
     title: '[DEMO] Taşınabilir Şantiye Panel Çit ve Güvenlik Bariyeri (500 Metre)',
     slug: 'demo-santiye-panel-cit-bariyer-samsun',
     description: 'Şantiye çevre güvenliği için beton ayaklı, galvaniz hasır çelik panelli, hızlı sökülüp takılabilen mobil çit seti.',
@@ -1524,7 +1551,7 @@ export const DEMO_LISTINGS: Listing[] = [
   {
     id: '10000000-0000-0000-0000-000000000044',
     company_id: 'f0000000-0000-0000-0000-000000000001',
-    category_id: 'sub-ekp-11', // El Aletleri
+    category_id: 'e6000000-0000-0000-0000-000000000011', // El Aletleri
     title: '[DEMO] 350 Bar Sıcak Sulu Şantiye Ağır Vasıta Yıkama Makinesi',
     slug: 'demo-350-bar-santiye-yikama-makinesi',
     description: 'Şantiyeden çıkan mikser, kamyon ve iş makinelerinin tekerlek ve şasi çamurlarını söken endüstriyel yüksek basınçlı yıkama makinesi.',
@@ -1558,7 +1585,7 @@ export const DEMO_LISTINGS: Listing[] = [
   {
     id: '10000000-0000-0000-0000-000000000045',
     company_id: 'f0000000-0000-0000-0000-000000000001',
-    category_id: 'sub-hzm-2', // Beton Kesme Karot
+    category_id: 'e7000000-0000-0000-0000-000000000002', // Beton Kesme Karot
     title: '[DEMO] Şantiye Karot & Hidrolik Beton Kesme Delme Hizmeti',
     slug: 'demo-karot-hidrolik-beton-kesme-hizmeti',
     description: 'Q20 ile Q600 mm çap arası vibrasyonsuz elmaslı karot delimi, hidrolik raylı duvar kesme ve kapı/pencere açımı işçilik hizmeti.',
@@ -1594,7 +1621,7 @@ export const DEMO_LISTINGS: Listing[] = [
   {
     id: '10000000-0000-0000-0000-000000000046',
     company_id: 'f0000000-0000-0000-0000-000000000002',
-    category_id: 'sub-hzm-6', // Çatı Yalıtım İzolasyon
+    category_id: 'e7000000-0000-0000-0000-000000000006', // Çatı Yalıtım İzolasyon
     title: '[DEMO] Profesyonel Dış Cephe Mantolama & Taş Yünü Yalıtım Hizmeti',
     slug: 'demo-cephe-mantolama-yalitim-hizmeti-ankara',
     description: 'Toplu konut ve ticari binalar için A1 sınıfı yanmaz taş yünü mantolama, dekoratif sıva ve dış cephe boya uygulama taahhüt hizmeti.',
@@ -1630,7 +1657,7 @@ export const DEMO_LISTINGS: Listing[] = [
   {
     id: '10000000-0000-0000-0000-000000000047',
     company_id: 'f0000000-0000-0000-0000-000000000003',
-    category_id: 'sub-hzm-12', // Zemin Etüdü Jeoloji
+    category_id: 'e7000000-0000-0000-0000-000000000012', // Zemin Etüdü Jeoloji
     title: '[DEMO] Zemin İyileştirme, Mini Kazık & Fore Kazık Hizmetleri',
     slug: 'demo-zemin-iyilestirme-fore-kazik-izmir',
     description: 'Deprem bölgesi yapıları için derin temel fore kazık, jet-grouting, ankraj ve zemin etüdü mühendislik ve uygulama hizmeti.',
@@ -1666,7 +1693,7 @@ export const DEMO_LISTINGS: Listing[] = [
   {
     id: '10000000-0000-0000-0000-000000000048',
     company_id: 'f0000000-0000-0000-0000-000000000004',
-    category_id: 'sub-hzm-5', // Çelik Çatı Prefabrik
+    category_id: 'e7000000-0000-0000-0000-000000000005', // Çelik Çatı Prefabrik
     title: '[DEMO] Endüstriyel Çelik Konstrüksiyon İmalat ve Montaj Hizmeti',
     slug: 'demo-endustriyel-celik-konstruksiyon-samsun',
     description: 'Fabrika binaları, hangarlar ve depo çatıları için statik projeli ağır çelik konstrüksiyon imalatı, kumlama, boyama ve yerinde vinçli montaj.',
@@ -1701,7 +1728,7 @@ export const DEMO_LISTINGS: Listing[] = [
   {
     id: '10000000-0000-0000-0000-000000000049',
     company_id: 'f0000000-0000-0000-0000-000000000001',
-    category_id: 'sub-hzm-7', // Saha Betonu Epoksi
+    category_id: 'e7000000-0000-0000-0000-000000000007', // Saha Betonu Epoksi
     title: '[DEMO] Şantiye Saha Betonu, Helikopterli Şap & Epoksi Zemin Kaplama',
     slug: 'demo-saha-betonu-helikopterli-sap-epoksi',
     description: 'Otopark, fabrika ve lojistik depolar için lazer screed ile eğimsiz saha betonu dökümü, kuvars yüzey sertleştirici ve helikopterli perdahlama.',

@@ -217,6 +217,8 @@ export default function NewListingPage() {
     (c) => c.id === categoryId || c.subcategories?.some((s) => s.id === categoryId)
   );
 
+  const isParts = currentCategory?.slug === 'is-makinesi-yedek-parca';
+
   // Allowed listing types for current category
   const allowedTypes: ListingType[] = currentCategory?.allowed_listing_types || ['rental', 'sale', 'service'];
 
@@ -225,12 +227,14 @@ export default function NewListingPage() {
     setCategoryId(catId);
     const cat = CATEGORIES.find((c) => c.id === catId || c.subcategories?.some((s) => s.id === catId));
     if (cat) {
-      if (cat.slug === 'insaat-hizmetleri') {
-        setListingType('service');
-        setPricingType('custom_quote');
-      } else if (cat.slug === 'yapi-malzemeleri') {
-        setListingType('sale');
-        setPricingType('fixed');
+      const allowed = cat.allowed_listing_types || [];
+      if (allowed.length > 0 && !allowed.includes(listingType)) {
+        setListingType(allowed[0]);
+        setPricingType(allowed[0] === 'service' ? 'custom_quote' : 'fixed');
+      }
+      if (cat.slug === 'is-makinesi-yedek-parca') {
+        setIsOperatorIncluded(false);
+        setIsFuelIncluded(false);
       }
 
       const attrs = await getCategoryAttributes(cat.slug);
@@ -238,7 +242,8 @@ export default function NewListingPage() {
       // Pre-fill initial dynamic specs
       const initial: Record<string, any> = {};
       attrs.forEach((a) => {
-        initial[a.slug] = a.attribute_type === 'boolean' ? false : a.options ? a.options[0] : '';
+        // İsteğe bağlı seçim boş başlar: firma seçmeden "TSE Belgeli", "Sıfır" gibi bilgi ilana yazılmasın.
+        initial[a.slug] = a.attribute_type === 'boolean' ? false : a.options && a.is_required ? a.options[0] : '';
       });
       setDynamicSpecs(initial);
     }
@@ -639,7 +644,7 @@ export default function NewListingPage() {
           <ArrowLeft className="w-4 h-4" />
           {isPlatformAccount ? 'Tedarik ilanlarına dön' : 'Firma Paneline Dön'}
         </Link>
-        <span className="text-xs font-semibold text-slate-400">{editId ? 'İlan Düzenleme' : 'Yeni İlan Girişi (7 Ana Kategori)'}</span>
+        <span className="text-xs font-semibold text-slate-400">{editId ? 'İlan Düzenleme' : 'Yeni İlan Girişi'}</span>
       </div>
 
       <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 shadow-sm space-y-8">
@@ -648,7 +653,7 @@ export default function NewListingPage() {
             {editId ? 'İlanı düzenle' : 'Yeni İlan Oluştur'}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            İş makinesi, iskele, asansör/platform, şantiye ekipmanı, yapı malzemesi veya inşaat hizmeti ilanı yayınlayın.
+            İş makinesi, iskele, asansör/platform, şantiye ekipmanı, yedek parça, yapı malzemesi veya inşaat hizmeti ilanı yayınlayın.
           </p>
         </div>
 
@@ -930,6 +935,7 @@ export default function NewListingPage() {
                         onChange={(e) => handleDynamicSpecChange(attr.slug, e.target.value)}
                         className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold focus:border-orange-500 focus:outline-none"
                       >
+                        {!attr.is_required && <option value="">Seçin</option>}
                         {attr.options.map((opt, i) => (
                           <option key={i} value={opt}>
                             {opt}
@@ -1110,7 +1116,8 @@ export default function NewListingPage() {
 
             {/* Inclusions Checkboxes for equipment/rental */}
             {listingType !== 'service' && (
-              <div className="grid grid-cols-3 gap-3 pt-2">
+              <div className={isParts ? 'pt-2' : 'grid grid-cols-3 gap-3 pt-2'}>
+                {!isParts && (<>
                 <label className="flex items-center gap-2 p-3 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer">
                   <input
                     type="checkbox"
@@ -1129,6 +1136,7 @@ export default function NewListingPage() {
                   />
                   <span className="text-xs font-bold text-navy-900">Yakıt Dahil</span>
                 </label>
+                </>)}
                 <label className="flex items-center gap-2 p-3 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer">
                   <input
                     type="checkbox"
@@ -1136,7 +1144,7 @@ export default function NewListingPage() {
                     onChange={(e) => setIsTransportIncluded(e.target.checked)}
                     className="accent-orange-500 w-4 h-4"
                   />
-                  <span className="text-xs font-bold text-navy-900">Nakliye Dahil</span>
+                  <span className="text-xs font-bold text-navy-900">{isParts ? 'Kargo / nakliye dahil' : 'Nakliye Dahil'}</span>
                 </label>
               </div>
             )}

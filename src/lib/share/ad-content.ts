@@ -10,7 +10,7 @@ import { comparablePrices, unitLabel, unitRatePrice } from '../utils/listing-pri
  */
 
 export type AdGroup =
-  | 'makine' | 'kaldirma' | 'nakliye' | 'malzeme' | 'iskele' | 'ekipman' | 'hizmet';
+  | 'makine' | 'kaldirma' | 'nakliye' | 'malzeme' | 'iskele' | 'ekipman' | 'hizmet' | 'parca';
 
 export interface AdListing {
   id: string;
@@ -137,6 +137,9 @@ function currencyLabel(c: string | null | undefined): string {
 
 // ── Kategori ─────────────────────────────────────────────────
 
+/** Yedek parça kategorileri; adları başka gruplara benzediği için ("elektrik", "palet") önce bakılır. Tam liste testte denetlenir. */
+const PART_SLUGS =
+  /^(is-makinesi-yedek-parca|motor-parcalari|hidrolik-parcalar|yuruyus-takimi-palet|kova-tirnak-bicak|kirici-atasman|sanziman-aktarma|elektrik-elektronik-parcalar|filtre-yag-bakim|lastik-jant|kabin-cam-kaporta)$/;
 const LIFT_SLUGS = /forklift|vinc|asansor|platform|manlift|telehandler/;
 const TRANSPORT_SLUGS = /nakliye|nakliyat|kamyon|moloz|lowbed|tasima|tir-|dorse/;
 const MATERIAL_SLUGS =
@@ -148,12 +151,14 @@ const EQUIPMENT_SLUGS = /ekipman|konteyner|jenerator|kompresor|aydinlatma|cit|ka
 export function adGroup(l: AdListing): AdGroup {
   const slug = l.category_slug || l.category?.slug || normalizeTurkish(categoryName(l) || '').replace(/[^a-z0-9]+/g, '-');
   const specs = (l.technical_specs || {}) as Record<string, unknown>;
+  if (PART_SLUGS.test(slug)) return 'parca';
+  if (specs.construction_service_branch) return 'hizmet';
   // Vinçli nakliye "nakliye"dir, kule/mobil vinç "kaldırma"
   if (TRANSPORT_SLUGS.test(slug)) return 'nakliye';
   if (SCAFFOLD_SLUGS.test(slug) || specs.scaffold_system_type) return 'iskele';
   if (LIFT_SLUGS.test(slug) || specs.lift_system_type) return 'kaldirma';
   if (EQUIPMENT_SLUGS.test(slug) || specs.equipment_type) return 'ekipman';
-  if (specs.construction_service_branch || l.listing_type === 'service') return 'hizmet';
+  if (l.listing_type === 'service') return 'hizmet';
   if (/ekskavator|dozer|greyder|loder|silindir|mikser|makine/.test(slug)) return 'makine';
   if (MATERIAL_SLUGS.test(slug) || specs.material_unit) return 'malzeme';
   if (SERVICE_SLUGS.test(slug)) return 'hizmet';
@@ -239,6 +244,16 @@ function buildSpecs(l: AdListing, group: AdGroup): AdSpec[] {
       add(str('dimensions_spec')?.replace(/\s*\(.*\)/, ''), 'ölçü');
       if (out.length < 2) addNum('tonnage', 'ton', 'ağırlık');
       break;
+    case 'parca': {
+      // Uyumlu model başlıkta zaten geçiyorsa görselde tekrarlanmaz.
+      const model = str('compatible_model');
+      if (model && !normalizeTurkish(l.title).includes(normalizeTurkish(model))) add(model, 'uyumlu', (v) => `Uyumlu makine: ${v}`);
+      const cond = str('condition');
+      if (cond) add(cond.replace(/\s*\(.*\)/, ''), 'parça');
+      add(str('part_origin'), 'ürün');
+      add(str('part_number'), 'parça no', (v) => `Parça no: ${v}`);
+      break;
+    }
     case 'hizmet':
       addNum('team_experience_years', 'yıl', 'tecrübe');
       addNum('crew_size_people', 'kişi', 'ekip');

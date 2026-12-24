@@ -7,6 +7,7 @@ import {
   Layers,
   ChevronsUp,
   HardHat,
+  Cog,
   Hammer,
   ArrowRight,
   Calculator,
@@ -36,6 +37,7 @@ const categoryIcons: Record<string, React.ComponentType<{ className?: string; st
   'asansor-platform': ChevronsUp,
   'santiye-ekipmanlari': HardHat,
   'insaat-hizmetleri': Hammer,
+  'is-makinesi-yedek-parca': Cog,
 };
 
 function SectionHeader({
@@ -249,7 +251,7 @@ export default async function HomePage() {
             })}
             <Link
               href="/teklif-iste"
-              className="col-span-2 lg:col-span-1 border-r border-b border-slate-200 p-4 sm:p-5 bg-slate-50 hover:bg-slate-100 transition-colors flex flex-col justify-between"
+              className="col-span-2 lg:col-span-4 border-r border-b border-slate-200 p-4 sm:p-5 bg-slate-50 hover:bg-slate-100 transition-colors flex flex-col justify-between"
             >
               <div>
                 <h3 className="font-semibold text-navy-900">Aradığınızı bulamadınız mı?</h3>
