@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Listing } from '@/types/database';
 import { listingCompanyName } from '@/lib/utils/listing-display';
 import { createBookingRequest } from '@/lib/services/booking-service';
+import { trackConversion } from '@/lib/share/track';
 import {
   X,
   Calendar as CalendarIcon,
@@ -87,6 +88,7 @@ export default function BookingModal({ listing, isOpen, onClose }: BookingModalP
     setLoading(false);
 
     if (res.success) {
+      trackConversion(listing.id, 'booking', res.booking?.id);
       setSuccess(true);
       setTimeout(() => {
         setSuccess(false);

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Listing } from '@/types/database';
 import { listingCompanyName } from '@/lib/utils/listing-display';
 import { createQuoteRequest } from '@/lib/services/quote-service';
+import { trackConversion } from '@/lib/share/track';
 import { X, Send, Calendar, MapPin, Wrench, Fuel, Truck, CheckCircle2, AlertCircle } from 'lucide-react';
 
 interface QuoteRequestModalProps {
@@ -59,6 +60,7 @@ export default function QuoteRequestModal({
     setLoading(false);
 
     if (res.success) {
+      trackConversion(listing.id, 'quote_request', res.request?.id);
       setSuccess(true);
       setTimeout(() => {
         setSuccess(false);

@@ -1,5 +1,6 @@
 'use client';
 
+import ShareListingButton from '@/components/share/ShareListingButton';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -303,6 +304,12 @@ export default function AdminListingsPage() {
                         >
                           <Eye className="w-3.5 h-3.5" />
                         </Link>
+                        {l.status === 'active' && (
+                          <ShareListingButton
+                            listingId={l.id}
+                            className="px-2.5 py-1 rounded-lg border border-slate-300 text-navy-900 hover:bg-slate-100 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
+                          />
+                        )}
 
                         {l.status === 'active' ? (
                           <button

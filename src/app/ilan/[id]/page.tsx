@@ -15,12 +15,12 @@ import {
   Truck,
   Fuel,
   ArrowLeft,
-  Share2,
 } from 'lucide-react';
 import { getListingBySlugOrId } from '@/lib/services/listing-service';
 import { getCompanyReviews } from '@/lib/services/review-service';
 import ListingMap from '@/components/map/ListingMap';
 import ListingActionBox from '@/components/listings/ListingActionBox';
+import ShareListingButton from '@/components/share/ShareListingButton';
 import ReviewList from '@/components/reviews/ReviewList';
 import { visibleSpecs } from '@/lib/utils/listing-specs';
 import { isPlatformCompanyName } from '@/lib/platform';
@@ -143,6 +143,7 @@ export default async function ListingDetailPage({ params }: ListingPageProps) {
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-navy-900 leading-tight">
             {displayTitle}
           </h1>
+          <ShareListingButton listingId={listing.id} className="btn-secondary w-full sm:w-auto" />
         </div>
 
         {/* Main Content Grid: Left (Images & Details) vs Right (Pricing & Action Card) */}

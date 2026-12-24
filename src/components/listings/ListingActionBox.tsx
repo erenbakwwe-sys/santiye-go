@@ -20,6 +20,7 @@ import QuoteRequestModal from '@/components/quotes/QuoteRequestModal';
 import BookingModal from '@/components/booking/BookingModal';
 import ReviewModal from '@/components/reviews/ReviewModal';
 import { createClient } from '@/lib/supabase/client';
+import { rememberShareSource } from '@/lib/share/track';
 
 interface ListingActionBoxProps {
   listing: Listing;
@@ -36,6 +37,10 @@ export default function ListingActionBox({ listing }: ListingActionBoxProps) {
   const [reportSubmitting, setReportSubmitting] = useState(false);
   const [reportError, setReportError] = useState('');
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+
+  useEffect(() => {
+    rememberShareSource(listing.id);
+  }, [listing.id]);
 
   useEffect(() => {
     try {

@@ -30,6 +30,8 @@ import { ListingStatus, ListingType, CategoryAttribute } from '@/types/database'
 import { getCategoryAttributes } from '@/lib/services/attribute-service';
 import { uploadListingPhoto, deleteListingPhoto } from '@/lib/services/storage-service';
 import { uploadPhotoBatch } from '@/lib/utils/photo-upload';
+import dynamic from 'next/dynamic';
+import { markSharePrompted } from '@/lib/share/prompt';
 import { createClient } from '@/lib/supabase/client';
 import { sanitizeContent } from '@/lib/security/contact-masker';
 import { getActiveProfile } from '@/lib/services/auth-service';
@@ -43,6 +45,8 @@ import { attributePlaceholder, listingSubmitLabel, listingTitlePlaceholder } fro
 const STEPS = ['Tür', 'Bilgiler', 'Fiyat', 'Konum', 'Fotoğraflar'];
 
 const DEMO_COMPANY_ID = 'f0000000-0000-0000-0000-000000000001';
+
+const ShareListingModal = dynamic(() => import('@/components/share/ShareListingModal'), { ssr: false });
 
 export default function NewListingPage() {
   const router = useRouter();
@@ -104,6 +108,8 @@ export default function NewListingPage() {
 
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  // Doğrudan yayına giren ilan (yönetici / ŞantiyeGO Tedarik): paylaşım ekranı hemen açılır
+  const [publishedId, setPublishedId] = useState<string | null>(null);
 
   const supabase = createClient();
 
@@ -567,6 +573,8 @@ export default function NewListingPage() {
         is_demo: false,
       };
 
+      let liveId: string | null = null;
+
       // Düzenleme: mevcut ilanı güncelle (sahip firma, adres, durum değişmez)
       if (editId && isSupabaseConfigured) {
         const update = toListingUpdate(listingData, editOriginalStatus);
@@ -584,11 +592,16 @@ export default function NewListingPage() {
       }
       // Canlı Supabase'e ekle
       else if (isSupabaseConfigured) {
-        const { error: insertError } = await supabase.from('listings').insert(listingData);
+        const { data: created, error: insertError } = await supabase
+          .from('listings')
+          .insert(listingData)
+          .select('id, status')
+          .single();
         if (insertError) {
           console.error('[yeni-ilan] Supabase insert error:', insertError.code, insertError.message);
           throw insertError;
         }
+        if (created?.status === 'active') liveId = created.id;
       }
 
       // Eski yerel demo artıklarını ve bu ilanın taslağını temizle
@@ -600,9 +613,14 @@ export default function NewListingPage() {
       setSuccess(true);
       // Kaydet düğmesi sayfanın altında; onay yazısı üstte kaldığı için görünür olsun.
       try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch {}
-      setTimeout(() => {
-        router.push(isPlatformAccount ? '/admin/tedarik' : '/firma-paneli');
-      }, 3000);
+      if (liveId) {
+        markSharePrompted(liveId);
+        setPublishedId(liveId); // Yönlendirme paylaşım ekranı kapatılınca yapılır
+      } else {
+        setTimeout(() => {
+          router.push(isPlatformAccount ? '/admin/tedarik' : '/firma-paneli');
+        }, 3000);
+      }
     } catch (err: any) {
       alert(friendlyListingSaveError(err, !editId && !isCopy));
     } finally {
@@ -670,10 +688,19 @@ export default function NewListingPage() {
                   ? 'İlanınız düzeltildi ve yeniden onaya gönderildi. Firma panelinize yönlendiriliyorsunuz...'
                   : 'Değişiklikler kaydedildi. Firma panelinize yönlendiriliyorsunuz...'
                 : isPlatformAccount
-                ? 'İlan yayına alındı. Tedarik ilanlarına yönlendiriliyorsunuz...'
-                : 'İlanınız kaydedildi. Kısa bir kontrolden sonra yayına alınacak; durumu firma panelinizden takip edebilirsiniz.'}
+                ? 'İlan yayına alındı.'
+                : 'İlanınız kaydedildi. Kısa bir kontrolden sonra yayına alınacak. Yayına girince size özel ücretsiz reklam görseliniz firma panelinizde açılacak.'}
             </span>
           </div>
+        )}
+
+        {publishedId && (
+          <ShareListingModal
+            listingId={publishedId}
+            owner
+            celebrate
+            onClose={() => router.push(isPlatformAccount ? '/admin/tedarik' : '/firma-paneli')}
+          />
         )}
 
         {draftRestored && !success && (
