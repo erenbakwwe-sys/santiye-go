@@ -1,7 +1,6 @@
 # ŞantiyeGO SEO Raporu – 25 Aralık 2026
 
-**Durum:** Kod hazır ve test edildi, canlıya alınmadı. Migration 56 canlı veritabanına uygulanmadı.
-Yayın sırası: **önce migration 56, sonra birleştirme.**
+**Durum:** Migration 56 canlı veritabanına uygulandı (5 ilan adresi düzeldi, diğer ilan ve firma verileri değişmedi). Kod PR 68 ile yayına alınır.
 
 Ölçümler `npm run audit:seo` ile alındı. "Önce" = canlı site (santiyego.com). "Sonra" = bu kodun üretim derlemesi, canlı veriyi salt okunur kullanarak.
 
@@ -120,7 +119,7 @@ Yapılanlar: Node `crypto` paketi sayfalardan çıkarıldı, teklif / rezervasyo
 | Ölçüt | Önce (canlı) | Sonra |
 |---|---|---|
 | Kritik bulgu | 0 | 0 |
-| Yüksek bulgu | 87 | 4 (migration 56 ile 0 olması bekleniyor) |
+| Yüksek bulgu | 87 | 4 (migration 56 öncesi; düzelttiği bozuk adresler) |
 | Orta bulgu | 103 | 0 |
 | Düşük bulgu | 111 | 0 |
 | Boş ama dizine açık sayfa | 82 | 0 |
