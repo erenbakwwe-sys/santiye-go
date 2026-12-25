@@ -1,14 +1,17 @@
+import Breadcrumbs from '@/components/seo/Breadcrumbs';
+import { pageMetadata } from '@/lib/seo/metadata';
 import { ShieldCheck, AlertTriangle, FileText, Lock } from 'lucide-react';
 
-export const metadata = {
-  alternates: { canonical: '/kvkk' },
+export const metadata = pageMetadata({
   title: 'KVKK aydınlatma metni',
   description: 'ŞantiyeGO’nun kişisel verilerinizi hangi amaçla işlediğini ve KVKK kapsamındaki haklarınızı anlatan aydınlatma metni.',
-};
+  path: '/kvkk',
+});
 
 export default function KvkkPage() {
   return (
-    <div className="max-w-4xl mx-auto px-4 py-12">
+    <div className="max-w-4xl mx-auto px-4 pt-6 pb-12 space-y-4">
+      <Breadcrumbs items={[{ name: 'Ana sayfa', url: '/' }, { name: 'KVKK aydınlatma metni', url: '/kvkk' }]} />
       <div className="bg-white rounded-2xl border border-slate-200 p-8 sm:p-12 shadow-sm space-y-6">
         {/* Header */}
         <div className="flex items-center gap-3 border-b border-slate-100 pb-6">

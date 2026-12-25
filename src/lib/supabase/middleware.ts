@@ -55,7 +55,8 @@ export async function updateSession(request: NextRequest) {
     '/hesabim', '/bildirimler', '/odeme', '/teslimat-onay', '/dogrula', '/giris', '/kayit',
     '/sifremi-unuttum', '/sifre-sifirla', '/yetkisiz', '/offline',
   ];
-  if (NOINDEX_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`))) {
+  const isPrivatePath = NOINDEX_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
+  if (isPrivatePath) {
     supabaseResponse.headers.set('X-Robots-Tag', 'noindex, nofollow');
   }
 
@@ -65,14 +66,22 @@ export async function updateSession(request: NextRequest) {
   // (ör. "https://*.aistudio.google.com 'self'") açıkça izin verilir.
   const frameAncestors =
     process.env.CSP_FRAME_ANCESTORS || (process.env.NODE_ENV === 'production' ? "'self'" : '*');
+  const ga = !!process.env.NEXT_PUBLIC_GA_ID;
   supabaseResponse.headers.set(
     'Content-Security-Policy',
-    `default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://*.tile.openstreetmap.org; frame-ancestors ${frameAncestors};`
+    `default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net${ga ? ' https://www.googletagmanager.com' : ''}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://*.tile.openstreetmap.org${ga ? ' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com' : ''}; frame-ancestors ${frameAncestors};`
   );
   supabaseResponse.headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
   supabaseResponse.headers.set('X-Content-Type-Options', 'nosniff');
   supabaseResponse.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   supabaseResponse.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
+
+  // Yönlendirme yanıtı da noindex taşır: Google dizinindeki eski panel adresleri böyle silinir.
+  const redirectTo = (target: URL) => {
+    const res = NextResponse.redirect(target);
+    if (isPrivatePath) res.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    return res;
+  };
 
   const isAuthenticated = !!user;
 
@@ -105,11 +114,11 @@ export async function updateSession(request: NextRequest) {
     if (!isAuthenticated) {
       url.pathname = '/giris';
       url.searchParams.set('redirect', path);
-      return NextResponse.redirect(url);
+      return redirectTo(url);
     }
     if (!isAdminUser) {
       url.pathname = '/yetkisiz';
-      return NextResponse.redirect(url);
+      return redirectTo(url);
     }
   }
 
@@ -118,11 +127,11 @@ export async function updateSession(request: NextRequest) {
     if (!isAuthenticated) {
       url.pathname = '/giris';
       url.searchParams.set('redirect', path);
-      return NextResponse.redirect(url);
+      return redirectTo(url);
     }
     if (userRole === 'buyer') {
       url.pathname = '/alici-paneli';
-      return NextResponse.redirect(url);
+      return redirectTo(url);
     }
   }
 
@@ -131,11 +140,11 @@ export async function updateSession(request: NextRequest) {
     if (!isAuthenticated) {
       url.pathname = '/giris';
       url.searchParams.set('redirect', path);
-      return NextResponse.redirect(url);
+      return redirectTo(url);
     }
     if (userRole === 'company') {
       url.pathname = '/firma-paneli';
-      return NextResponse.redirect(url);
+      return redirectTo(url);
     }
   }
 
@@ -145,7 +154,7 @@ export async function updateSession(request: NextRequest) {
       url.pathname = '/giris';
       const fullPath = request.nextUrl.pathname + request.nextUrl.search;
       url.searchParams.set('redirect', fullPath);
-      return NextResponse.redirect(url);
+      return redirectTo(url);
     }
   }
 

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
+import { LISTINGS_TAG } from '@/lib/seo/active-listings';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceRoleClient, hasServiceRoleKey } from '@/lib/supabase/service-role';
 import { notifyWhatsappSellerApproved } from '@/lib/whatsapp/notify';
@@ -71,7 +72,10 @@ export async function POST(req: NextRequest) {
     // Ana sayfa ve şehir/kategori sayfaları önbellekten yenilensin (yeni ilan hemen görünsün).
     try {
       revalidatePath('/');
+      revalidateTag(LISTINGS_TAG);
       revalidatePath('/[city]/[...slug]', 'page');
+      revalidatePath('/sitemap.xml');
+      revalidatePath('/fiyatlar/[slug]', 'page');
     } catch (e) {
       console.warn('[api/admin/listings/moderate] revalidate error:', e);
     }

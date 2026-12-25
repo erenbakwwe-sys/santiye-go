@@ -1,21 +1,31 @@
 import { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo/metadata';
+import { getCollectionSchema } from '@/lib/seo/jsonld';
+import Breadcrumbs from '@/components/seo/Breadcrumbs';
+import JsonLd from '@/components/seo/JsonLd';
 import Link from 'next/link';
 import { GUIDES } from './articles';
 import { formatRehberDate } from '@/lib/utils/rehber-format';
 import { BookOpen, Calendar, ArrowRight, Tag } from 'lucide-react';
 
-export const metadata: Metadata = {
-  title: 'Şantiye & İnşaat Rehberi',
-  description: 'İş makinesi kiralama, iskele mevzuatı, hakediş ve şantiye yönetim rehberleri.',
-  alternates: {
-    canonical: '/rehber',
-  },
-};
+const DESCRIPTION =
+  'Vinç, ekskavatör ve forklift kiralama, hazır beton siparişi, demir ve hafriyat hesabı, nakliye maliyeti: şantiye için kısa ve anlaşılır rehberler.';
+
+export const metadata: Metadata = pageMetadata({ title: 'Şantiye ve İnşaat Rehberi', description: DESCRIPTION, path: '/rehber' });
 
 export default function GuideIndexPage() {
   return (
     <div className="min-h-screen bg-slate-50 py-10 px-4 sm:px-6 lg:px-8">
+      <JsonLd
+        data={getCollectionSchema({
+          name: 'Şantiye ve İnşaat Rehberi',
+          description: DESCRIPTION,
+          url: '/rehber',
+          items: GUIDES.map((g) => ({ name: g.title, url: `/rehber/${g.slug}` })),
+        })}
+      />
       <div className="max-w-5xl mx-auto space-y-8">
+        <Breadcrumbs items={[{ name: 'Ana sayfa', url: '/' }, { name: 'Rehber', url: '/rehber' }]} />
         {/* Header */}
         <div className="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm space-y-3">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 text-orange-700 text-xs font-black">
@@ -26,7 +36,7 @@ export default function GuideIndexPage() {
             Şantiye Yönetimi ve Ekipman Rehberi
           </h1>
           <p className="text-sm text-slate-600 max-w-2xl leading-relaxed">
-            Müteahhitler, şantiye şefleri ve makine parkı sahipleri için yasal mevzuat, teknik karşılaştırmalar ve verimlilik kılavuzları.
+            Makine kiralama, malzeme alma ve maliyet hesabı için kısa, uygulanabilir bilgiler.
           </p>
         </div>
 
@@ -50,7 +60,7 @@ export default function GuideIndexPage() {
                 <h2 className="text-lg font-black text-navy-900 hover:text-orange-600 transition leading-snug">
                   <Link href={`/rehber/${guide.slug}`}>{guide.title}</Link>
                 </h2>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-sm text-slate-600 leading-relaxed">
                   {guide.summary}
                 </p>
               </div>

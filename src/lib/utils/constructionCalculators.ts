@@ -114,20 +114,20 @@ const DUVAR_CONFIG: Record<DuvarMalzeme, {
 }> = {
   tugla: {
     ad: 'Delikli Tuğla (19×19×8.5 cm)',
-    birimM2PerAdet: 0.0190, // ~52-53 adet/m²
-    harcTorbaPerM2: 0.14,   // ~1 torba / 7 m²
+    birimM2PerAdet: 0.04, // 19×19 görünen yüz + 1 cm derz: 25 adet/m²
+    harcTorbaPerM2: 0.6,  // 8,5 cm duvar, 1 cm derz ≈ 0,0083 m³/m² ≈ 15 kg
     birim: '19×19×8.5 cm',
   },
   bims: {
     ad: 'Bims Blok (40×20×20 cm)',
-    birimM2PerAdet: 0.08,  // 12.5 adet/m²
-    harcTorbaPerM2: 0.10,  // ~1 torba / 10 m²
+    birimM2PerAdet: 0.0861, // (40+1)×(20+1) cm: ~11,6 adet/m²
+    harcTorbaPerM2: 1,      // 20 cm duvar, 1 cm derz ≈ 0,014 m³/m² ≈ 25 kg
     birim: '40×20×20 cm',
   },
   gazbeton: {
     ad: 'Gazbeton / AAC Panel (60×20×25 cm)',
-    birimM2PerAdet: 0.1266, // ~7.9 adet/m²
-    harcTorbaPerM2: 0.07,   // ince derz yapıştırıcı ~1 torba / 14 m²
+    birimM2PerAdet: 0.1224, // (60+0,3)×(20+0,3) cm: ~8,2 adet/m²
+    harcTorbaPerM2: 0.27,   // 25 cm duvar, 3 mm ince derz ≈ 7 kg/m²
     birim: '60×20×25 cm',
   },
 };
@@ -169,12 +169,12 @@ export interface IskeleMantInput {
 export interface IskeleMantResult {
   iskeleMkare: number;
   yalitimPaket: number;    // 60x100 cm, 6'lı paket ≈ 3.6 m²/paket
-  boyaKova: number;        // 15 kg kova ≈ 4.5 m²/kat × 2 kat
+  boyaKova: number;        // 15 kg kova ≈ 50 m²/kat × 2 kat
   mantolameKmetre: number; // opsiyonel bilgi: fiber file (m)
 }
 
 const YALITIM_M2_PER_PAKET = 3.6;    // 60×100 levha, 6'lı
-const BOYA_M2_PER_KOVA_KAT = 4.5;    // 15 kg kova, 1 kat
+const BOYA_M2_PER_KOVA_KAT = 50;     // 15 kg kova ÷ 0,3 kg/m² (düzgün cephe, 1 kat)
 const BOYA_KAT_SAYISI = 2;
 
 export function calculateIskeleMant(input: IskeleMantInput): IskeleMantResult {

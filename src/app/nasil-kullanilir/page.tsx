@@ -1,13 +1,13 @@
-import type { Metadata } from 'next';
+import Breadcrumbs from '@/components/seo/Breadcrumbs';
+import { pageMetadata } from '@/lib/seo/metadata';
 import Link from 'next/link';
 import { ChevronDown, ArrowRight } from 'lucide-react';
 
-export const metadata: Metadata = {
-  alternates: { canonical: '/nasil-kullanilir' },
-  title: 'Nasıl kullanılır?',
-  description:
-    'ŞantiyeGO adım adım kullanım rehberi: ilan arama, ücretsiz teklif alma, firmayla iletişim ve firma olarak ilan verme.',
-};
+export const metadata = pageMetadata({
+  title: 'ŞantiyeGO Nasıl Kullanılır?',
+  description: 'ŞantiyeGO adım adım kullanım rehberi: ilan arama, ücretsiz teklif alma, firmayla iletişim ve firma olarak ilan verme.',
+  path: '/nasil-kullanilir',
+});
 
 const buyerSteps = [
   {
@@ -115,7 +115,10 @@ export default function HowToUsePage() {
   const supportPhone = process.env.NEXT_PUBLIC_SUPPORT_PHONE;
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-6 pb-10 sm:pb-14">
+      <div className="mb-6">
+        <Breadcrumbs items={[{ name: 'Ana sayfa', url: '/' }, { name: 'Nasıl kullanılır?', url: '/nasil-kullanilir' }]} />
+      </div>
       <h1 className="text-3xl sm:text-4xl font-semibold text-navy-900 tracking-tight">Nasıl kullanılır?</h1>
       <p className="mt-3 text-lg text-slate-700 leading-relaxed">
         ŞantiyeGO&apos;yu kullanmak için teknik bilgiye ihtiyacınız yok. Aşağıda adım adım anlattık. Takıldığınız

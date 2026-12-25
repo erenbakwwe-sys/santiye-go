@@ -1,11 +1,14 @@
+import { pageMetadata } from '@/lib/seo/metadata';
 import Link from 'next/link';
 import { ArrowLeft, ShieldCheck, AlertTriangle, FileText, CheckCircle2 } from 'lucide-react';
 
-export const metadata = {
-  alternates: { canonical: '/odeme-guvencesi-ve-itiraz-kosullari' },
+// Taslak hukuki metin: okunabilir ama arama motorunda listelenmez.
+export const metadata = pageMetadata({
   title: 'Ödeme güvencesi ve itiraz koşulları',
-  description: 'iyzico lisanslı havuz hesabı güvencesi, 72 saatlik itiraz penceresi ve uyuşmazlık çözüm kuralları.',
-};
+  description: 'Ödeme güvencesi ve itiraz süreci hakkında taslak koşullar.',
+  path: '/odeme-guvencesi-ve-itiraz-kosullari',
+  index: false,
+});
 
 export default function EscrowLegalTermsPage() {
   return (

@@ -1,5 +1,6 @@
 import { isQuoteOnly, listingTypeLabel } from '@/lib/utils/listing-price';
-import { notFound } from 'next/navigation';
+import { cache } from 'react';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { listingCompanyName, isCompanyVerified, formatLocation } from '@/lib/utils/listing-display';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -8,16 +9,13 @@ import {
   ShieldCheck,
   CheckCircle2,
   XCircle,
-  PhoneCall,
-  MessageCircle,
   Calendar,
   Layers,
   Wrench,
   Truck,
   Fuel,
-  ArrowLeft,
 } from 'lucide-react';
-import { getListingBySlugOrId } from '@/lib/services/listing-service';
+import { getListingBySlugOrId, searchListings } from '@/lib/services/listing-service';
 import { getCompanyReviews } from '@/lib/services/review-service';
 import ListingMap from '@/components/map/ListingMap';
 import ListingActionBox from '@/components/listings/ListingActionBox';
@@ -26,54 +24,61 @@ import ReviewList from '@/components/reviews/ReviewList';
 import { visibleSpecs } from '@/lib/utils/listing-specs';
 import { isPlatformCompanyName } from '@/lib/platform';
 import { LogoMark } from '@/components/brand/Logo';
-import { getListingProductSchema, getBreadcrumbSchema, safeJsonLd } from '@/lib/seo/jsonld';
+import { getListingProductSchema, getListingServiceSchema } from '@/lib/seo/jsonld';
+import { listingSeoDescription, listingSeoTitle } from '@/lib/seo/listing-seo';
+import { pageMetadata } from '@/lib/seo/metadata';
+import { mainCategoryOf, shortCategoryName } from '@/lib/seo/landing';
+import { getLocationPlan } from '@/lib/seo/active-listings';
+import { companyPath, getPublicCompanies } from '@/lib/seo/companies';
+import { relatedLinks } from '@/lib/seo/related';
+import { withPricingType, type PricedListing } from '@/lib/seo/prices';
+import { slugifyTR } from '@/lib/seo/slug';
+import ListingCard from '@/components/listings/ListingCard';
+import Breadcrumbs from '@/components/seo/Breadcrumbs';
+import JsonLd from '@/components/seo/JsonLd';
+import LandingLinks from '@/components/seo/LandingLinks';
+import TrackView from '@/components/analytics/TrackView';
+import type { Listing } from '@/types/database';
 
 interface ListingPageProps {
   params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export async function generateMetadata({ params }: ListingPageProps) {
-  const { id } = await params;
+const loadListing = cache(async (id: string): Promise<Listing | null> => {
   const listing = await getListingBySlugOrId(id);
-  if (!listing) return { title: 'İlan Bulunamadı' };
+  return listing ? (withPricingType(listing as unknown as PricedListing) as unknown as Listing) : null;
+});
 
-  const rawTitle = listing.title.replace(/^\[DEMO\]\s*/i, '');
-  const displayTitle = listing.is_demo
-    ? (rawTitle.toLowerCase().startsWith('örnek') ? rawTitle : `Örnek: ${rawTitle}`)
-    : rawTitle;
-
-  const path = `/ilan/${listing.slug || listing.id}`;
-  const place = [listing.city_name, listing.district_name].filter(Boolean).join(', ');
-  const description = (listing.description || `${displayTitle}${place ? ` – ${place}` : ''}`)
-    .replace(/\s+/g, ' ')
-    .slice(0, 160);
-  const image = listing.images?.find((u) => /^https?:\/\//.test(u));
-  // Başlıkta il zaten geçiyorsa yalnız ilçe eklenir; uzun başlıkta marka eki atılır (Google ~60 karakterde keser).
-  const hasCity = !!listing.city_name && displayTitle.toLocaleLowerCase('tr').includes(listing.city_name.toLocaleLowerCase('tr'));
-  const titlePlace = hasCity ? listing.district_name : place;
-  const title = titlePlace ? `${displayTitle} – ${titlePlace}` : displayTitle;
-  return {
-    title: title.length > 48 ? { absolute: title } : title,
-    description,
-    alternates: { canonical: path },
+export async function generateMetadata({ params }: Pick<ListingPageProps, 'params'>) {
+  const { id } = await params;
+  const listing = await loadListing(id);
+  if (!listing) return { title: 'İlan bulunamadı' };
+  return pageMetadata({
+    title: listingSeoTitle(listing),
+    description: listingSeoDescription(listing),
+    path: `/ilan/${listing.slug || listing.id}`,
     // Örnek (demo) ilanlar arama motorlarında listelenmez
-    robots: listing.is_demo ? { index: false, follow: true } : undefined,
-    openGraph: {
-      type: 'website',
-      url: path,
-      title: displayTitle,
-      description,
-      images: [{ url: image || '/og-image.png' }],
-    },
-  };
+    index: !listing.is_demo,
+    image: listing.images?.find((u) => /^https?:\/\//.test(u)),
+  });
 }
 
-export default async function ListingDetailPage({ params }: ListingPageProps) {
+export default async function ListingDetailPage({ params, searchParams }: ListingPageProps) {
   const { id } = await params;
-  const listing = await getListingBySlugOrId(id);
+  const listing = await loadListing(id);
 
   if (!listing) {
     notFound();
+  }
+
+  // Eski/bozuk adres (i-stanbul-...) ya da ilan kimliği → güncel adrese tek adımda kalıcı yönlendirme.
+  // ?teklif=1 ve paylaşım (utm) bilgileri korunur.
+  const currentSlug = listing.slug || listing.id;
+  if (decodeURIComponent(id) !== currentSlug) {
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(await searchParams)) if (typeof v === 'string') q.set(k, v);
+    permanentRedirect(`/ilan/${encodeURIComponent(currentSlug)}${q.size ? `?${q}` : ''}`);
   }
 
   const rawTitle = listing.title.replace(/^\[DEMO\]\s*/i, '');
@@ -85,38 +90,57 @@ export default async function ListingDetailPage({ params }: ListingPageProps) {
   const categoryName = listing.category?.name || listing.category_name;
   const categorySlug = listing.category?.slug || listing.category_slug;
 
-  const reviews = await getCompanyReviews(listing.company_id || 'f0000000-0000-0000-0000-000000000001');
+  const mainCategory = categorySlug ? mainCategoryOf(categorySlug) : undefined;
+  const [reviews, similarRes, areaRes, plan, companies] = await Promise.all([
+    getCompanyReviews(listing.company_id || 'f0000000-0000-0000-0000-000000000001'),
+    categorySlug ? searchListings({ category: categorySlug, sort: 'newest', limit: 5 }) : null,
+    listing.city_id ? searchListings({ city: listing.city_id, sort: 'newest', limit: 12 }) : null,
+    getLocationPlan(),
+    getPublicCompanies([listing.company_id]),
+  ]);
+  const similar = (similarRes?.listings || []).filter((l) => l.id !== listing.id).slice(0, 4);
+  const shown = new Set([listing.id, ...similar.map((l) => l.id)]);
+  const sameArea = (areaRes?.listings || []).filter((l) => !shown.has(l.id)).slice(0, 4);
+  const supplierHref = companies[0] ? companyPath(companies[0]) : null;
 
-  const whatsappMessage = encodeURIComponent(
-    `Merhaba, ŞantiyeGO üzerinden "${displayTitle}" başlıklı ilanınız hakkında bilgi ve teklif almak istiyorum.`
-  );
+  // Bu ilanın göründüğü şehir / ilçe / konu sayfaları (yalnız kopyası olmayanlar)
+  const citySlug = listing.city_name ? slugifyTR(listing.city_name) : '';
+  const placeLinks = (plan?.pages || [])
+    .filter(
+      (p) =>
+        p.canonicalHref === p.href &&
+        p.cityId === listing.city_id &&
+        (!p.districtId || p.districtId === listing.district_id) &&
+        (p.categorySlug === categorySlug || p.categorySlug === mainCategory?.slug || p.parentSlug === mainCategory?.slug),
+    )
+    .slice(0, 6)
+    .map((p) => ({ href: p.href, label: p.label }));
+
   const specRows = visibleSpecs(listing.technical_specs);
 
-  const productSchema = listing.is_demo ? null : getListingProductSchema(listing);
-  const breadcrumbSchema = getBreadcrumbSchema([
+  const schema = listing.is_demo ? null : getListingProductSchema(listing) || getListingServiceSchema(listing);
+  const crumbs = [
     { name: 'Ana sayfa', url: '/' },
     { name: 'İlanlar', url: '/ilanlar' },
+    ...(mainCategory && mainCategory.slug !== categorySlug
+      ? [{ name: mainCategory.name, url: `/ilanlar?category=${mainCategory.slug}` }]
+      : []),
     ...(categoryName && categorySlug ? [{ name: categoryName, url: `/ilanlar?category=${categorySlug}` }] : []),
-    { name: displayTitle, url: `/ilan/${listing.slug || listing.id}` },
-  ]);
+    { name: displayTitle, url: `/ilan/${currentSlug}` },
+  ];
 
   return (
     <div className="bg-slate-50 min-h-screen py-6 sm:py-10">
-      {productSchema && (
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(productSchema) }} />
-      )}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbSchema) }} />
+      {schema && <JsonLd data={schema} />}
+      <TrackView
+        event="listing_view"
+        params={{ listing_id: listing.id, category: categorySlug, city: citySlug, listing_type: listing.listing_type }}
+      />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         {/* Navigation Breadcrumb */}
-        <div className="flex items-center justify-between">
-          <Link
-            href="/ilanlar"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-navy-900 transition"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            İlan Listesine Geri Dön
-          </Link>
-          <div className="flex items-center gap-2">
+        <div className="flex items-start justify-between gap-3">
+          <Breadcrumbs items={crumbs} />
+          <div className="flex items-center gap-2 shrink-0">
             {listing.is_demo && (
               <span className="px-2.5 py-1 rounded bg-amber-600 text-white text-xs font-bold tracking-wide">
                 Örnek İlan
@@ -164,9 +188,11 @@ export default async function ListingDetailPage({ params }: ListingPageProps) {
                     listing.images?.[0] ||
                     'https://images.unsplash.com/photo-1581092580497-e0d23cbdf1dc?auto=format&fit=crop&w=1200&q=80'
                   }
-                  alt={listing.title}
+                  alt={displayTitle}
                   fill
                   priority
+                  fetchPriority="high"
+                  sizes="(max-width: 1024px) 100vw, 840px"
                   className="object-cover"
                 />
               </div>
@@ -180,8 +206,9 @@ export default async function ListingDetailPage({ params }: ListingPageProps) {
                     >
                       <Image
                         src={img}
-                        alt={`${listing.title} ${idx + 1}`}
+                        alt={`${displayTitle} – fotoğraf ${idx + 1}`}
                         fill
+                        sizes="80px"
                         className="object-cover"
                       />
                     </div>
@@ -275,17 +302,17 @@ export default async function ListingDetailPage({ params }: ListingPageProps) {
                   <Layers className="w-5 h-5 text-orange-500" />
                   Teknik Özellikler
                 </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
+                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
                   {specRows.map(({ label, value }) => (
                     <div
                       key={label}
                       className="flex items-center justify-between py-2 border-b border-slate-100 text-xs sm:text-sm"
                     >
-                      <span className="text-slate-500">{label}</span>
-                      <span className="font-medium text-navy-900 text-right">{value}</span>
+                      <dt className="text-slate-500">{label}</dt>
+                      <dd className="font-medium text-navy-900 text-right">{value}</dd>
                     </div>
                   ))}
-                </div>
+                </dl>
               </div>
             )}
 
@@ -330,9 +357,15 @@ export default async function ListingDetailPage({ params }: ListingPageProps) {
                   </div>
                 )}
                 <div>
-                  <h3 className="font-extrabold text-navy-900 text-sm sm:text-base leading-snug">
-                    {displayCompanyName}
-                  </h3>
+                  <h2 className="font-extrabold text-navy-900 text-sm sm:text-base leading-snug">
+                    {supplierHref ? (
+                      <Link href={supplierHref} className="hover:text-orange-700 underline underline-offset-2">
+                        {displayCompanyName}
+                      </Link>
+                    ) : (
+                      displayCompanyName
+                    )}
+                  </h2>
                   {isCompanyVerified(listing) && (
                     <div className="flex items-center gap-1 text-xs text-emerald-600 font-bold mt-0.5">
                       <ShieldCheck className="w-4 h-4" />
@@ -367,6 +400,26 @@ export default async function ListingDetailPage({ params }: ListingPageProps) {
             </div>
           </div>
         </div>
+
+        {[
+          { title: `Benzer ${shortCategoryName(categoryName || 'ilan').toLocaleLowerCase('tr')} ilanları`, items: similar },
+          { title: `${listing.city_name || 'Aynı bölge'} içindeki diğer ilanlar`, items: sameArea },
+        ]
+          .filter((g) => g.items.length > 0)
+          .map((g) => (
+            <section key={g.title} className="space-y-4">
+              <h2 className="section-title">{g.title}</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {g.items.map((l) => (
+                  <ListingCard key={l.id} listing={l} />
+                ))}
+              </div>
+            </section>
+          ))}
+        <LandingLinks title="Bu bölgedeki ilan sayfaları" links={placeLinks} />
+        {categorySlug && (
+          <LandingLinks title="Hesaplayıcılar, fiyatlar ve rehberler" links={relatedLinks(categorySlug, mainCategory?.slug)} />
+        )}
       </div>
     </div>
   );

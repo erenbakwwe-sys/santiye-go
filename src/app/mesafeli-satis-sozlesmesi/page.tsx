@@ -1,10 +1,14 @@
+import { pageMetadata } from '@/lib/seo/metadata';
 import Link from 'next/link';
 import { ArrowLeft, ShieldAlert } from 'lucide-react';
 
-export const metadata = {
-  alternates: { canonical: '/mesafeli-satis-sozlesmesi' },
+// Taslak hukuki metin: okunabilir ama arama motorunda listelenmez.
+export const metadata = pageMetadata({
   title: 'Mesafeli satış sözleşmesi',
-};
+  description: 'ŞantiyeGO üyelik paketlerinin internetten satışı için geçerli olan mesafeli satış sözleşmesi.',
+  path: '/mesafeli-satis-sozlesmesi',
+  index: false,
+});
 
 export default function DistanceSalesAgreementPage() {
   return (

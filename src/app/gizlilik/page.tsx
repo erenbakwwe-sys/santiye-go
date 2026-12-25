@@ -1,12 +1,15 @@
-export const metadata = {
-  alternates: { canonical: '/gizlilik' },
+import Breadcrumbs from '@/components/seo/Breadcrumbs';
+import { pageMetadata } from '@/lib/seo/metadata';
+export const metadata = pageMetadata({
   title: 'Gizlilik politikası',
   description: 'ŞantiyeGO gizlilik ve çerez politikası: hangi bilgilerin toplandığı ve nasıl korunduğu.',
-};
+  path: '/gizlilik',
+});
 
 export default function PrivacyPage() {
   return (
-    <div className="max-w-4xl mx-auto px-4 py-12">
+    <div className="max-w-4xl mx-auto px-4 pt-6 pb-12 space-y-4">
+      <Breadcrumbs items={[{ name: 'Ana sayfa', url: '/' }, { name: 'Gizlilik politikası', url: '/gizlilik' }]} />
       <div className="bg-white rounded-2xl border border-slate-200 p-8 sm:p-12 shadow-sm space-y-6 text-sm text-slate-600 leading-relaxed">
         <h1 className="text-2xl sm:text-3xl font-black text-navy-900 border-b border-slate-100 pb-4">
           Gizlilik ve Çerez Politikası

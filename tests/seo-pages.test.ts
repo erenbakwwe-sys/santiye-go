@@ -11,11 +11,11 @@ const title = (place: string, name: string, slug: string, types: string[] = []) 
   landingTexts(place, name, offerKind(slug, types.map((listing_type) => ({ listing_type })))).title;
 
 test('başlıkta satılık ürün kiralık, hizmet iki kez kiralama görünmez', () => {
-  assert.equal(title('İstanbul', 'Çimento', 'cimento', ['sale']), 'İstanbul Satılık Çimento İlanları ve Fiyatları');
-  assert.equal(title('İstanbul', 'Kamyon Kiralama', 'kamyon-kiralama', ['rental']), 'İstanbul Kamyon Kiralama İlanları ve Fiyatları');
-  assert.equal(title('İzmir', 'Forklift', 'forklift', ['rental']), 'İzmir Kiralık Forklift İlanları ve Fiyatları');
-  assert.equal(title('', 'İş Makineleri', 'is-makineleri'), 'Kiralık ve Satılık İş Makineleri İlanları ve Fiyatları');
-  assert.equal(title('', 'Motor Parçaları', 'motor-parcalari'), 'Satılık Motor Parçaları İlanları ve Fiyatları');
+  assert.equal(title('İstanbul', 'Çimento', 'cimento', ['sale']), 'İstanbul Satılık Çimento Fiyatları ve İlanları');
+  assert.equal(title('İstanbul', 'Kamyon Kiralama', 'kamyon-kiralama', ['rental']), 'İstanbul Kamyon Kiralama Fiyatları ve İlanları');
+  assert.equal(title('İzmir', 'Forklift', 'forklift', ['rental']), 'İzmir Kiralık Forklift Fiyatları ve İlanları');
+  assert.equal(title('', 'İş Makineleri', 'is-makineleri'), 'Kiralık ve Satılık İş Makineleri Fiyatları ve İlanları');
+  assert.equal(title('', 'Motor Parçaları', 'motor-parcalari'), 'Satılık Motor Parçaları Fiyatları ve İlanları');
 });
 
 const listing = (over: Partial<Listing>) =>

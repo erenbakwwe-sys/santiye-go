@@ -36,15 +36,21 @@ const KIND_PREFIX: Record<OfferKind, string> = {
 
 const sentenceCase = (s: string) => s.charAt(0).toLocaleUpperCase('tr') + s.slice(1);
 
+/** "Vinç (Mobil / Kule)" → "Vinç": parantezli açıklama başlıkta yer kaplamasın. */
+export const shortCategoryName = (name: string) => name.replace(/\s*\([^)]*\)/g, '').trim();
+
+/** "Kiralık Vinç", "Satılık Çimento", "Kamyon Kiralama" */
+export const kindName = (categoryName: string, kind: OfferKind) => `${KIND_PREFIX[kind]}${shortCategoryName(categoryName)}`;
+
 /** place boşsa Türkiye geneli kategori sayfası. */
 export function landingTexts(place: string, categoryName: string, kind: OfferKind, slug = '') {
   const keywords = categoryKeywords(slug);
-  const name = `${KIND_PREFIX[kind]}${categoryName}`;
-  const heading = `${place ? `${place} ` : ''}${name} İlanları`;
+  const name = kindName(categoryName, kind);
+  const prefix = place ? `${place} ` : '';
   return {
-    heading,
-    title: `${heading} ve Fiyatları`,
-    description: `${place || 'Türkiye'} genelindeki ${name} ilanlarını ve fiyatlarını karşılaştırın, ücretsiz teklif alın.${
+    heading: `${prefix}${name} İlanları ve Fiyatları`,
+    title: `${prefix}${name} Fiyatları ve İlanları`,
+    description: `${place || 'Türkiye'} genelindeki ${name.toLocaleLowerCase('tr')} ilanlarını karşılaştırın, tedarikçilerden ücretsiz fiyat teklifi alın.${
       keywords.length ? ` ${sentenceCase(keywords.slice(0, 3).join(', '))}.` : ''
     }`,
     keywords,

@@ -28,6 +28,7 @@ import { createQuoteRequest } from '@/lib/services/quote-service';
 import { getActiveProfile } from '@/lib/services/auth-service';
 import { sortByTurkishName } from '@/lib/utils/city-sort';
 import { serializeDraft, parseDraft } from '@/lib/utils/form-draft';
+import { track } from '@/lib/analytics/track';
 import { isExpressMainCategory, type Fulfillment } from '@/lib/express';
 
 const DRAFT_KEY = 'santiyego_teklif_taslak';
@@ -50,6 +51,7 @@ function clampQty(n: number): number {
 function resolveCategoryBySlug(slug: string | null): { mainId: string; subId: string } | null {
   if (!slug) return null;
   for (const cat of CATEGORIES) {
+    if (cat.slug === slug && cat.subcategories?.[0]) return { mainId: cat.id, subId: cat.subcategories[0].id };
     const sub = cat.subcategories?.find((sc) => sc.slug === slug);
     if (sub) return { mainId: cat.id, subId: sub.id };
   }
@@ -69,7 +71,13 @@ function MultiVendorQuoteForm() {
   const calcTitle = fromCalc ? (searchParams.get('title') ?? '').slice(0, MAX_TITLE_LEN) : '';
   const calcDescription = fromCalc ? (searchParams.get('description') ?? '').slice(0, MAX_DESC_LEN) : '';
   const calcQty = fromCalc ? clampQty(parseInt(searchParams.get('qty') ?? '1', 10)) : 1;
-  const calcCat = fromCalc ? resolveCategoryBySlug(searchParams.get('cat')) : null;
+  // Şehir/kategori sayfalarından gelen ön seçim: ?category=vinc&city=34&district=2012
+  const calcCat = resolveCategoryBySlug(searchParams.get(fromCalc ? 'cat' : 'category'));
+  const presetCity = CITIES.find((c) => c.id === Number(searchParams.get('city')));
+  const presetDistrict = presetCity
+    ? DISTRICTS.find((d) => d.id === Number(searchParams.get('district')) && d.city_id === presetCity.id) ||
+      DISTRICTS.find((d) => d.city_id === presetCity.id)
+    : undefined;
 
   const [selectedMainCat, setSelectedMainCat] = useState(calcCat?.mainId ?? CATEGORIES[0].id);
   const currentCategory = CATEGORIES.find((c) => c.id === selectedMainCat) || CATEGORIES[0];
@@ -83,8 +91,8 @@ function MultiVendorQuoteForm() {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
 
-  const [cityId, setCityId] = useState<number>(34); // İstanbul default
-  const [districtId, setDistrictId] = useState<number>(104); // Tuzla default
+  const [cityId, setCityId] = useState<number>(presetCity?.id ?? 34); // İstanbul default
+  const [districtId, setDistrictId] = useState<number>(presetDistrict?.id ?? 104); // Tuzla default
   const [addressDetail, setAddressDetail] = useState('');
   const [searchRadiusKm, setSearchRadiusKm] = useState<number>(50);
 
@@ -105,6 +113,10 @@ function MultiVendorQuoteForm() {
   const [errorMessage, setErrorMessage] = useState('');
   const [draftRestored, setDraftRestored] = useState(false);
   const [loggedOut, setLoggedOut] = useState(false);
+
+  useEffect(() => {
+    track('quote_request_start', { source: fromCalc ? 'calculator' : 'form' });
+  }, [fromCalc]);
 
   // Giriş durumunu sayfa açılışında öğren (yalnız bilgi satırı için)
   useEffect(() => {
@@ -146,7 +158,7 @@ function MultiVendorQuoteForm() {
     if (str('startDate') !== null) setStartDate(str('startDate')!);
     if (str('endDate') !== null) setEndDate(str('endDate')!);
     const city = CITIES.find((c) => c.id === Number(d.cityId));
-    if (city) {
+    if (city && !presetCity) {
       setCityId(city.id);
       const dist = DISTRICTS.find((x) => x.id === Number(d.districtId) && x.city_id === city.id);
       if (dist) setDistrictId(dist.id);
@@ -306,6 +318,7 @@ function MultiVendorQuoteForm() {
         try {
           sessionStorage.removeItem(DRAFT_KEY);
         } catch {}
+        track('quote_request_submit', { source: fromCalc ? 'calculator' : 'form' });
         setSuccess(true);
         setTimeout(() => {
           router.push('/alici-paneli/taleplerim');

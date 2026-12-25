@@ -1,10 +1,14 @@
+import { pageMetadata } from '@/lib/seo/metadata';
 import Link from 'next/link';
 import { ArrowLeft, ShieldAlert, Sparkles, AlertOctagon, RotateCcw, CheckCircle2 } from 'lucide-react';
 
-export const metadata = {
-  alternates: { canonical: '/reklam-kosullari' },
+// Taslak hukuki metin: okunabilir ama arama motorunda listelenmez.
+export const metadata = pageMetadata({
   title: 'Reklam koşulları',
-};
+  description: 'ŞantiyeGO’da öne çıkan ilan ve reklam alanlarının kullanım koşulları.',
+  path: '/reklam-kosullari',
+  index: false,
+});
 
 export default function AdvertisingTermsPage() {
   return (

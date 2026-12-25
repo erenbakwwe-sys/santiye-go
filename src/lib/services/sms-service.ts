@@ -5,7 +5,6 @@
  */
 
 import { createClient } from '@/lib/supabase/client';
-import crypto from 'crypto';
 
 export interface SendOtpResult {
   success: boolean;
@@ -54,7 +53,10 @@ export function normalizeTurkishPhone(input: string): { valid: boolean; formatte
 /**
  * SHA-256 Özetleme (Kodun veritabanında açık tutulmaması için)
  */
-function hashOtpCode(code: string): string {
+async function hashOtpCode(code: string): Promise<string> {
+  // Yalnız kod gönderilirken yüklenir: bu dosya üst menü üzerinden her sayfaya girdiği için
+  // doğrudan import, ziyaretçiye ~125 KB'lık kullanılmayan bir kütüphane indiriyordu.
+  const { default: crypto } = await import('crypto');
   return crypto.createHash('sha256').update(code.trim()).digest('hex');
 }
 
@@ -197,7 +199,7 @@ export async function sendPhoneOtp(rawPhone: string): Promise<SendOtpResult> {
 
   // 2. Kod üretimi ve zaman aşımı hesaplama (5 dakika geçerlilik)
   const code = generate6DigitOtp();
-  const codeHash = hashOtpCode(code);
+  const codeHash = await hashOtpCode(code);
   const expiresAt = new Date(now.getTime() + 5 * 60 * 1000); // 5 dk
   const resendAfter = new Date(now.getTime() + 60 * 1000); // 60 sn
 
@@ -258,7 +260,7 @@ export async function verifyPhoneOtp(rawPhone: string, code: string): Promise<Ve
   }
 
   const supabase = createClient();
-  const codeHash = hashOtpCode(code.trim());
+  const codeHash = await hashOtpCode(code.trim());
 
   const isSupabaseConfigured =
     process.env.NEXT_PUBLIC_SUPABASE_URL &&

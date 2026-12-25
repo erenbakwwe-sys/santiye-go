@@ -1,5 +1,6 @@
 'use client';
 
+import { track } from '@/lib/analytics/track';
 import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -196,6 +197,8 @@ function RegisterForm() {
       if (!res.success) {
         throw new Error(res.error || 'Kayıt işlemi sırasında bir hata oluştu.');
       }
+
+      if (role === 'company') track('supplier_registration');
 
       // E-posta ile 6 haneli güvenlik kodunu gönder
       let otpBody: unknown = null;

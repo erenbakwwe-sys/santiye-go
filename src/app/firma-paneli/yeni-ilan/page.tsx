@@ -1,5 +1,7 @@
 'use client';
 
+import { track } from '@/lib/analytics/track';
+import { slugifyTR } from '@/lib/seo/slug';
 import PriceInput from '@/components/common/PriceInput';
 import { useState, useEffect, useRef } from 'react';
 import { validateListingStep, firstInvalidStep } from '@/lib/utils/listing-steps';
@@ -522,16 +524,7 @@ export default function NewListingPage() {
       }
 
       // Slug üretimi
-      const baseSlug = title
-        .toLowerCase()
-        .replace(/ğ/g, 'g')
-        .replace(/ü/g, 'u')
-        .replace(/ş/g, 's')
-        .replace(/ı/g, 'i')
-        .replace(/ö/g, 'o')
-        .replace(/ç/g, 'c')
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '');
+      const baseSlug = slugifyTR(title).slice(0, 100).replace(/-+$/, '');
       const uniqueSlug = `${baseSlug || 'ilan'}-${Date.now().toString(36)}`;
 
       const sanitizedTitle = sanitizeContent(title.trim()).maskedText;
@@ -613,6 +606,7 @@ export default function NewListingPage() {
         if (!editId && !isCopy) localStorage.removeItem(LISTING_DRAFT_KEY);
       } catch {}
 
+      track('listing_created', { listing_type: listingType });
       setSuccess(true);
       // Kaydet düğmesi sayfanın altında; onay yazısı üstte kaldığı için görünür olsun.
       try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch {}

@@ -1,5 +1,6 @@
 'use client';
 
+import { slugifyTR } from '@/lib/seo/slug';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
@@ -79,7 +80,7 @@ export default function AdminCategoriesPage() {
     const payload: Partial<Category> = {
       id: editingCat?.id,
       name: catName.trim(),
-      slug: catSlug.trim() || catName.toLowerCase().replace(/[^a-z0-9]/g, '-'),
+      slug: catSlug.trim() || slugifyTR(catName),
       order_index: Number(orderIndex),
       is_active: true,
       allowed_listing_types: allowedTypes,
@@ -116,7 +117,7 @@ export default function AdminCategoriesPage() {
     if (!activeCategory || !newAttrName.trim()) return;
 
     setAttrSaving(true);
-    const slug = newAttrSlug.trim() || newAttrName.toLowerCase().replace(/[^a-z0-9]/g, '_');
+    const slug = newAttrSlug.trim() || slugifyTR(newAttrName).replace(/-/g, '_');
     const options = newAttrOptions
       ? newAttrOptions.split(',').map((o) => o.trim()).filter(Boolean)
       : undefined;

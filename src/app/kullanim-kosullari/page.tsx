@@ -1,14 +1,17 @@
+import Breadcrumbs from '@/components/seo/Breadcrumbs';
+import { pageMetadata } from '@/lib/seo/metadata';
 import { AlertTriangle, ShieldCheck } from 'lucide-react';
 
-export const metadata = {
-  alternates: { canonical: '/kullanim-kosullari' },
+export const metadata = pageMetadata({
   title: 'Kullanım koşulları',
   description: 'ŞantiyeGO’yu kullanırken alıcılar ve firmalar için geçerli olan kurallar ve sorumluluklar.',
-};
+  path: '/kullanim-kosullari',
+});
 
 export default function TermsPage() {
   return (
-    <div className="max-w-4xl mx-auto px-4 py-12">
+    <div className="max-w-4xl mx-auto px-4 pt-6 pb-12 space-y-4">
+      <Breadcrumbs items={[{ name: 'Ana sayfa', url: '/' }, { name: 'Kullanım koşulları', url: '/kullanim-kosullari' }]} />
       <div className="bg-white rounded-2xl border border-slate-200 p-8 sm:p-12 shadow-sm space-y-6 text-sm text-slate-600 leading-relaxed">
         {/* Legal Disclaimer Badge */}
         <div className="p-4 bg-amber-50 border border-amber-300 rounded-xl flex items-start gap-3 text-xs text-amber-900">

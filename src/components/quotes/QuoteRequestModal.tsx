@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { track } from '@/lib/analytics/track';
+import { useEffect, useState } from 'react';
 import { Listing } from '@/types/database';
 import { listingCompanyName } from '@/lib/utils/listing-display';
 import { createQuoteRequest } from '@/lib/services/quote-service';
@@ -31,6 +32,10 @@ export default function QuoteRequestModal({
   const [success, setSuccess] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
+  useEffect(() => {
+    if (isOpen) track('quote_request_start', { source: 'listing', listing_id: listing.id });
+  }, [isOpen, listing.id]);
+
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -60,6 +65,7 @@ export default function QuoteRequestModal({
     setLoading(false);
 
     if (res.success) {
+      track('quote_request_submit', { source: 'listing', listing_id: listing.id });
       trackConversion(listing.id, 'quote_request', res.request?.id);
       setSuccess(true);
       setTimeout(() => {
