@@ -35,3 +35,10 @@ test('gönderirken ilk eksik adım bulunur', () => {
   assert.deepEqual(firstInvalidStep({ ...ok, priceDaily: '' }), { step: 2, message: validateListingStep(2, { ...ok, priceDaily: '' }) });
   assert.equal(firstInvalidStep({ ...ok, categoryId: '', priceDaily: '' })?.step, 0);
 });
+
+test('"Fiyat yazma, teklif al" seçilirse kiralık ve satılıkta fiyat istenmez', () => {
+  const q = { ...ok, priceDaily: '', pricingType: 'custom_quote' };
+  assert.equal(firstInvalidStep(q), null);
+  assert.equal(firstInvalidStep({ ...q, listingType: 'sale' }), null);
+  assert.match(validateListingStep(2, { ...q, pricingType: 'fixed' }), /teklif al/i);
+});

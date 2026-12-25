@@ -5,7 +5,7 @@ import { formatDistance, listingCompanyName } from '@/lib/utils/listing-display'
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { Heart, Scale, CameraOff } from 'lucide-react';
-import { unitRatePrice } from '@/lib/utils/listing-price';
+import { isQuoteOnly, unitRatePrice } from '@/lib/utils/listing-price';
 import { Listing } from '@/types/database';
 import { recordAdClick } from '@/lib/services/ad-service';
 import { createClient } from '@/lib/supabase/client';
@@ -117,6 +117,17 @@ export default function ListingCard({
     const main = 'text-[17px] font-semibold text-navy-900 tabular';
     const unit = 'text-xs font-normal text-slate-500 ml-1';
 
+    // Fiyatı yazılmamış ilan: düğme ilan sayfasında teklif formunu açar.
+    const quoteButton = (
+      <Link
+        href={`/ilan/${listing.slug || listing.id}?teklif=1`}
+        onClick={() => listing.ad_campaign_id && recordAdClick(listing.ad_campaign_id)}
+        className="shrink-0 inline-flex items-center min-h-[40px] px-4 rounded-md bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold transition-colors"
+      >
+        Teklif al
+      </Link>
+    );
+
     const unitRate = unitRatePrice(listing);
     if (unitRate) {
       return (
@@ -126,16 +137,10 @@ export default function ListingCard({
       );
     }
 
-    if (listing.listing_type === 'service' || listing.pricing_type === 'custom_quote') {
-      return <div className="text-sm font-medium text-slate-700">Teklif usulü</div>;
-    }
+    if (isQuoteOnly(listing)) return quoteButton;
 
     if (listing.listing_type === 'sale') {
-      return listing.price_sale ? (
-        <div className={main}>{fmt(listing.price_sale)} ₺</div>
-      ) : (
-        <div className="text-sm font-medium text-slate-700">Fiyat sorunuz</div>
-      );
+      return <div className={main}>{fmt(listing.price_sale!)} ₺</div>;
     }
 
     if (listing.price_daily) {
@@ -159,7 +164,12 @@ export default function ListingCard({
       );
     }
 
-    return <div className="text-sm font-medium text-slate-700">Fiyat sorunuz</div>;
+    // Buraya yalnız haftalık fiyatı olan kiralık ilan düşer.
+    return (
+      <div className={main}>
+        {fmt(listing.price_weekly!)} ₺<span className={unit}>/ hafta</span>
+      </div>
+    );
   };
 
   const hasImage = !!(listing.images && listing.images.length > 0 && listing.images[0]);

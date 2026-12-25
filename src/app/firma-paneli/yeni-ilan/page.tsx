@@ -24,6 +24,7 @@ import {
   Briefcase,
   Users,
 } from 'lucide-react';
+import { priceColumns } from '@/lib/utils/listing-price';
 import { CATEGORIES, CITIES, DISTRICTS } from '@/lib/mock-data';
 import LocationPicker from '@/components/map/LocationPicker';
 import { ListingStatus, ListingType, CategoryAttribute } from '@/types/database';
@@ -315,7 +316,7 @@ export default function NewListingPage() {
   const [step, setStep] = useState(0);
   const [stepError, setStepError] = useState('');
 
-  const stepFields = { categoryId: categoryId ? String(categoryId) : '', title, description, listingType, priceDaily, priceSale };
+  const stepFields = { categoryId: categoryId ? String(categoryId) : '', title, description, listingType, priceDaily, priceSale, pricingType };
   const validateStep = (i: number): string => validateListingStep(i, stepFields);
 
   const goNext = () => {
@@ -560,10 +561,7 @@ export default function NewListingPage() {
         slug: uniqueSlug,
         description: sanitizedDesc,
         listing_type: listingType,
-        price_daily: priceDaily ? Number(priceDaily) : null,
-        price_weekly: priceWeekly ? Number(priceWeekly) : null,
-        price_monthly: priceMonthly ? Number(priceMonthly) : null,
-        price_sale: priceSale ? Number(priceSale) : null,
+        ...priceColumns({ pricingType, priceDaily, priceWeekly, priceMonthly, priceSale }),
         currency: 'TRY',
         is_operator_included: isOperatorIncluded,
         is_fuel_included: isFuelIncluded,
@@ -977,6 +975,34 @@ export default function NewListingPage() {
               Fiyat ve koşullar
             </h3>
 
+            {listingType !== 'service' && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="group" aria-label="Fiyat seçimi">
+                {[
+                  { quote: false, title: 'Fiyat yazacağım', note: 'Fiyatınız ilanda görünür.' },
+                  { quote: true, title: 'Fiyat yazma, teklif al', note: 'İlanda fiyat yerine “Teklif al” düğmesi çıkar; fiyatı müşteriye siz verirsiniz.' },
+                ].map((o) => {
+                  const selected = (pricingType === 'custom_quote') === o.quote;
+                  return (
+                    <button
+                      key={o.title}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => {
+                        if (!selected) setPricingType(o.quote ? 'custom_quote' : 'fixed');
+                        setStepError('');
+                      }}
+                      className={`p-4 rounded-xl border-2 text-left transition ${
+                        selected ? 'border-orange-500 bg-orange-50' : 'border-slate-200 bg-white hover:border-slate-400'
+                      }`}
+                    >
+                      <span className="block text-sm font-extrabold text-navy-900">{o.title}</span>
+                      <span className="block text-xs text-slate-600 mt-1">{o.note}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             {listingType === 'service' ? (
               /* Service Pricing Model */
               <div className="space-y-4 p-4 rounded-xl bg-orange-50/40 border border-orange-200">
@@ -1047,7 +1073,7 @@ export default function NewListingPage() {
                   </div>
                 )}
               </div>
-            ) : listingType === 'rental' ? (
+            ) : listingType === 'rental' && pricingType === 'custom_quote' ? null : listingType === 'rental' ? (
               /* Rental Pricing */
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
@@ -1088,6 +1114,7 @@ export default function NewListingPage() {
             ) : (
               /* Sale Pricing */
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {pricingType !== 'custom_quote' && (
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
                     Satış Fiyatı (TL) *
@@ -1100,6 +1127,7 @@ export default function NewListingPage() {
                     className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold focus:border-orange-500 focus:outline-none"
                   />
                 </div>
+                )}
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
                     Minimum Sipariş Miktarı
