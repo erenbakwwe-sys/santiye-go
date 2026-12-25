@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { landingTexts, offerKind } from '../src/lib/seo/landing';
-import { getListingProductSchema } from '../src/lib/seo/jsonld';
+import { CATEGORIES } from '../src/lib/mock-data';
+import { CATEGORY_KEYWORDS } from '../src/lib/seo/category-keywords';
+import { getListingProductSchema, getOrganizationSchema, getWebsiteSchema } from '../src/lib/seo/jsonld';
 import { parseListingQuery } from '../src/app/ilanlar/listing-query';
 import type { Listing } from '../src/types/database';
 
@@ -39,4 +41,20 @@ test('adres filtreleri aramaya doğru çevrilir', () => {
     [q.category, q.city, q.radius, q.page, q.sort, q.limit, q.operator_included, q.lat],
     ['vinc', 34, undefined, 1, 'distance', 8, true, undefined],
   );
+});
+
+test('her kategorinin arama kelimeleri var, tekrar ve olmayan kategori yok', () => {
+  const slugs = CATEGORIES.flatMap((c) => [c, ...(c.subcategories || [])]).map((c) => c.slug);
+  assert.deepEqual(Object.keys(CATEGORY_KEYWORDS).sort(), [...slugs].sort());
+  for (const [slug, words] of Object.entries(CATEGORY_KEYWORDS)) {
+    assert.ok(words.length >= 3 && words.length <= 6, slug);
+    assert.equal(new Set(words).size, words.length, slug);
+  }
+});
+
+test('marka farklı yazımlarıyla tanıtılır', () => {
+  for (const s of [getWebsiteSchema(), getOrganizationSchema()] as Record<string, unknown>[]) {
+    assert.equal(s.name, 'ŞantiyeGO');
+    assert.ok((s.alternateName as string[]).includes('Şantiye GO'));
+  }
 });

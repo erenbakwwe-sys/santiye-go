@@ -4,6 +4,7 @@
  * ilanlardan; ilan yoksa kategorinin genel yapısından belirlenir.
  */
 import { CATEGORIES } from '@/lib/mock-data';
+import { categoryKeywords } from '@/lib/seo/category-keywords';
 
 export type OfferKind = 'rental' | 'sale' | 'service' | 'mixed';
 
@@ -33,13 +34,19 @@ const KIND_PREFIX: Record<OfferKind, string> = {
   service: '',
 };
 
+const sentenceCase = (s: string) => s.charAt(0).toLocaleUpperCase('tr') + s.slice(1);
+
 /** place boşsa Türkiye geneli kategori sayfası. */
-export function landingTexts(place: string, categoryName: string, kind: OfferKind) {
+export function landingTexts(place: string, categoryName: string, kind: OfferKind, slug = '') {
+  const keywords = categoryKeywords(slug);
   const name = `${KIND_PREFIX[kind]}${categoryName}`;
   const heading = `${place ? `${place} ` : ''}${name} İlanları`;
   return {
     heading,
     title: `${heading} ve Fiyatları`,
-    description: `${place || 'Türkiye'} genelindeki ${name} ilanlarını ve fiyatlarını karşılaştırın, firmalardan ücretsiz teklif alın.`,
+    description: `${place || 'Türkiye'} genelindeki ${name} ilanlarını ve fiyatlarını karşılaştırın, ücretsiz teklif alın.${
+      keywords.length ? ` ${sentenceCase(keywords.slice(0, 3).join(', '))}.` : ''
+    }`,
+    keywords,
   };
 }

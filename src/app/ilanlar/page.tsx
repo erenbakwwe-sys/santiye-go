@@ -16,6 +16,7 @@ interface Props {
 }
 
 const DEFAULT_TEXTS = {
+  keywords: [] as string[],
   heading: 'İş makinesi, yapı malzemesi ve nakliye ilanları',
   title: 'Kiralık ve Satılık İş Makinesi, Malzeme İlanları',
   description:
@@ -38,14 +39,15 @@ function resolveCategory(sp: RawParams) {
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const sp = await searchParams;
   const { category, unknown } = resolveCategory(sp);
-  const { title, description } = category
-    ? landingTexts('', category.name, offerKind(category.slug))
+  const { title, description, keywords } = category
+    ? landingTexts('', category.name, offerKind(category.slug), category.slug)
     : DEFAULT_TEXTS;
   // Şehir, sıralama gibi filtreli adresler kategori sayfasının kopyasıdır; asıl adres kategori sayfası.
   const canonical = category ? `/ilanlar?category=${category.slug}` : '/ilanlar';
   return {
     title,
     description,
+    keywords: keywords.length ? keywords : undefined,
     alternates: { canonical },
     // Serbest arama ve olmayan kategori sayfaları Google'da listelenmez
     robots: unknown || getter(sp)('q') ? { index: false, follow: true } : undefined,
@@ -79,7 +81,7 @@ async function RelatedLinks({ slug }: { slug?: string }) {
 export default async function ListingsPage({ searchParams }: Props) {
   const sp = await searchParams;
   const { category } = resolveCategory(sp);
-  const texts = category ? landingTexts('', category.name, offerKind(category.slug)) : DEFAULT_TEXTS;
+  const texts = category ? landingTexts('', category.name, offerKind(category.slug), category.slug) : DEFAULT_TEXTS;
 
   return (
     <>
@@ -110,6 +112,11 @@ export default async function ListingsPage({ searchParams }: Props) {
       >
         <ListingsResults sp={sp} />
       </Suspense>
+      {texts.keywords.length > 0 && (
+        <p className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 text-sm text-slate-600">
+          İlgili aramalar: {texts.keywords.join(', ')}
+        </p>
+      )}
       <Suspense fallback={null}>
         <RelatedLinks slug={category?.slug} />
       </Suspense>

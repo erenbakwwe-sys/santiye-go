@@ -6,7 +6,7 @@
 
 import { Company, Listing } from '@/types/database';
 import { comparablePrices, unitRatePrice } from '@/lib/utils/listing-price';
-import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, absoluteUrl } from '@/lib/seo/site';
+import { SITE_URL, SITE_NAME, SITE_ALTERNATE_NAMES, SITE_DESCRIPTION, absoluteUrl } from '@/lib/seo/site';
 
 export function getOrganizationSchema() {
   const phone = process.env.NEXT_PUBLIC_SUPPORT_PHONE?.trim();
@@ -20,6 +20,7 @@ export function getOrganizationSchema() {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: SITE_NAME,
+    alternateName: SITE_ALTERNATE_NAMES,
     url: SITE_URL,
     logo: absoluteUrl('/brand/logo-full.png'),
     description: SITE_DESCRIPTION,
@@ -44,6 +45,7 @@ export function getWebsiteSchema() {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: SITE_NAME,
+    alternateName: SITE_ALTERNATE_NAMES,
     url: SITE_URL,
     inLanguage: 'tr-TR',
     potentialAction: {

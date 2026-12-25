@@ -37,12 +37,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     });
 
     const hasListings = res.total > 0;
-    const { title, description } = landingTexts(city.name, category.name, offerKind(category.slug, res.listings));
+    const { title, description, keywords } = landingTexts(city.name, category.name, offerKind(category.slug, res.listings), category.slug);
     const canonicalUrl = absoluteUrl(`/${citySlug}/${catSlug}`);
 
     return {
       title,
       description,
+      keywords,
       alternates: { canonical: canonicalUrl },
       robots: hasListings ? { index: true, follow: true } : { index: false, follow: true },
       openGraph: {
@@ -80,16 +81,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 
   const hasListings = res.total > 0;
-  const { title, description } = landingTexts(
+  const { title, description, keywords } = landingTexts(
     `${city.name} ${district.name}`,
     category.name,
     offerKind(category.slug, res.listings),
+    category.slug,
   );
   const canonicalUrl = absoluteUrl(`/${citySlug}/${distSlug}/${catSlug}`);
 
   return {
     title,
     description,
+    keywords,
     alternates: { canonical: canonicalUrl },
     robots: hasListings ? { index: true, follow: true } : { index: false, follow: true },
     openGraph: {
@@ -130,7 +133,7 @@ export default async function ProgrammaticCatchAllPage({ params }: Props) {
     });
 
     const listings = res.listings;
-    const texts = landingTexts(city.name, category.name, offerKind(category.slug, listings));
+    const texts = landingTexts(city.name, category.name, offerKind(category.slug, listings), category.slug);
     const breadcrumbItems = [
       { name: 'Ana Sayfa', url: '/' },
       { name: city.name, url: `/ilanlar?city=${city.id}` },
@@ -231,7 +234,7 @@ export default async function ProgrammaticCatchAllPage({ params }: Props) {
   });
 
   const listings = res.listings;
-  const texts = landingTexts(`${city.name} ${district.name}`, category.name, offerKind(category.slug, listings));
+  const texts = landingTexts(`${city.name} ${district.name}`, category.name, offerKind(category.slug, listings), category.slug);
   const breadcrumbItems = [
     { name: 'Ana Sayfa', url: '/' },
     { name: city.name, url: `/ilanlar?city=${city.id}` },

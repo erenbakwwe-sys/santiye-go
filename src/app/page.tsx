@@ -1,3 +1,4 @@
+import BrandFaq from '@/components/seo/BrandFaq';
 import LandingLinks from '@/components/seo/LandingLinks';
 import { getCityCategoryLinks } from '@/lib/seo/active-listings';
 import Link from 'next/link';
@@ -378,6 +379,8 @@ export default async function HomePage() {
             ))}
           </div>
         </section>
+
+        <BrandFaq />
 
         {/* Firmalar için */}
         <section className="hidden sm:block bg-navy-900 text-white rounded-md px-6 py-8 sm:px-10 sm:py-10 md:flex items-center justify-between gap-8">
