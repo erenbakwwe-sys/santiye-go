@@ -3,6 +3,7 @@ import { ShieldCheck, AlertTriangle, FileText, Lock } from 'lucide-react';
 export const metadata = {
   alternates: { canonical: '/kvkk' },
   title: 'KVKK aydınlatma metni',
+  description: 'ŞantiyeGO’nun kişisel verilerinizi hangi amaçla işlediğini ve KVKK kapsamındaki haklarınızı anlatan aydınlatma metni.',
 };
 
 export default function KvkkPage() {

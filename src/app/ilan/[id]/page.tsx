@@ -1,4 +1,4 @@
-import { isQuoteOnly } from '@/lib/utils/listing-price';
+import { isQuoteOnly, listingTypeLabel } from '@/lib/utils/listing-price';
 import { notFound } from 'next/navigation';
 import { listingCompanyName, isCompanyVerified, formatLocation } from '@/lib/utils/listing-display';
 import Image from 'next/image';
@@ -48,8 +48,12 @@ export async function generateMetadata({ params }: ListingPageProps) {
     .replace(/\s+/g, ' ')
     .slice(0, 160);
   const image = listing.images?.find((u) => /^https?:\/\//.test(u));
+  // Başlıkta il zaten geçiyorsa yalnız ilçe eklenir; uzun başlıkta marka eki atılır (Google ~60 karakterde keser).
+  const hasCity = !!listing.city_name && displayTitle.toLocaleLowerCase('tr').includes(listing.city_name.toLocaleLowerCase('tr'));
+  const titlePlace = hasCity ? listing.district_name : place;
+  const title = titlePlace ? `${displayTitle} – ${titlePlace}` : displayTitle;
   return {
-    title: place ? `${displayTitle} – ${place}` : displayTitle,
+    title: title.length > 48 ? { absolute: title } : title,
     description,
     alternates: { canonical: path },
     // Örnek (demo) ilanlar arama motorlarında listelenmez
@@ -59,7 +63,7 @@ export async function generateMetadata({ params }: ListingPageProps) {
       url: path,
       title: displayTitle,
       description,
-      images: image ? [{ url: image }] : undefined,
+      images: [{ url: image || '/og-image.png' }],
     },
   };
 }
@@ -78,6 +82,9 @@ export default async function ListingDetailPage({ params }: ListingPageProps) {
     : rawTitle;
   const displayCompanyName = listingCompanyName(listing);
 
+  const categoryName = listing.category?.name || listing.category_name;
+  const categorySlug = listing.category?.slug || listing.category_slug;
+
   const reviews = await getCompanyReviews(listing.company_id || 'f0000000-0000-0000-0000-000000000001');
 
   const whatsappMessage = encodeURIComponent(
@@ -89,9 +96,7 @@ export default async function ListingDetailPage({ params }: ListingPageProps) {
   const breadcrumbSchema = getBreadcrumbSchema([
     { name: 'Ana sayfa', url: '/' },
     { name: 'İlanlar', url: '/ilanlar' },
-    ...(listing.category?.name && listing.category?.slug
-      ? [{ name: listing.category.name, url: `/ilanlar?category=${listing.category.slug}` }]
-      : []),
+    ...(categoryName && categorySlug ? [{ name: categoryName, url: `/ilanlar?category=${categorySlug}` }] : []),
     { name: displayTitle, url: `/ilan/${listing.slug || listing.id}` },
   ]);
 
@@ -122,7 +127,7 @@ export default async function ListingDetailPage({ params }: ListingPageProps) {
                 listing.listing_type === 'rental' ? 'bg-navy-900' : 'bg-emerald-700'
               }`}
             >
-              {listing.listing_type === 'rental' ? 'Kiralık' : 'Satılık'}
+              {listingTypeLabel(listing.listing_type)}
             </span>
           </div>
         </div>
@@ -131,7 +136,7 @@ export default async function ListingDetailPage({ params }: ListingPageProps) {
         <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 font-semibold">
             <span className="px-2.5 py-1 rounded-md bg-orange-50 text-orange-700 font-bold">
-              {listing.category?.name || 'Genel'}
+              {categoryName || 'Genel'}
             </span>
             <span>•</span>
             <span className="flex items-center gap-1 text-slate-700">

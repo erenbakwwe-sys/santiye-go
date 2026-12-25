@@ -85,7 +85,7 @@ async function runPrompt7Tests() {
     updated_at: new Date().toISOString(),
   };
 
-  const productSchema = getListingProductSchema(mockListing);
+  const productSchema = getListingProductSchema(mockListing)!;
   assert(productSchema.offers?.price === 12000, 'Ürün fiyatı gerçek teklif verisinden çekildi');
   assert(!productSchema.aggregateRating, 'Yorum olmayan ilanda SAHTE AggregateRating ŞEMASI OLUŞTURULMAZ');
 

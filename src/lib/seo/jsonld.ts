@@ -5,6 +5,7 @@
  */
 
 import { Company, Listing } from '@/types/database';
+import { comparablePrices, unitRatePrice } from '@/lib/utils/listing-price';
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, absoluteUrl } from '@/lib/seo/site';
 
 export function getOrganizationSchema() {
@@ -69,8 +70,14 @@ export function getBreadcrumbSchema(items: { name: string; url: string }[]) {
   };
 }
 
-export function getListingProductSchema(listing: Listing) {
-  const price = listing.price_daily || listing.price_sale || listing.price_monthly;
+/**
+ * Fiyatı da puanı da olmayan ilanda null döner: Google, Product için bunlardan en az birini şart koşar.
+ * Fiyat, sayfada görünenle aynıdır (satılıkta satış, kiralıkta kira fiyatı).
+ */
+export function getListingProductSchema(listing: Listing): Record<string, any> | null {
+  const shown = comparablePrices(listing);
+  const price = unitRatePrice(listing)?.amount ?? shown.sale ?? shown.daily ?? shown.monthly ?? shown.weekly;
+  const companyName = (listing.company?.name || listing.company_name || '').trim();
   const isAvailable = listing.status === 'active';
 
   const schema: Record<string, any> = {
@@ -81,7 +88,7 @@ export function getListingProductSchema(listing: Listing) {
     image: (listing.images || []).filter((u) => /^https?:\/\//.test(u)).length
       ? (listing.images || []).filter((u) => /^https?:\/\//.test(u))
       : [absoluteUrl('/og-image.png')],
-    category: listing.category?.name || 'İş Makineleri & Ekipman',
+    category: listing.category?.name || listing.category_name || undefined,
   };
 
   if (price && price > 0) {
@@ -91,10 +98,7 @@ export function getListingProductSchema(listing: Listing) {
       priceCurrency: 'TRY',
       availability: isAvailable ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
       url: absoluteUrl(`/ilan/${listing.slug || listing.id}`),
-      seller: {
-        '@type': 'Organization',
-        name: listing.company?.name || 'Onaylı Tedarikçi',
-      },
+      ...(companyName ? { seller: { '@type': 'Organization', name: companyName } } : {}),
     };
   }
 
@@ -109,7 +113,7 @@ export function getListingProductSchema(listing: Listing) {
     };
   }
 
-  return schema;
+  return schema.offers || schema.aggregateRating ? schema : null;
 }
 
 export function getLocalBusinessSchema(company: Company) {

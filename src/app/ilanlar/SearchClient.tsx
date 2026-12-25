@@ -1,7 +1,7 @@
 'use client';
 
 import PriceInput from '@/components/common/PriceInput';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useTransition } from 'react';
 import { toggleCompareId } from '@/lib/utils/compare-selection';
 import { useSearchParams, useRouter } from 'next/navigation';
 import {
@@ -29,15 +29,25 @@ import CompareDrawer from '@/components/comparison/CompareDrawer';
 import LocationAutocomplete from '@/components/search/LocationAutocomplete';
 import { CATEGORIES, CITIES, DISTRICTS } from '@/lib/mock-data';
 import { searchListings } from '@/lib/services/listing-service';
+import { parseListingQuery } from './listing-query';
 import { getCategoryAttributes } from '@/lib/services/attribute-service';
 import { CategoryAttribute, Listing, SearchResult } from '@/types/database';
 import { getActiveAdsForSlot } from '@/lib/services/ad-service';
 import { recordAnalyticsEvent } from '@/lib/services/analytics-service';
 import FindSupplierBox from '@/components/help/FindSupplierBox';
 
-export default function SearchClient() {
+interface SearchClientProps {
+  /** Sunucuda yapılan ilk arama; ilanlar HTML içinde gelir (arama motorları için de). */
+  serverResult?: SearchResult | null;
+  serverKey?: string;
+}
+
+export default function SearchClient({ serverResult = null, serverKey = '' }: SearchClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
+
+  // Sonraki sayfa sunucudan gelene kadar "taranıyor" göstergesi açık kalır.
+  const go = (url: string) => startNavigation(() => router.push(url));
 
   // Read URL State
   const qParam = searchParams.get('q') || '';
@@ -104,15 +114,13 @@ export default function SearchClient() {
   const [locationLabel, setLocationLabel] = useState(locationLabelParam);
 
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
-  const [searchResult, setSearchResult] = useState<SearchResult>({
-    listings: [],
-    total: 0,
-    page: 1,
-    limit: 12,
-    totalPages: 1,
-  });
+  const [searchResult, setSearchResult] = useState<SearchResult>(
+    serverResult || { listings: [], total: 0, page: 1, limit: 12, totalPages: 1 },
+  );
   const [sponsoredListings, setSponsoredListings] = useState<Listing[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [fetching, setFetching] = useState(!serverResult);
+  const [navigating, startNavigation] = useTransition();
+  const loading = fetching || navigating;
 
   // Compare Selected State (Max 3)
   const [compareIds, setCompareIds] = useState<string[]>([]);
@@ -129,9 +137,8 @@ export default function SearchClient() {
 
   // Sync with searchParams
   useEffect(() => {
+    let cancelled = false;
     async function loadData() {
-      setLoading(true);
-
       // Fetch active sponsored listings according to strict geo/category filters
       const { listings: sponsored } = getActiveAdsForSlot({
         productId: 'sponsored_listing',
@@ -141,28 +148,15 @@ export default function SearchClient() {
       });
       setSponsoredListings(sponsored);
 
-      const res = await searchListings({
-        q: qParam || undefined,
-        category: categoryParam || undefined,
-        subcategory: subcategoryParam || undefined,
-        city: cityParam ? Number(cityParam) : undefined,
-        district: districtParam ? Number(districtParam) : undefined,
-        neighborhood: neighborhoodParam ? Number(neighborhoodParam) : undefined,
-        postal_code: postalCodeParam || undefined,
-        radius: radiusParam && radiusParam !== 'all' ? Number(radiusParam) : undefined,
-        lat: latParam ? Number(latParam) : undefined,
-        lng: lngParam ? Number(lngParam) : undefined,
-        min_price: minPriceParam ? Number(minPriceParam) : undefined,
-        max_price: maxPriceParam ? Number(maxPriceParam) : undefined,
-        listing_type: (listingTypeParam as any) || undefined,
-        operator_included: operatorParam ? operatorParam === 'true' : undefined,
-        fuel_included: fuelParam ? fuelParam === 'true' : undefined,
-        transport_included: transportParam ? transportParam === 'true' : undefined,
-        dynamic_filters: Object.keys(dynamicFilters).length > 0 ? dynamicFilters : undefined,
-        sort: sortParam,
-        page: pageParam,
-        limit: view === 'split' ? 8 : 12,
-      });
+      const query = parseListingQuery((k) => searchParams.get(k), view);
+      const hasDynamic = Object.keys(dynamicFilters).length > 0;
+      // Sunucu bu aramayı zaten yaptıysa ikinci kez sorgulanmaz.
+      let res = !hasDynamic && serverKey === JSON.stringify(query) ? serverResult : null;
+      if (!res) {
+        setFetching(true);
+        res = await searchListings({ ...query, dynamic_filters: hasDynamic ? dynamicFilters : undefined });
+      }
+      if (cancelled) return;
 
       // Deduplicate: ensure sponsored listings are NOT repeated in organic results
       const sponsoredIds = sponsored.map((s) => s.id);
@@ -184,31 +178,13 @@ export default function SearchClient() {
         });
       }
 
-      setLoading(false);
+      setFetching(false);
     }
     loadData();
-  }, [
-    qParam,
-    categoryParam,
-    subcategoryParam,
-    cityParam,
-    districtParam,
-    neighborhoodParam,
-    postalCodeParam,
-    radiusParam,
-    latParam,
-    lngParam,
-    minPriceParam,
-    maxPriceParam,
-    listingTypeParam,
-    operatorParam,
-    fuelParam,
-    transportParam,
-    sortParam,
-    pageParam,
-    view,
-    dynamicFilters,
-  ]);
+    return () => {
+      cancelled = true;
+    };
+  }, [searchParams, serverResult, serverKey, qParam, categoryParam, cityParam, view, dynamicFilters]);
 
   // Apply filters into URL
   const applyFilters = (overrides: Record<string, string | undefined> = {}) => {
@@ -251,7 +227,7 @@ export default function SearchClient() {
       if (locationLabel) params.set('location_label', locationLabel);
     }
 
-    router.push(`/ilanlar?${params.toString()}`);
+    go(`/ilanlar?${params.toString()}`);
   };
 
   const handleLocationSelect = (data: {
@@ -287,7 +263,7 @@ export default function SearchClient() {
     params.set('radius', radius || '25');
     params.set('sort', 'distance');
     params.set('page', '1');
-    router.push(`/ilanlar?${params.toString()}`);
+    go(`/ilanlar?${params.toString()}`);
   };
 
   const handleSearchCurrentMapArea = (newCenter: { lat: number; lng: number }) => {
@@ -299,7 +275,7 @@ export default function SearchClient() {
     params.set('location_label', 'Haritada Seçilen Bölge');
     params.set('radius', radius || '25');
     params.set('page', '1');
-    router.push(`/ilanlar?${params.toString()}`);
+    go(`/ilanlar?${params.toString()}`);
   };
 
   const clearFilters = () => {
@@ -318,7 +294,7 @@ export default function SearchClient() {
     setCoords(null);
     setLocationLabel('');
     applyCompareIds([]);
-    router.push('/ilanlar');
+    go('/ilanlar');
   };
 
   // Compare Toggle handler (Max 3)

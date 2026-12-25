@@ -822,7 +822,7 @@ function MultiVendorQuoteForm() {
 
 export default function MultiVendorQuotePage() {
   return (
-    <Suspense fallback={<div className="bg-slate-50 min-h-screen py-12 flex items-center justify-center"><div className="text-slate-400 text-sm">Yükleniyor…</div></div>}>
+    <Suspense fallback={<div className="bg-slate-50 min-h-screen py-12 px-4 flex flex-col items-center gap-3 text-center"><h1 className="text-2xl font-black text-navy-900">İhtiyacınızı bir kez yazın, gerisini kolaylaştıralım</h1><p className="text-slate-600 text-sm">Yükleniyor…</p></div>}>
       <MultiVendorQuoteForm />
     </Suspense>
   );
