@@ -25,6 +25,8 @@ interface ListingCardProps {
   isFavorited?: boolean;
   isCompareSelected?: boolean;
   onCompareToggle?: (id: string) => void;
+  /** Listenin ilk kartı: fotoğrafı önce indirilir (LCP) */
+  priority?: boolean;
 }
 
 export default function ListingCard({
@@ -33,6 +35,7 @@ export default function ListingCard({
   isFavorited = false,
   isCompareSelected = false,
   onCompareToggle,
+  priority = false,
 }: ListingCardProps) {
   const [fav, setFav] = useState(isFavorited);
 
@@ -211,6 +214,7 @@ export default function ListingCard({
             fill
             className="object-cover text-[0px]"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            priority={priority}
           />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center text-slate-400">

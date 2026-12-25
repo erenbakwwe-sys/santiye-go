@@ -1,71 +1,82 @@
 import { MetadataRoute } from 'next';
-import { cityCategoryLinks, getActiveListings } from '@/lib/seo/active-listings';
+import { canonicalLocationPages, getActiveListings, locationPages } from '@/lib/seo/active-listings';
+import { companyPath, getPublicCompanies, isIndexableCompany } from '@/lib/seo/companies';
+import { getPriceData } from '@/lib/seo/price-data';
+import { MIN_PRICED_LISTINGS, PRICE_PAGES } from '@/lib/seo/price-pages';
 import { CATEGORIES } from '@/lib/mock-data';
+import { CALCULATORS } from '@/lib/calculators/registry';
 import { GUIDES } from '@/app/rehber/articles';
+import { isDirectoryFilled } from '@/lib/seo/directory-filled';
 import { SITE_URL } from '@/lib/seo/site';
 
-// Site haritası her istekte değil, saatte bir yeniden üretilir.
-export const revalidate = 3600;
+/**
+ * Yalnız 200 dönen, herkese açık, kanonik ve içi dolu adresler. lastmod sadece gerçek içerik tarihi
+ * bilindiğinde yazılır (ilanın güncellenmesi, rehberin tarihi); sabit sayfalarda uydurma tarih verilmez.
+ * İlan sayısı 45.000'e yaklaşırsa Next.js generateSitemaps ile parçalara bölünmelidir.
+ */
+export const revalidate = 600;
+
+type Entry = MetadataRoute.Sitemap[number];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = SITE_URL;
-  const lastModified = new Date();
-
-  const staticPaths: Array<[string, MetadataRoute.Sitemap[number]['changeFrequency'], number]> = [
-    ['', 'daily', 1.0],
-    ['/ilanlar', 'hourly', 0.9],
-    ['/teklif-iste', 'weekly', 0.8],
-    ['/santiyeden-santiyeye', 'daily', 0.7],
-    ['/operatorler', 'daily', 0.6],
-    ['/hesaplayici', 'monthly', 0.5],
-    ['/rehber', 'weekly', 0.5],
-    ['/nasil-kullanilir', 'monthly', 0.6],
-    ['/kvkk', 'monthly', 0.3],
-    ['/gizlilik', 'monthly', 0.3],
-    ['/kullanim-kosullari', 'monthly', 0.3],
-  ];
-  const staticPages: MetadataRoute.Sitemap = staticPaths.map(([path, changeFrequency, priority]) => ({
-    url: `${baseUrl}${path}`,
-    lastModified,
-    changeFrequency,
-    priority,
-  }));
+  const page = (path: string, lastModified?: string | null): Entry => ({
+    url: `${SITE_URL}${path}`,
+    ...(lastModified ? { lastModified: new Date(lastModified) } : {}),
+  });
 
   const listings = await getActiveListings();
+  const newest = (items: { updated_at?: string | null; created_at?: string | null }[]) =>
+    items.map((l) => l.updated_at || l.created_at || '').sort().at(-1) || null;
+  const latest = newest(listings);
 
-  // İçinde ilan olan ana ve alt kategoriler (boş kategori sayfası Google'a gönderilmez)
-  const filled = new Set(listings.flatMap((l) => [l.category?.slug, l.category?.parent?.slug]));
-  const categoryPages: MetadataRoute.Sitemap = CATEGORIES.flatMap((c) => [c, ...(c.subcategories || [])])
-    .filter((c) => filled.has(c.slug))
-    .map((cat) => ({
-    url: `${baseUrl}/ilanlar?category=${encodeURIComponent(cat.slug)}`,
-    lastModified,
-    changeFrequency: 'daily',
-    priority: 0.8,
-  }));
+  const [operators, circular] = await Promise.all([isDirectoryFilled('operator_directory'), isDirectoryFilled('circular_market')]);
+  const staticPages = [
+    page('', latest),
+    page('/ilanlar', latest),
+    ...[
+      '/teklif-iste',
+      ...(circular ? ['/santiyeden-santiyeye'] : []),
+      ...(operators ? ['/operatorler'] : []),
+      '/kesif-yukle',
+      '/hesaplayici',
+      '/rehber',
+      '/nasil-kullanilir',
+      '/kvkk',
+      '/gizlilik',
+      '/kullanim-kosullari',
+    ].map((p) => page(p)),
+  ];
 
-  const listingPages: MetadataRoute.Sitemap = listings.map((l) => ({
-    url: `${baseUrl}/ilan/${encodeURIComponent(l.slug || l.id)}`,
-    lastModified: new Date(l.updated_at || l.created_at || Date.now()),
-    changeFrequency: 'daily',
-    priority: 0.7,
-  }));
+  // İçinde ilan olan ana ve alt kategoriler
+  const categories = CATEGORIES.flatMap((c) => [c, ...(c.subcategories || [])]).flatMap((c) => {
+    const inside = listings.filter((l) => l.category?.slug === c.slug || l.category?.parent?.slug === c.slug);
+    return inside.length ? [page(`/ilanlar?category=${encodeURIComponent(c.slug)}`, newest(inside))] : [];
+  });
 
-  // Şehir + kategori açılış sayfaları (ör. /istanbul/ekskavator): yalnızca gerçekten aktif ilanı olan
-  // birleşimler eklenir; boş sayfalar "ince içerik" sayılıp sıralamayı düşürür.
-  const cityCategoryPages: MetadataRoute.Sitemap = cityCategoryLinks(listings).map(({ href }) => ({
-    url: `${baseUrl}${href}`,
-    lastModified,
-    changeFrequency: 'daily',
-    priority: 0.7,
-  }));
+  const locations = canonicalLocationPages(locationPages(listings)).map((p) => page(p.href, p.lastModified));
 
-  const guidePages: MetadataRoute.Sitemap = GUIDES.map((g) => ({
-    url: `${baseUrl}/rehber/${g.slug}`,
-    lastModified,
-    changeFrequency: 'monthly',
-    priority: 0.5,
-  }));
+  const listingPages = listings.map((l) => page(`/ilan/${encodeURIComponent(l.slug || l.id)}`, l.updated_at || l.created_at));
 
-  return [...staticPages, ...categoryPages, ...cityCategoryPages, ...listingPages, ...guidePages];
+  const companies = (await getPublicCompanies(listings.map((l) => l.company_id || ''))).flatMap((c) => {
+    const own = listings.filter((l) => l.company_id === c.id);
+    return isIndexableCompany(c, own.length) ? [page(companyPath(c), newest(own))] : [];
+  });
+
+  const prices = PRICE_PAGES.flatMap((p) => {
+    const data = getPriceData(p, listings);
+    return data.priced.length >= MIN_PRICED_LISTINGS ? [page(`/fiyatlar/${p.slug}`, data.updatedAt)] : [];
+  });
+
+  if (prices.length) prices.unshift(page('/fiyatlar'));
+
+  return [
+    ...staticPages,
+    ...categories,
+    ...locations,
+    ...listingPages,
+    ...companies,
+    ...CALCULATORS.map((c) => page(`/hesaplayici/${c.slug}`)),
+    ...prices,
+    ...GUIDES.map((g) => page(`/rehber/${g.slug}`, g.date)),
+  ];
 }

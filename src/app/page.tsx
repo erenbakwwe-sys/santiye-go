@@ -1,6 +1,6 @@
 import BrandFaq from '@/components/seo/BrandFaq';
 import LandingLinks from '@/components/seo/LandingLinks';
-import { getCityCategoryLinks } from '@/lib/seo/active-listings';
+import { canonicalLocationPages, getLocationPlan } from '@/lib/seo/active-listings';
 import Link from 'next/link';
 import { shouldShowNearbySection } from '@/lib/utils/listing-display';
 import {
@@ -121,7 +121,10 @@ export default async function HomePage() {
   const nearbyRes = await searchListings({ sort: 'distance', limit: 3 });
   const newestRes = await searchListings({ sort: 'newest', limit: 6 });
 
-  const cityLinks = (await getCityCategoryLinks()).slice(0, 24);
+  const cityLinks = canonicalLocationPages((await getLocationPlan())?.pages || [])
+    .filter((p) => !p.districtId)
+    .slice(0, 24)
+    .map((p) => ({ href: p.href, label: p.label }));
 
   const nearbyListings = nearbyRes.listings;
   const newestListings = newestRes.listings;

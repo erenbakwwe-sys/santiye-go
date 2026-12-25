@@ -6,28 +6,28 @@
 import { CATEGORIES, CITIES, DISTRICTS } from '@/lib/mock-data';
 import { Category, City, District } from '@/types/database';
 
-export function toCleanSlug(text: string): string {
-  if (!text) return '';
-  return text
-    .trim()
-    .replace(/Ğ/g, 'g')
-    .replace(/ğ/g, 'g')
-    .replace(/Ü/g, 'u')
-    .replace(/ü/g, 'u')
-    .replace(/Ş/g, 's')
-    .replace(/ş/g, 's')
-    .replace(/İ/g, 'i')
-    .replace(/ı/g, 'i')
-    .replace(/Ö/g, 'o')
-    .replace(/ö/g, 'o')
-    .replace(/Ç/g, 'c')
-    .replace(/ç/g, 'c')
+/**
+ * Tek ve merkezi adres (slug) üretici. Veritabanındaki public.slugify_tr ile aynı kural.
+ * 'İ'.toLowerCase() iki karakter ürettiği ("i" + birleşen nokta) için büyük harfler önce elle çevrilir;
+ * aksi hâlde "İzmir" → "i-zmir" olur.
+ */
+export function slugifyTR(text: string | null | undefined): string {
+  return (text || '')
+    .normalize('NFC')
+    .replace(/[İIı]/g, 'i')
+    .replace(/[Şş]/g, 's')
+    .replace(/[Çç]/g, 'c')
+    .replace(/[Ğğ]/g, 'g')
+    .replace(/[Üü]/g, 'u')
+    .replace(/[Öö]/g, 'o')
     .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .replace(/[\s_]+/g, '-')
-    .replace(/-+/g, '-')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 }
+
+export const toCleanSlug = slugifyTR;
 
 export function findCityBySlug(slug: string): City | undefined {
   const clean = toCleanSlug(slug);

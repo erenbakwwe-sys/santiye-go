@@ -1,11 +1,17 @@
-import type { Metadata } from 'next';
+import { PageBreadcrumb } from '@/components/seo/Breadcrumbs';
+import { pageMetadata } from '@/lib/seo/metadata';
 
-export const metadata: Metadata = {
-  alternates: { canonical: '/teklif-iste' },
+export const metadata = pageMetadata({
   title: 'İş Makinesi, Malzeme ve Nakliye İçin Teklif İste',
   description: 'İş makinesi, yapı malzemesi veya nakliye ihtiyacınızı bir kez yazın, bölgenizdeki firmalardan ücretsiz fiyat teklifi alın.',
-};
+  path: '/teklif-iste',
+});
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return children;
+  return (
+    <>
+      <PageBreadcrumb name="Teklif iste" path="/teklif-iste" />
+      {children}
+    </>
+  );
 }

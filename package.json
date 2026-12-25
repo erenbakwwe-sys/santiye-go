@@ -14,6 +14,8 @@
     "test:all": "npx tsx --env-file=.env.local tests/escrow-guarantee.test.ts && npx tsx --env-file=.env.local tests/commission-and-contracts.test.ts && npx tsx --env-file=.env.local tests/contact-masker.test.ts && npx tsx --env-file=.env.local tests/quote-credits.test.ts",
     "test:real": "npx tsx src/lib/services/__tests__/e2e-real-flow.test.ts",
     "test:whatsapp": "npx tsx --test tests/whatsapp-flow.test.ts tests/whatsapp-webhook.test.ts",
+    "audit:seo": "node scripts/seo-audit.mjs",
+    "test:seo": "npx tsx --test tests/seo-pages.test.ts tests/seo-core.test.ts tests/calculators.test.ts",
     "whatsapp:simulate": "npx tsx scripts/whatsapp-simulate.ts"
   },
   "dependencies": {

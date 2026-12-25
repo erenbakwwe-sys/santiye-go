@@ -28,6 +28,9 @@ export default function CompanyProfilePage() {
   const [whatsapp, setWhatsapp] = useState('');
   const [cityId, setCityId] = useState('34');
   const [address, setAddress] = useState('');
+  // null: veritabanında alan henüz yok (migration 56) → kutu gösterilmez
+  const [publicDescription, setPublicDescription] = useState<string | null>(null);
+  const [publicPath, setPublicPath] = useState('');
   const [taxNumber, setTaxNumber] = useState('');
   const [taxOffice, setTaxOffice] = useState('');
 
@@ -101,6 +104,8 @@ export default function CompanyProfilePage() {
             setWhatsapp(comp.whatsapp || '');
             setCityId(comp.city_id ? String(comp.city_id) : '34');
             setAddress(comp.address || '');
+            if ('public_description' in comp) setPublicDescription(comp.public_description || '');
+            if (comp.slug) setPublicPath(`/firma/${comp.slug}`);
             setTaxNumber(comp.tax_number || meta.tax_number || '');
             setTaxOffice(comp.tax_office || meta.tax_office || '');
             setTaxPlateUrl(comp.tax_plate_url || comp.tax_document_url || '');
@@ -148,6 +153,7 @@ export default function CompanyProfilePage() {
               tax_office: taxOffice,
               tax_document_url: taxPlateUrl,
               signature_circular_url: signatureCircularUrl,
+              ...(publicDescription === null ? {} : { public_description: publicDescription.trim() || null }),
             })
             .eq('user_id', user.id)
             .select('id');
@@ -397,6 +403,31 @@ export default function CompanyProfilePage() {
               className="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:border-orange-500 focus:outline-none"
             />
           </div>
+
+          {publicDescription !== null && (
+            <div>
+              <label htmlFor="public-description" className="block text-xs font-bold text-slate-700 mb-1">
+                Firma tanıtımı (herkes görür)
+              </label>
+              <textarea
+                id="public-description"
+                rows={4}
+                maxLength={2000}
+                value={publicDescription}
+                onChange={(e) => setPublicDescription(e.target.value)}
+                placeholder="Ne iş yaparsınız, hangi bölgelerde çalışırsınız, hangi makineleriniz var?"
+                className="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:border-orange-500 focus:outline-none"
+              />
+              <p className="mt-1 text-xs text-slate-500">
+                Telefon ve e-posta yazmayın; otomatik gizlenir.{' '}
+                {publicPath && (
+                  <Link href={publicPath} className="text-orange-700 underline">
+                    Firma sayfamı gör
+                  </Link>
+                )}
+              </p>
+            </div>
+          )}
 
           {/* Gerçek Doğrulama Belgeleri Yükleme Alanı */}
           <div className="pt-4 border-t border-slate-100 space-y-3">

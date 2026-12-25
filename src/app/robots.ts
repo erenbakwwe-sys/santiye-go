@@ -10,17 +10,8 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: '*',
         allow: '/',
         disallow: [
-          '/admin',
-          '/firma-paneli',
-          '/alici-paneli',
-          '/operator-paneli',
-          '/odeme/',
-          '/mesajlar',
-          '/favorilerim',
-          '/hesabim',
-          '/bildirimler',
-          '/teslimat-onay',
-          '/dogrula/',
+          // Özel sayfalar burada BİLEREK yok: giriş ister ve X-Robots-Tag: noindex gönderirler. Buradan
+          // engellenseler Google noindex'i okuyamaz ve eskiden dizine giren adresi silemez.
           '/api/',
           '/*?*min_price=*',
           '/*?*max_price=*',

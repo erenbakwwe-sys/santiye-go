@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { listingCompanyName } from '@/lib/utils/listing-display';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import {
   MessageSquare,
   Calendar,
@@ -17,11 +18,20 @@ import {
 } from 'lucide-react';
 import { Listing } from '@/types/database';
 import { isQuoteOnly } from '@/lib/utils/listing-price';
-import QuoteRequestModal from '@/components/quotes/QuoteRequestModal';
-import BookingModal from '@/components/booking/BookingModal';
-import ReviewModal from '@/components/reviews/ReviewModal';
 import { createClient } from '@/lib/supabase/client';
 import { rememberShareSource } from '@/lib/share/track';
+
+// Pencereler ancak açılınca indirilir; ilan sayfası hafif kalır.
+const QuoteRequestModal = dynamic(() => import('@/components/quotes/QuoteRequestModal'), { ssr: false });
+const BookingModal = dynamic(() => import('@/components/booking/BookingModal'), { ssr: false });
+const ReviewModal = dynamic(() => import('@/components/reviews/ReviewModal'), { ssr: false });
+
+/** İçeriği ilk açılışta yükler, kapanınca da tutar: yarım kalan form silinmez. */
+function WhenOpened({ open, children }: { open: boolean; children: React.ReactNode }) {
+  const [seen, setSeen] = useState(open);
+  if (open && !seen) setSeen(true);
+  return seen ? <>{children}</> : null;
+}
 
 interface ListingActionBoxProps {
   listing: Listing;
@@ -318,25 +328,31 @@ export default function ListingActionBox({ listing }: ListingActionBoxProps) {
       )}
 
       {/* Modals */}
-      <QuoteRequestModal
-        listing={listing}
-        isOpen={quoteModalOpen}
-        onClose={() => setQuoteModalOpen(false)}
-      />
+      <WhenOpened open={quoteModalOpen}>
+        <QuoteRequestModal
+          listing={listing}
+          isOpen={quoteModalOpen}
+          onClose={() => setQuoteModalOpen(false)}
+        />
+      </WhenOpened>
 
-      <BookingModal
-        listing={listing}
-        isOpen={bookingModalOpen}
-        onClose={() => setBookingModalOpen(false)}
-      />
+      <WhenOpened open={bookingModalOpen}>
+        <BookingModal
+          listing={listing}
+          isOpen={bookingModalOpen}
+          onClose={() => setBookingModalOpen(false)}
+        />
+      </WhenOpened>
 
-      <ReviewModal
-        companyId={listing.company_id || 'f0000000-0000-0000-0000-000000000001'}
-        companyName={listingCompanyName(listing)}
-        listingId={listing.id}
-        isOpen={reviewModalOpen}
-        onClose={() => setReviewModalOpen(false)}
-      />
+      <WhenOpened open={reviewModalOpen}>
+        <ReviewModal
+          companyId={listing.company_id || 'f0000000-0000-0000-0000-000000000001'}
+          companyName={listingCompanyName(listing)}
+          listingId={listing.id}
+          isOpen={reviewModalOpen}
+          onClose={() => setReviewModalOpen(false)}
+        />
+      </WhenOpened>
     </>
   );
 }

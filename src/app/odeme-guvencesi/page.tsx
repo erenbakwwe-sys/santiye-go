@@ -1,12 +1,16 @@
+import { pageMetadata } from '@/lib/seo/metadata';
 import Link from 'next/link';
 import { isPaymentlessMode } from '@/lib/paymentless-mode';
 import NoPlatformPaymentNotice from '@/components/NoPlatformPaymentNotice';
 import { ArrowLeft, ShieldAlert, ShieldCheck, Lock, RotateCcw, AlertTriangle } from 'lucide-react';
 
-export const metadata = {
-  alternates: { canonical: '/odeme-guvencesi' },
+// Taslak hukuki metin: okunabilir ama arama motorunda listelenmez.
+export const metadata = pageMetadata({
   title: 'Ödeme güvencesi',
-};
+  description: 'ŞantiyeGO ödeme güvencesi hakkında bilgi.',
+  path: '/odeme-guvencesi',
+  index: false,
+});
 
 export default function PaymentGuaranteePage() {
   if (isPaymentlessMode()) {

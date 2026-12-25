@@ -8,6 +8,7 @@ import ServiceWorkerRegister from '@/components/pwa/ServiceWorkerRegister';
 import A2HSPrompt from '@/components/pwa/A2HSPrompt';
 import CookieConsent from '@/components/legal/CookieConsent';
 import HelpButton from '@/components/help/HelpButton';
+import Analytics from '@/components/analytics/Analytics';
 import IntroGuide from '@/components/help/IntroGuide';
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, SITE_TITLE } from '@/lib/seo/site';
 
@@ -23,6 +24,8 @@ const plexMono = IBM_Plex_Mono({
   weight: ['400', '500', '600'],
   variable: '--font-mono',
   display: 'swap',
+  // Yalnız birkaç kod/sayı alanında kullanılır; önceden yüklenip ilan fotoğrafını geciktirmesin.
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -110,6 +113,7 @@ export default function RootLayout({
         <CookieConsent />
         <HelpButton />
         <IntroGuide />
+        <Analytics />
         <ServiceWorkerRegister />
       </body>
     </html>

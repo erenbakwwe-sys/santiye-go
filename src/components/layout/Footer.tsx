@@ -19,7 +19,8 @@ const columns: { title: string; links: [string, string][] }[] = [
     links: [
       ['/teklif-iste', 'Ücretsiz teklif al'],
       ['/kesif-yukle', 'Malzeme listemi yükle'],
-      ['/hesaplayici', 'Malzeme hesaplama'],
+      ['/hesaplayici', 'Hesaplama araçları'],
+      ['/fiyatlar', 'Kiralama fiyatları'],
       ['/santiyeden-santiyeye', 'Artan malzeme / boş kamyon'],
       ['/operatorler', 'Operatör bul'],
     ],
@@ -41,6 +42,7 @@ const columns: { title: string; links: [string, string][] }[] = [
       ['/mesafeli-satis-sozlesmesi', 'Mesafeli satış sözleşmesi'],
       ['/iade-ve-iptal-kosullari', 'İade ve iptal koşulları'],
       ['/reklam-kosullari', 'Reklam koşulları'],
+      ['/kullanim-kosullari', 'Kullanım koşulları'],
       ['/kvkk', 'KVKK aydınlatma metni'],
       ['/gizlilik', 'Gizlilik ve çerez politikası'],
     ],

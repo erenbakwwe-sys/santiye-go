@@ -1,10 +1,14 @@
+import { pageMetadata } from '@/lib/seo/metadata';
 import Link from 'next/link';
 import { ArrowLeft, ShieldAlert, RotateCcw, AlertTriangle, CheckCircle2 } from 'lucide-react';
 
-export const metadata = {
-  alternates: { canonical: '/iade-ve-iptal-kosullari' },
+// Taslak hukuki metin: okunabilir ama arama motorunda listelenmez.
+export const metadata = pageMetadata({
   title: 'İade ve iptal koşulları',
-};
+  description: 'ŞantiyeGO’da iade ve iptal işlemlerinin koşulları.',
+  path: '/iade-ve-iptal-kosullari',
+  index: false,
+});
 
 export default function CancellationAndRefundPage() {
   return (

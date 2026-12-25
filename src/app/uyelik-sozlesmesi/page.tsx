@@ -1,10 +1,14 @@
+import { pageMetadata } from '@/lib/seo/metadata';
 import Link from 'next/link';
 import { ArrowLeft, ShieldAlert, Award, FileCheck, DollarSign, Building } from 'lucide-react';
 
-export const metadata = {
-  alternates: { canonical: '/uyelik-sozlesmesi' },
+// Taslak hukuki metin: okunabilir ama arama motorunda listelenmez.
+export const metadata = pageMetadata({
   title: 'Üyelik sözleşmesi',
-};
+  description: 'ŞantiyeGO’ya alıcı ya da firma olarak üye olurken geçerli olan sözleşme.',
+  path: '/uyelik-sozlesmesi',
+  index: false,
+});
 
 export default function MembershipAgreementPage() {
   return (

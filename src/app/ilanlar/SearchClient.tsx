@@ -914,9 +914,10 @@ export default function SearchClient({ serverResult = null, serverKey = '' }: Se
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {searchResult.listings.map((item) => (
+                {searchResult.listings.map((item, i) => (
                   <ListingCard
                     key={item.id}
+                    priority={i === 0 && sponsoredListings.length === 0}
                     listing={item}
                     isCompareSelected={compareIds.includes(item.id)}
                     onCompareToggle={handleToggleCompare}
