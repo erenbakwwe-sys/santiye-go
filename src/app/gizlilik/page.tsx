@@ -1,6 +1,7 @@
 export const metadata = {
   alternates: { canonical: '/gizlilik' },
   title: 'Gizlilik politikası',
+  description: 'ŞantiyeGO gizlilik ve çerez politikası: hangi bilgilerin toplandığı ve nasıl korunduğu.',
 };
 
 export default function PrivacyPage() {

@@ -66,7 +66,7 @@ export default function Footer() {
           <div className="col-span-2">
             <Logo tone="light" height={52} />
             <p className="mt-4 text-sm leading-relaxed max-w-xs">
-              İş makinesi kiralama, yapı malzemesi tedariği ve nakliye için firmaları ve şantiyeleri buluşturan
+              ŞantiyeGO (Şantiye GO): iş makinesi kiralama, yapı malzemesi tedariği ve nakliye için firmaları ve şantiyeleri buluşturan
               pazaryeri.
             </p>
             <a

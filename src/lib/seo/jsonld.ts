@@ -5,7 +5,8 @@
  */
 
 import { Company, Listing } from '@/types/database';
-import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, absoluteUrl } from '@/lib/seo/site';
+import { comparablePrices, unitRatePrice } from '@/lib/utils/listing-price';
+import { SITE_URL, SITE_NAME, SITE_ALTERNATE_NAMES, SITE_DESCRIPTION, absoluteUrl } from '@/lib/seo/site';
 
 export function getOrganizationSchema() {
   const phone = process.env.NEXT_PUBLIC_SUPPORT_PHONE?.trim();
@@ -19,6 +20,7 @@ export function getOrganizationSchema() {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: SITE_NAME,
+    alternateName: SITE_ALTERNATE_NAMES,
     url: SITE_URL,
     logo: absoluteUrl('/brand/logo-full.png'),
     description: SITE_DESCRIPTION,
@@ -43,6 +45,7 @@ export function getWebsiteSchema() {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: SITE_NAME,
+    alternateName: SITE_ALTERNATE_NAMES,
     url: SITE_URL,
     inLanguage: 'tr-TR',
     potentialAction: {
@@ -69,8 +72,14 @@ export function getBreadcrumbSchema(items: { name: string; url: string }[]) {
   };
 }
 
-export function getListingProductSchema(listing: Listing) {
-  const price = listing.price_daily || listing.price_sale || listing.price_monthly;
+/**
+ * Fiyatı da puanı da olmayan ilanda null döner: Google, Product için bunlardan en az birini şart koşar.
+ * Fiyat, sayfada görünenle aynıdır (satılıkta satış, kiralıkta kira fiyatı).
+ */
+export function getListingProductSchema(listing: Listing): Record<string, any> | null {
+  const shown = comparablePrices(listing);
+  const price = unitRatePrice(listing)?.amount ?? shown.sale ?? shown.daily ?? shown.monthly ?? shown.weekly;
+  const companyName = (listing.company?.name || listing.company_name || '').trim();
   const isAvailable = listing.status === 'active';
 
   const schema: Record<string, any> = {
@@ -81,7 +90,7 @@ export function getListingProductSchema(listing: Listing) {
     image: (listing.images || []).filter((u) => /^https?:\/\//.test(u)).length
       ? (listing.images || []).filter((u) => /^https?:\/\//.test(u))
       : [absoluteUrl('/og-image.png')],
-    category: listing.category?.name || 'İş Makineleri & Ekipman',
+    category: listing.category?.name || listing.category_name || undefined,
   };
 
   if (price && price > 0) {
@@ -91,10 +100,7 @@ export function getListingProductSchema(listing: Listing) {
       priceCurrency: 'TRY',
       availability: isAvailable ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
       url: absoluteUrl(`/ilan/${listing.slug || listing.id}`),
-      seller: {
-        '@type': 'Organization',
-        name: listing.company?.name || 'Onaylı Tedarikçi',
-      },
+      ...(companyName ? { seller: { '@type': 'Organization', name: companyName } } : {}),
     };
   }
 
@@ -109,7 +115,7 @@ export function getListingProductSchema(listing: Listing) {
     };
   }
 
-  return schema;
+  return schema.offers || schema.aggregateRating ? schema : null;
 }
 
 export function getLocalBusinessSchema(company: Company) {

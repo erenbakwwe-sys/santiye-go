@@ -251,6 +251,10 @@ export interface Listing {
     parent_slug?: string;
   };
   city_name?: string;
+  /** Arama ve ilan fonksiyonları (RPC) bu bilgileri düz alanda döndürür. */
+  category_name?: string | null;
+  category_slug?: string | null;
+  company_name?: string | null;
   district_name?: string;
   neighborhood_name?: string;
   postal_code?: string;

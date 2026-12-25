@@ -11,5 +11,8 @@ export function absoluteUrl(path = '/'): string {
 }
 
 export const SITE_NAME = 'ŞantiyeGO';
+/** İnsanların markayı arama kutusuna yazdığı diğer biçimler (Google: alternateName). */
+export const SITE_ALTERNATE_NAMES = ['Şantiye GO', 'Santiyego', 'Santiye GO', 'santiyego.com'];
+export const SITE_TITLE = 'ŞantiyeGO (Şantiye GO) – İş Makinesi, Malzeme, Nakliye';
 export const SITE_DESCRIPTION =
   'İş makinesi kiralama, yapı malzemesi ve nakliye için Türkiye genelindeki firmaları şantiyelerle buluşturan pazaryeri. İlanları inceleyin ya da tek taleple birden fazla firmadan ücretsiz teklif alın.';

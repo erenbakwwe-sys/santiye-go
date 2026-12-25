@@ -9,7 +9,7 @@ import A2HSPrompt from '@/components/pwa/A2HSPrompt';
 import CookieConsent from '@/components/legal/CookieConsent';
 import HelpButton from '@/components/help/HelpButton';
 import IntroGuide from '@/components/help/IntroGuide';
-import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from '@/lib/seo/site';
+import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, SITE_TITLE } from '@/lib/seo/site';
 
 const plexSans = IBM_Plex_Sans({
   subsets: ['latin', 'latin-ext'],
@@ -28,13 +28,16 @@ const plexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'ŞantiyeGO – İş Makinesi Kiralama, Yapı Malzemesi ve Nakliye Pazaryeri',
+    default: SITE_TITLE,
     // Alt sayfalar yalnızca kendi başlığını verir: "Teklif iste" -> "Teklif iste | ŞantiyeGO"
     template: '%s | ŞantiyeGO',
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   keywords: [
+    'ŞantiyeGO',
+    'Şantiye GO',
+    'santiyego',
     'iş makinesi kiralama',
     'kiralık ekskavatör',
     'kepçe kiralama',
@@ -52,13 +55,13 @@ export const metadata: Metadata = {
     locale: 'tr_TR',
     siteName: SITE_NAME,
     url: SITE_URL,
-    title: 'ŞantiyeGO – İş Makinesi Kiralama, Yapı Malzemesi ve Nakliye Pazaryeri',
+    title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'ŞantiyeGO' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'ŞantiyeGO – İş Makinesi Kiralama, Yapı Malzemesi ve Nakliye Pazaryeri',
+    title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     images: ['/og-image.png'],
   },

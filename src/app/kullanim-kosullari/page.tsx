@@ -3,6 +3,7 @@ import { AlertTriangle, ShieldCheck } from 'lucide-react';
 export const metadata = {
   alternates: { canonical: '/kullanim-kosullari' },
   title: 'Kullanım koşulları',
+  description: 'ŞantiyeGO’yu kullanırken alıcılar ve firmalar için geçerli olan kurallar ve sorumluluklar.',
 };
 
 export default function TermsPage() {

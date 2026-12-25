@@ -7,6 +7,7 @@ import { findCityBySlug, findDistrictBySlug, findCategoryBySlug } from '@/lib/se
 import { getBreadcrumbSchema, safeJsonLd } from '@/lib/seo/jsonld';
 import ListingCard from '@/components/listings/ListingCard';
 import { absoluteUrl } from '@/lib/seo/site';
+import { landingTexts, offerKind } from '@/lib/seo/landing';
 
 interface Props {
   params: Promise<{
@@ -32,17 +33,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const res = await searchListings({
       city: city.id,
       category: category.slug,
-      limit: 1,
+      limit: 24,
     });
 
     const hasListings = res.total > 0;
-    const title = `${city.name} ${category.name} Kiralama ve Fiyatları`;
-    const description = `${city.name} genelinde uygun fiyatlı ve garantili ${category.name} ilanlarını karşılaştırın, doğrudan firmalardan teklif alın.`;
+    const { title, description, keywords } = landingTexts(city.name, category.name, offerKind(category.slug, res.listings), category.slug);
     const canonicalUrl = absoluteUrl(`/${citySlug}/${catSlug}`);
 
     return {
       title,
       description,
+      keywords,
       alternates: { canonical: canonicalUrl },
       robots: hasListings ? { index: true, follow: true } : { index: false, follow: true },
       openGraph: {
@@ -51,9 +52,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         url: canonicalUrl,
         type: 'website',
         siteName: 'ŞantiyeGO',
+      images: ['/og-image.png'],
       },
       twitter: {
         card: 'summary_large_image',
+        images: ['/og-image.png'],
         title,
         description,
       },
@@ -74,17 +77,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     city: city.id,
     district: district.id,
     category: category.slug,
-    limit: 1,
+    limit: 24,
   });
 
   const hasListings = res.total > 0;
-  const title = `${city.name} ${district.name} ${category.name} Kiralık & Satılık`;
-  const description = `${city.name} ${district.name} şantiyeleri için en yakın ${category.name} ilanlarını listeleyin, mesafeye göre kıyaslayın.`;
+  const { title, description, keywords } = landingTexts(
+    `${city.name} ${district.name}`,
+    category.name,
+    offerKind(category.slug, res.listings),
+    category.slug,
+  );
   const canonicalUrl = absoluteUrl(`/${citySlug}/${distSlug}/${catSlug}`);
 
   return {
     title,
     description,
+    keywords,
     alternates: { canonical: canonicalUrl },
     robots: hasListings ? { index: true, follow: true } : { index: false, follow: true },
     openGraph: {
@@ -93,9 +101,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: canonicalUrl,
       type: 'website',
       siteName: 'ŞantiyeGO',
+      images: ['/og-image.png'],
     },
     twitter: {
       card: 'summary_large_image',
+        images: ['/og-image.png'],
       title,
       description,
     },
@@ -123,6 +133,7 @@ export default async function ProgrammaticCatchAllPage({ params }: Props) {
     });
 
     const listings = res.listings;
+    const texts = landingTexts(city.name, category.name, offerKind(category.slug, listings), category.slug);
     const breadcrumbItems = [
       { name: 'Ana Sayfa', url: '/' },
       { name: city.name, url: `/ilanlar?city=${city.id}` },
@@ -153,10 +164,10 @@ export default async function ProgrammaticCatchAllPage({ params }: Props) {
                 <span>{city.name} Bölgesi</span>
               </div>
               <h1 className="text-2xl sm:text-4xl font-black text-navy-900 tracking-tight">
-                {city.name} {category.name} İlanları & Fiyatları
+                {texts.heading}
               </h1>
               <p className="text-sm text-slate-600 max-w-3xl leading-relaxed">
-                {city.name} ve çevre şantiye bölgelerinde hizmet veren onaylı tedarikçilerden günlük, haftalık ve aylık {category.name.toLowerCase()} seçeneklerini inceleyin veya ücretsiz çoklu teklif isteyin.
+                {texts.description}
               </p>
             </div>
 
@@ -223,6 +234,7 @@ export default async function ProgrammaticCatchAllPage({ params }: Props) {
   });
 
   const listings = res.listings;
+  const texts = landingTexts(`${city.name} ${district.name}`, category.name, offerKind(category.slug, listings), category.slug);
   const breadcrumbItems = [
     { name: 'Ana Sayfa', url: '/' },
     { name: city.name, url: `/ilanlar?city=${city.id}` },
@@ -256,10 +268,10 @@ export default async function ProgrammaticCatchAllPage({ params }: Props) {
               <span>{city.name} • {district.name}</span>
             </div>
             <h1 className="text-2xl sm:text-4xl font-black text-navy-900 tracking-tight">
-              {city.name} {district.name} {category.name} İlanları
+              {texts.heading}
             </h1>
             <p className="text-sm text-slate-600 max-w-3xl leading-relaxed">
-              {district.name} şantiyeleri ve projeleri için en yakın ve nakliye avantajlı {category.name.toLowerCase()} tedarikçilerini görüntüleyin.
+              {texts.description}
             </p>
           </div>
 

@@ -1,3 +1,6 @@
+import BrandFaq from '@/components/seo/BrandFaq';
+import LandingLinks from '@/components/seo/LandingLinks';
+import { getCityCategoryLinks } from '@/lib/seo/active-listings';
 import Link from 'next/link';
 import { shouldShowNearbySection } from '@/lib/utils/listing-display';
 import {
@@ -117,6 +120,8 @@ export default async function HomePage() {
 
   const nearbyRes = await searchListings({ sort: 'distance', limit: 3 });
   const newestRes = await searchListings({ sort: 'newest', limit: 6 });
+
+  const cityLinks = (await getCityCategoryLinks()).slice(0, 24);
 
   const nearbyListings = nearbyRes.listings;
   const newestListings = newestRes.listings;
@@ -333,6 +338,9 @@ export default async function HomePage() {
           )}
         </section>
 
+        {/* Şehir + kategori sayfaları */}
+        <LandingLinks title="Şehirlere göre ilanlar" links={cityLinks} />
+
         {/* Araçlar */}
         <section className="hidden sm:block">
           <SectionHeader title="İşinizi kolaylaştıran araçlar" />
@@ -371,6 +379,8 @@ export default async function HomePage() {
             ))}
           </div>
         </section>
+
+        <BrandFaq />
 
         {/* Firmalar için */}
         <section className="hidden sm:block bg-navy-900 text-white rounded-md px-6 py-8 sm:px-10 sm:py-10 md:flex items-center justify-between gap-8">
