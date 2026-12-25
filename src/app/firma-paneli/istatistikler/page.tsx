@@ -1,5 +1,6 @@
 'use client';
 
+import { panelPriceText } from '@/lib/utils/listing-price';
 import { isPaymentlessMode } from '@/lib/paymentless-mode';
 import { withDemoModuleGate } from '@/components/common/DemoModuleGate';
 import { useState } from 'react';
@@ -292,7 +293,7 @@ function CompanyStatisticsPage() {
                     {listing.category?.name || 'İş Makinesi'}
                   </td>
                   <td className="py-3 px-4 font-semibold text-navy-900">
-                    {listing.price_daily?.toLocaleString('tr-TR')} ₺/gün
+                    {panelPriceText(listing)}
                   </td>
                   <td className="py-3 px-4 text-center font-bold text-navy-900">
                     {Math.round((stats.views / myListings.length) * (index === 0 ? 1.4 : 0.8))}

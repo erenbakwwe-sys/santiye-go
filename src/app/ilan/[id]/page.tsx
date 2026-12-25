@@ -1,3 +1,4 @@
+import { isQuoteOnly } from '@/lib/utils/listing-price';
 import { notFound } from 'next/navigation';
 import { listingCompanyName, isCompanyVerified, formatLocation } from '@/lib/utils/listing-display';
 import Image from 'next/image';
@@ -205,7 +206,7 @@ export default async function ListingDetailPage({ params }: ListingPageProps) {
                   <div>
                     <div className="text-xs font-bold">Operatör</div>
                     <div className="text-xs font-semibold">
-                      {listing.is_operator_included ? 'Fiyata Dahil' : 'Hariç'}
+                      {listing.is_operator_included ? (isQuoteOnly(listing) ? 'Dahil' : 'Fiyata Dahil') : 'Hariç'}
                     </div>
                   </div>
                 </div>
@@ -225,7 +226,7 @@ export default async function ListingDetailPage({ params }: ListingPageProps) {
                   <div>
                     <div className="text-xs font-bold">Yakıt</div>
                     <div className="text-xs font-semibold">
-                      {listing.is_fuel_included ? 'Fiyata Dahil' : 'Hariç'}
+                      {listing.is_fuel_included ? (isQuoteOnly(listing) ? 'Dahil' : 'Fiyata Dahil') : 'Hariç'}
                     </div>
                   </div>
                 </div>
@@ -245,7 +246,7 @@ export default async function ListingDetailPage({ params }: ListingPageProps) {
                   <div>
                     <div className="text-xs font-bold">Şantiye Nakliyesi</div>
                     <div className="text-xs font-semibold">
-                      {listing.is_transport_included ? 'Fiyata Dahil' : 'Hariç'}
+                      {listing.is_transport_included ? (isQuoteOnly(listing) ? 'Dahil' : 'Fiyata Dahil') : 'Hariç'}
                     </div>
                   </div>
                 </div>

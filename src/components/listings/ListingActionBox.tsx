@@ -16,6 +16,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { Listing } from '@/types/database';
+import { isQuoteOnly } from '@/lib/utils/listing-price';
 import QuoteRequestModal from '@/components/quotes/QuoteRequestModal';
 import BookingModal from '@/components/booking/BookingModal';
 import ReviewModal from '@/components/reviews/ReviewModal';
@@ -51,6 +52,13 @@ export default function ListingActionBox({ listing }: ListingActionBoxProps) {
     } catch {}
   }, []);
 
+  // Karttaki "Teklif al" düğmesi ilanı ?teklif=1 ile açar: form hazır gelsin.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('teklif') === '1') setQuoteModalOpen(true);
+  }, []);
+
+  const quoteOnly = isQuoteOnly(listing);
+
   const isOwner = !!(
     currentUserId &&
     ((listing.company as any)?.user_id === currentUserId || listing.company_id === currentUserId)
@@ -68,7 +76,14 @@ export default function ListingActionBox({ listing }: ListingActionBoxProps) {
           <span className="text-xs font-bold text-slate-400">
             Fiyat Tarifesi
           </span>
-          {listing.listing_type === 'sale' ? (
+          {quoteOnly ? (
+            <div className="mt-1">
+              <div className="text-2xl font-black text-navy-900 tracking-tight">Teklif alın</div>
+              <div className="text-xs text-slate-500 font-semibold mt-0.5">
+                İhtiyacınızı yazın, firma size özel fiyat versin.
+              </div>
+            </div>
+          ) : listing.listing_type === 'sale' ? (
             <div className="mt-1">
               <div className="text-3xl font-black text-navy-900 tracking-tight">
                 {listing.price_sale
@@ -111,7 +126,7 @@ export default function ListingActionBox({ listing }: ListingActionBoxProps) {
 
         {/* Primary Booking & Quote Actions */}
         <div className="space-y-2.5 pt-2 border-t border-slate-100">
-          {listing.listing_type === 'rental' && (
+          {listing.listing_type === 'rental' && !quoteOnly && (
             <button
               type="button"
               onClick={() => setBookingModalOpen(true)}
@@ -125,10 +140,14 @@ export default function ListingActionBox({ listing }: ListingActionBoxProps) {
           <button
             type="button"
             onClick={() => setQuoteModalOpen(true)}
-            className="w-full py-3 px-4 rounded-xl border-2 border-navy-900 hover:bg-navy-900 hover:text-white text-navy-900 font-extrabold text-sm transition flex items-center justify-center gap-2"
+            className={
+              quoteOnly
+                ? 'w-full py-3.5 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-black text-sm shadow-lg transition flex items-center justify-center gap-2'
+                : 'w-full py-3 px-4 rounded-xl border-2 border-navy-900 hover:bg-navy-900 hover:text-white text-navy-900 font-extrabold text-sm transition flex items-center justify-center gap-2'
+            }
           >
-            <Send className="w-4 h-4 text-orange-500" />
-            <span>Teklif iste</span>
+            <Send className={quoteOnly ? 'w-5 h-5' : 'w-4 h-4 text-orange-500'} />
+            <span>{quoteOnly ? 'Teklif al' : 'Teklif iste'}</span>
           </button>
         </div>
 

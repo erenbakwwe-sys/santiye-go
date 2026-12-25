@@ -78,6 +78,25 @@ export function comparablePrices(l: PriceSource): ComparablePrices {
   };
 }
 
+/** Fiyat yazılmamış ilan: alıcıya fiyat yerine "Teklif al" gösterilir, tarih seçip rezervasyon yapılamaz. */
+export function isQuoteOnly(l: PriceSource): boolean {
+  if (l.pricing_type === 'custom_quote') return true;
+  if (unitRatePrice(l)) return false;
+  return Object.values(comparablePrices(l)).every((p) => p === null);
+}
+
+/** Kaydedilecek fiyat sütunları; "teklif al" seçildiyse formda kalmış eski fiyatlar da silinir. */
+export function priceColumns(f: { pricingType: string; priceDaily: string; priceWeekly: string; priceMonthly: string; priceSale: string }) {
+  const n = (v: string) => (f.pricingType === 'custom_quote' || !v ? null : Number(v));
+  return {
+    pricing_type: f.pricingType,
+    price_daily: n(f.priceDaily),
+    price_weekly: n(f.priceWeekly),
+    price_monthly: n(f.priceMonthly),
+    price_sale: n(f.priceSale),
+  };
+}
+
 /**
  * En ucuz ilanın id'si. Rozet için en az iki geçerli fiyat gerekir ve en düşük fiyat tek bir
  * ilana ait olmalıdır; tek fiyat ya da en düşükte eşitlik varsa null.

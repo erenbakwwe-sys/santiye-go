@@ -184,7 +184,7 @@ export default function ListingMap({
           ? `${Number(listing.price_daily).toLocaleString('tr-TR')} ₺ <span style="font-size:10px; color:#64748B;">/ gün</span>`
           : listing.price_sale
           ? `${Number(listing.price_sale).toLocaleString('tr-TR')} ₺`
-          : 'Fiyat Sorunuz';
+          : 'Teklif al';
 
         const imageThumb = listing.images?.[0] || 'https://images.unsplash.com/photo-1578328819058-b69f3a3b0f6b?auto=format&fit=crop&w=300&q=80';
 

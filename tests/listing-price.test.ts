@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { comparablePrices, cheapestId, unitRatePrice, unitLabel, listingTypeLabel, panelPriceText } from '../src/lib/utils/listing-price';
+import { comparablePrices, cheapestId, unitRatePrice, unitLabel, listingTypeLabel, panelPriceText, isQuoteOnly, priceColumns } from '../src/lib/utils/listing-price';
 
 test('satılık ilanda günlük/haftalık/aylık kira fiyatı gösterilmez', () => {
   const p = comparablePrices({ listing_type: 'sale', price_daily: 5300, price_weekly: 1, price_monthly: 2, price_sale: 5500 });
@@ -141,4 +141,17 @@ test('panel fiyatı: ilan kartıyla aynı kural, 0 ₺ yazılmaz', () => {
     '180 ₺ / m² başına',
   );
   assert.equal(panelPriceText({ listing_type: 'rental', pricing_type: 'custom_quote', price_daily: 0 }), 'Teklif usulü');
+});
+
+test('fiyatsız ilan: "Teklif al" kuralı ve kaydedilen sütunlar', () => {
+  assert.equal(isQuoteOnly({ listing_type: 'rental', pricing_type: 'custom_quote' }), true);
+  // Arama sonucu pricing_type döndürmez; fiyatın boş olması yeterli.
+  assert.equal(isQuoteOnly({ listing_type: 'sale', price_sale: null }), true);
+  assert.equal(isQuoteOnly({ listing_type: 'rental', price_weekly: 5000 }), false);
+  assert.equal(isQuoteOnly({ listing_type: 'service', pricing_type: 'unit_rate', price_daily: 120 }), false);
+  const f = { priceDaily: '8500', priceWeekly: '', priceMonthly: '', priceSale: '90000' };
+  assert.deepEqual(priceColumns({ ...f, pricingType: 'custom_quote' }),
+    { pricing_type: 'custom_quote', price_daily: null, price_weekly: null, price_monthly: null, price_sale: null });
+  assert.deepEqual(priceColumns({ ...f, pricingType: 'fixed' }),
+    { pricing_type: 'fixed', price_daily: 8500, price_weekly: null, price_monthly: null, price_sale: 90000 });
 });

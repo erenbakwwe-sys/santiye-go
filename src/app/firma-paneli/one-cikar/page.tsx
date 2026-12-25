@@ -1,5 +1,6 @@
 'use client';
 
+import { panelPriceText } from '@/lib/utils/listing-price';
 import { isPaymentlessMode } from '@/lib/paymentless-mode';
 import PaymentlessNotice from '@/components/PaymentlessNotice';
 import { withDemoModuleGate } from '@/components/common/DemoModuleGate';
@@ -226,7 +227,7 @@ function PromoteListingPage() {
                             </span>
                             <span>•</span>
                             <span className="font-semibold text-navy-900">
-                              {listing.price_daily?.toLocaleString('tr-TR')} ₺/gün
+                              {panelPriceText(listing)}
                             </span>
                           </div>
                         </div>

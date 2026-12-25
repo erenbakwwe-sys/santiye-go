@@ -8,6 +8,8 @@ export interface ListingStepFields {
   listingType: 'rental' | 'sale' | 'service';
   priceDaily: string;
   priceSale: string;
+  /** 'custom_quote' ise firma fiyat yazmaz, alıcı teklif ister. */
+  pricingType?: string;
 }
 
 const isPositive = (v: string) => {
@@ -21,9 +23,9 @@ export function validateListingStep(step: number, f: ListingStepFields): string 
     if (!f.title.trim()) return 'Lütfen ilanınıza bir başlık yazın.';
     if (!f.description.trim()) return 'Lütfen kısa bir açıklama yazın (durumu, teslimat, operatör).';
   }
-  if (step === 2) {
-    if (f.listingType === 'rental' && !isPositive(f.priceDaily)) return 'Lütfen günlük fiyatı yazın.';
-    if (f.listingType === 'sale' && !isPositive(f.priceSale)) return 'Lütfen satış fiyatını yazın.';
+  if (step === 2 && f.pricingType !== 'custom_quote') {
+    if (f.listingType === 'rental' && !isPositive(f.priceDaily)) return 'Lütfen günlük fiyatı yazın ya da "Fiyat yazma, teklif al" seçeneğini seçin.';
+    if (f.listingType === 'sale' && !isPositive(f.priceSale)) return 'Lütfen satış fiyatını yazın ya da "Fiyat yazma, teklif al" seçeneğini seçin.';
   }
   return '';
 }
