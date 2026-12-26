@@ -157,7 +157,7 @@ function BetonTab({ onQuote }: { onQuote: (title: string, desc: string, qty: num
         </div>
         <div>
           <FieldLabel>Beton Sınıfı</FieldLabel>
-          <select
+          <select aria-label="Beton Sınıfı"
             value={sinif}
             onChange={(e) => setSinif(e.target.value as BetonSinifi)}
             className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 bg-white"
