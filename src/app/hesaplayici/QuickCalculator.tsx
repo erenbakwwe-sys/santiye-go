@@ -61,7 +61,7 @@ function NumberInput({
         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 pr-14 bg-white"
       />
       {unit && (
-        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 pointer-events-none">
+        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-600 pointer-events-none">
           {unit}
         </span>
       )}
@@ -95,7 +95,7 @@ function ResultCard({
         {value}
       </span>
       {sub && (
-        <span className={`text-xs mt-0.5 ${highlight ? 'text-orange-100' : 'text-slate-400'}`}>
+        <span className={`text-xs mt-0.5 ${highlight ? 'text-orange-100' : 'text-slate-600'}`}>
           {sub}
         </span>
       )}
@@ -170,7 +170,7 @@ function BetonTab({ onQuote }: { onQuote: (title: string, desc: string, qty: num
       </div>
 
       <div className="bg-slate-50 rounded-xl p-3 flex items-start gap-2 text-xs text-slate-500">
-        <Info className="w-4 h-4 shrink-0 mt-0.5 text-slate-400" />
+        <Info className="w-4 h-4 shrink-0 mt-0.5 text-slate-600" />
         <span>Fire payı %5 olarak hesaplanmaktadır. 1 transmikser = 9 m³ kabul edilmiştir.</span>
       </div>
 
@@ -224,7 +224,7 @@ function DemirTab({ onQuote }: { onQuote: (title: string, desc: string, qty: num
       </div>
 
       <div className="bg-slate-50 rounded-xl p-3 flex items-start gap-2 text-xs text-slate-500">
-        <Info className="w-4 h-4 shrink-0 mt-0.5 text-slate-400" />
+        <Info className="w-4 h-4 shrink-0 mt-0.5 text-slate-600" />
         <span>
           Hesaplama katsayısı: <strong>30 kg/m²/kat</strong> (orta yoğunluk konut için kaba tahmin).
           Gerçek demir miktarı yalnız statik projenin metrajından alınır.
@@ -344,7 +344,7 @@ function IskeleMantTab({ onQuote }: { onQuote: (title: string, desc: string, qty
       </div>
 
       <div className="bg-slate-50 rounded-xl p-3 flex items-start gap-2 text-xs text-slate-500">
-        <Info className="w-4 h-4 shrink-0 mt-0.5 text-slate-400" />
+        <Info className="w-4 h-4 shrink-0 mt-0.5 text-slate-600" />
         <span>
           İskele alanına %10 güvenlik payı eklenmiştir. Yalıtım: 60×100 cm, 6&apos;lı paket ≈ 3.6 m².
           Dış cephe boyası 15 kg kova, 2 kat üzerinden hesaplanmıştır.
@@ -450,15 +450,15 @@ export default function QuickCalculator() {
             >
               <div
                 className={`flex items-center gap-1.5 font-black text-sm ${
-                  activeTab === tab.id ? 'text-orange-600' : 'text-navy-900'
+                  activeTab === tab.id ? 'text-orange-700' : 'text-navy-900'
                 }`}
               >
-                <span className={activeTab === tab.id ? 'text-orange-500' : 'text-slate-400'}>
+                <span className={activeTab === tab.id ? 'text-orange-500' : 'text-slate-600'}>
                   {tab.icon}
                 </span>
                 {tab.label}
               </div>
-              <span className="text-xs text-slate-400 leading-tight">{tab.desc}</span>
+              <span className="text-xs text-slate-600 leading-tight">{tab.desc}</span>
               {activeTab === tab.id && (
                 <span className="w-full h-0.5 rounded-full bg-orange-500 mt-1" />
               )}
