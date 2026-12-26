@@ -9,7 +9,7 @@ import JsonLd from '@/components/seo/JsonLd';
 import QuoteCta from '@/components/seo/QuoteCta';
 import QuickCalculator from './QuickCalculator';
 
-const TITLE = 'İnşaat Hesaplama Araçları – Beton, Demir, Tuğla';
+const TITLE = 'İnşaat Metraj Hesaplama – Beton, Demir, Tuğla';
 const DESCRIPTION =
   'Beton metreküpü, demir ağırlığı, tuğla, boya, fayans, hafriyat ve kiralama maliyeti için ücretsiz hesaplama araçları. Sonucu tek dokunuşla teklif talebine çevirin.';
 
