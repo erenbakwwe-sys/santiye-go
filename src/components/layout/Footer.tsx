@@ -62,7 +62,7 @@ const supportEmail = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || 'destek@santiyego.
 
 export default function Footer() {
   return (
-    <footer className="bg-navy-900 text-slate-400 pb-24 md:pb-0">
+    <footer className="bg-navy-900 text-slate-300 pb-24 md:pb-0">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10">
         <div className="grid grid-cols-2 md:grid-cols-6 gap-8">
           <div className="col-span-2">
