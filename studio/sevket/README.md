@@ -12,7 +12,9 @@ pip install -r requirements.txt
 Çıktı: `renders/bolum01.mp4` (1080x1920, 60 fps, H.264, AAC 48 kHz). Hareket 30 fps üretilir, 60 fps akışa çoğaltılır; eski oyun hissi buradan gelir. GPU'suz 4 çekirdekte yaklaşık 2 saat sürer; yarıda kalırsa aynı komut kaldığı kareden devam eder.
 
 ## Sesleri değiştirmek (ElevenLabs ya da kendi kaydın)
-Her replik ayrı dosyadır. Yeni kaydı `assets/audio/voice_override/<kimlik>.wav` olarak koy, `./uret.sh` çalıştır (önce `.uretim/bolum01/kareler` klasörünü sil). Dudak, altyazı ve miks yeni süreye uyar. Replik çok uzadıysa `scenes/bolum01.json` içindeki `at` (başlama) ve `cuts` (kesme) saniyelerini kaydır.
+ElevenLabs: ses kimliklerini `scenes/bolum01.json` içindeki `elevenlabs` bölümünden değiştir, sonra `python tools/make_voices_elevenlabs.py scenes/bolum01.json`. Anahtar yalnızca `ELEVENLABS_API_KEY` ortam değişkeninden okunur, dosyaya yazma.
+
+Kendi kaydın: Her replik ayrı dosyadır. Yeni kaydı `assets/audio/voice_override/<kimlik>.wav` olarak koy, `./uret.sh` çalıştır (önce `.uretim/bolum01/kareler` klasörünü sil). Dudak, altyazı ve miks yeni süreye uyar. Replik çok uzadıysa `scenes/bolum01.json` içindeki `at` (başlama) ve `cuts` (kesme) saniyelerini kaydır.
 
 | kimlik | kişi | replik |
 |---|---|---|
@@ -40,5 +42,5 @@ Her replik ayrı dosyadır. Yeni kaydı `assets/audio/voice_override/<kimlik>.wa
 ## Lisanslar
 - Vücut ve yüz şekilleri: MakeHuman, CC0. Giysi, baret, gözlük, oda, dokular, efektler ve piyano bu projede üretildi.
 - Yazı tipi: Montserrat, SIL OFL.
-- **Geçici sesler:** Piper `fahrettin` ve `fettah`. Türkçe kayıtları CC0, ancak modeller lisansı kısıtlı olabilen İngilizce "lessac" modelinden türetilmiş. Ticari yayından önce kendi kaydınla ya da ticari lisanslı bir sesle değiştir.
+- **Sesler:** ElevenLabs hazır sesleri (Şevket: Brian, psikolog: Chris), ücretsiz planla üretildi. Yayından önce ElevenLabs'ın ticari kullanım koşulunu ve planını kontrol et.
 - Karakterleri baştan kurmak için `MH_ROOT` MakeHuman kaynaklarını, ses üretmek için `STUDIO_DL` Piper modellerini göstermelidir; hazır dosyalarla bölüm üretirken gerekmez.

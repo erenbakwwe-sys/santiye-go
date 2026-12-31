@@ -22,7 +22,7 @@
    "who": "psikolog",
    "say": "Sizi buraya getiren ne oldu?",
    "sub": "sizi buraya getiren\nne oldu?",
-   "at": 0.25
+   "at": 0.38
   },
   {
    "id": "s1",
@@ -37,14 +37,15 @@
    "say": "Yok.",
    "sub": "yok...",
    "stretch_vowel": 1.9,
-   "at": 5.75
+   "at": 5.78,
+   "eleven": "Yok..."
   },
   {
    "id": "p2b",
    "who": "psikolog",
    "say": "Psikolojik olarak soruyorum.",
    "sub": "psikolojik olarak\nsoruyorum.",
-   "at": 6.4
+   "at": 6.5
   },
   {
    "id": "s2a",
@@ -52,14 +53,15 @@
    "say": "Hee.",
    "sub": "hee...",
    "stretch_vowel": 4.2,
-   "at": 8.85
+   "at": 8.62,
+   "eleven": "Heee..."
   },
   {
    "id": "s2b",
    "who": "sevket",
    "say": "Taşeronlar.",
    "sub": "hee... taşeronlar.",
-   "at": 9.55
+   "at": 9.76
   },
   {
    "id": "p3",
@@ -74,28 +76,30 @@
    "who": "sevket",
    "say": "Bir keresinde bi vinççi bana dedi ki...",
    "sub": "bir keresinde bi vinççi\nbana dedi ki...",
-   "at": 15.6
+   "at": 15.22,
+   "eleven": "Bir keresinde, bi vinççi bana dedi ki..."
   },
   {
    "id": "s4",
    "who": "sevket",
    "say": "Abi, beş dakikaya oradayım.",
    "sub": "abi beş dakikaya\noradayım.",
-   "at": 18.35
+   "at": 18.62
   },
   {
    "id": "p4",
    "who": "psikolog",
    "say": "Ne zaman söyledi bunu?",
    "sub": "ne zaman söyledi bunu?",
-   "at": 20.9
+   "at": 20.95
   },
   {
    "id": "s5",
    "who": "sevket",
    "say": "İki bin yirmi üçte.",
    "sub": "2023'te.",
-   "at": 23.1
+   "at": 23.1,
+   "eleven": "İki bin yirmi üçte."
   },
   {
    "id": "s6",
@@ -150,5 +154,19 @@
    "SON",
    29.3
   ]
- ]
+ ],
+ "elevenlabs": {
+  "sevket": {
+   "ad": "Brian",
+   "id": "nPczCjzI2devNBz1zQrb",
+   "stability": 0.5,
+   "speed": 0.95
+  },
+  "psikolog": {
+   "ad": "Chris",
+   "id": "iP95p4xoKVk53GoZ742B",
+   "stability": 0.5,
+   "speed": 0.93
+  }
+ }
 }
