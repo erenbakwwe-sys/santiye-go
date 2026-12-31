@@ -158,6 +158,13 @@ upper=skin&(fc[:,2]>waist-.012)&~hand&(legw[F].mean(1)<.6); upper&=~((fc[:,2]>ne
 vopen=.022 if SEV else .012
 upper&=~((np.abs(fc[:,0])<vopen*smooth01(neckz-.14,neckz-.02,fc[:,2])*2.2)&(fc[:,1]<-.02)&(fc[:,2]>neckz-(.13 if SEV else .062)))
 shirt=shell('gomlek',v,F,fit(UV),upper,'gomlek',sub=1,off=.011 if SEV else .010,it=14,bit=8,push=wrinkle)
+def hang(shirt): # gömlek göğüsten aşağı serbest dökülsün, vücuda yapışmasın
+    Q=shirt.P; zt=neckz-.10; hw=J('l-shoulder')[0]-.035; fr_=(Q[:,1]<-.005)&(np.abs(Q[:,0])<hw)&(Q[:,2]<zt+.03)&(Q[:,2]>waist-.01); I=np.where(fr_)[0]; y0=Q[I,1].copy(); Y=y0.copy()
+    for a_,i in enumerate(I):
+        k=(np.abs(Q[I,0]-Q[i,0])<.016)&(Q[I,2]>=Q[i,2]-.004); Y[a_]=y0[k].min()
+    ymin=np.array([Y[np.abs(Q[I,2]-Q[i,2])<.012].min() for i in I]); cx=np.clip(1-(np.abs(Q[I,0])/hw)**2.6,0,1); Y=np.minimum(Y,ymin*cx+Y*(1-cx)+.004*cx)
+    dd=np.linalg.norm(Q[I][:,None]-Q[I][None],axis=2); K=np.exp(-(dd/.020)**2); Y=(K@Y)/K.sum(1); w_=smooth01(waist-.005,waist+.06,Q[I,2])*smooth01(zt+.03,zt-.03,Q[I,2])*smooth01(hw,hw-.035,np.abs(Q[I,0])); shirt.P[I,1]=y0+(np.minimum(Y,y0)-y0)*w_
+if not SEV: hang(shirt)
 SH=C(.86,.845,.80) if SEV else C(.58,.71,.83)
 def shirtpaint(P,n,a,c):
     col=np.tile(SH,(len(P),1))*(1+.05*fbm(P,.05,3)[:,None]); 
