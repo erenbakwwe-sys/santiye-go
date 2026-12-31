@@ -65,13 +65,15 @@ def build(frames=None,env='muayenehane_pisik.blend'):
             br_=hm(B,V((.0,-.172,B.info['ec'][2]+.004))); d2=V((.42,.38,.82)).normalized(); p2=V((.55,.62,-.56)); tgt=br_-d2*.178+V((0,-.004,.010)); 
         hpos=tip+ax*.040-GR(hd,hpv)
         if ad>0: hpos=hpos.lerp(tgt,ad)+V((-.03,-.07,0))*math.sin(math.pi*ad); hd=hd.lerp(d2,ad); hpv=hpv.lerp(p2,ad)
-        hpos=hpos.lerp(nl+V((-.10,.085,.035)),dr); R=B.hand('r',hpos,hd,hpv); 
-        i0=(34,48,34); B.curl('r',((30*(1-ad)+6*ad,42*(1-ad)+10*ad,26*(1-ad)+8*ad),(38+22*ad,50+18*ad,32),(52+14*ad,62+8*ad,40),(60+10*ad,66+4*ad,42)),(16,24))
+        if dr>0:   # sahne sonu: el defterin üstüne düz iner (içinden geçmez)
+            hd=hd.normalized().lerp(NR@V((.22,-.95,.10)),dr); hpv=hpv.normalized().lerp(NR@V((.03,-.10,-1)),dr); hpos=hpos.lerp(nl+NR@V((-.070,.115,.036)),dr)+NR@V((0,.02,.045))*math.sin(math.pi*dr)
+        R=B.hand('r',hpos,hd,hpv); 
+        i0=(34,48,34); B.curl('r',((30*(1-ad)+6*ad,42*(1-ad)+10*ad,26*(1-ad)+8*ad),(38+22*ad,50+18*ad,32),(52+14*ad,62+8*ad,40),(60+10*ad,66+4*ad,42)) if dr==0 else tuple(tuple(a+(b-a)*dr for a,b in zip(q,z)) for q,z in zip(((30,42,26),(38,50,32),(52,62,40),(60,66,42)),((0,0,0),(0,0,0),(0,0,0),(1,1,0)))),(16-32*dr,24-(32+8)*dr))
         # kalem eli izler; en sonda defterin üstüne düşer
         ph=hpos+GR(hd,hpv)-ax*.040; pax=ax
         if ad>0: 
             pax=ax.lerp(V((-.80,-.60,.10)),ad).normalized(); ph=hpos+GR(hd,hpv).lerp(hd.normalized()*.098+hpv.normalized()*.030,ad)-pax*(.040-.022*ad)
-        if dr>0: e=min(1,dr*1.0); land=nl+NR@V((.045,-.055,.0145)); lax=(NR@V((-.93,.30,.02))).normalized(); ph=ph.lerp(land,e); pax=pax.lerp(lax,e).normalized()
+        if dr>0: e=min(1,dr*1.0); land=nl+NR@V((.050,-.092,.0145)); lax=(NR@V((-.93,.30,.02))).normalized(); ph=ph.lerp(land,e); pax=pax.lerp(lax,e).normalized()
         pn.location=ph; pn.rotation_quaternion=V((0,0,1)).rotation_difference(pax)
         B.hand('l',nl+NR@V((.150,.030,.040)),NR@V((-.50,-.85,-.10)),NR@V((-.10,0,-1))); B.curl('l',((9,14,8),(8,14,8),(10,15,8),(13,17,9)),(4,8))
         # ===== bakışlar

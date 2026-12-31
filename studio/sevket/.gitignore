@@ -4,3 +4,4 @@ __pycache__/
 assets/textures/isik_*.exr
 assets/environment/muayenehane_pisik.blend
 assets/audio/mix/
+renders/*.mp4
