@@ -1,0 +1,41 @@
+{
+ "height": 1.78,
+ "ec": [
+  0.03143652032030922,
+  -0.12862976381890784,
+  1.6716531940966608
+ ],
+ "er": 0.015004514744204167,
+ "tris": 60504,
+ "parts": {
+  "kafa": 3314,
+  "goz_l": 260,
+  "goz_r": 260,
+  "agiz": 437,
+  "disler": 96,
+  "dil": 224,
+  "gozcukuru": 586,
+  "kas_l": 60,
+  "kas_r": 60,
+  "biyik": 168,
+  "sac": 1128,
+  "gomlek": 8056,
+  "manset_l": 90,
+  "manset_r": 90,
+  "yaka": 168,
+  "pantolon": 5152,
+  "kemer": 272,
+  "ayakkabi_l": 342,
+  "konc_l": 90,
+  "ayakkabi_r": 342,
+  "konc_r": 90,
+  "ten": 3655,
+  "yelek": 4640,
+  "logo_gogus": 40,
+  "logo_sirt": 70,
+  "baret": 396,
+  "logo_baret": 32,
+  "saat_kayis": 80,
+  "saat": 54
+ }
+}

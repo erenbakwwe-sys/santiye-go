@@ -1,0 +1,3 @@
+import bpy,sys; from mathutils import Vector
+f,out,cx,cy,cz,tx,ty,tz,lens,w,h=sys.argv[1:12]; bpy.ops.wm.open_mainfile(filepath=f); S=bpy.context.scene; S.render.engine='CYCLES'; S.cycles.samples=24; S.cycles.use_denoising=True; S.cycles.max_bounces=5; S.view_settings.view_transform='Standard'
+c=bpy.data.cameras.new('c'); o=bpy.data.objects.new('c',c); S.collection.objects.link(o); o.location=[float(q) for q in(cx,cy,cz)]; o.rotation_euler=(Vector([float(q) for q in(tx,ty,tz)])-o.location).to_track_quat('-Z','Y').to_euler(); c.lens=float(lens); c.sensor_fit='HORIZONTAL'; S.camera=o; S.render.resolution_x,S.render.resolution_y=int(w),int(h); S.render.filepath=out; bpy.ops.render.render(write_still=True)

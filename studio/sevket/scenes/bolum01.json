@@ -1,0 +1,154 @@
+{
+ "title": "Bölüm 1 – Müteahhit Psikoloğa Giderse",
+ "voices": {
+  "sevket": {
+   "model": "fahrettin",
+   "f0": 92,
+   "range": 0.85,
+   "formant": 0.94,
+   "tempo": 1.06
+  },
+  "psikolog": {
+   "model": "fettah",
+   "f0": 128,
+   "range": 0.8,
+   "formant": 0.97,
+   "tempo": 1.0
+  }
+ },
+ "lines": [
+  {
+   "id": "p1",
+   "who": "psikolog",
+   "say": "Sizi buraya getiren ne oldu?",
+   "sub": "sizi buraya getiren\nne oldu?",
+   "at": 0.25
+  },
+  {
+   "id": "s1",
+   "who": "sevket",
+   "say": "Transit.",
+   "sub": "transit.",
+   "at": 2.72
+  },
+  {
+   "id": "p2a",
+   "who": "psikolog",
+   "say": "Yok.",
+   "sub": "yok...",
+   "stretch_vowel": 1.9,
+   "at": 5.75
+  },
+  {
+   "id": "p2b",
+   "who": "psikolog",
+   "say": "Psikolojik olarak soruyorum.",
+   "sub": "psikolojik olarak\nsoruyorum.",
+   "at": 6.4
+  },
+  {
+   "id": "s2a",
+   "who": "sevket",
+   "say": "Hee.",
+   "sub": "hee...",
+   "stretch_vowel": 4.2,
+   "at": 8.85
+  },
+  {
+   "id": "s2b",
+   "who": "sevket",
+   "say": "Taşeronlar.",
+   "sub": "hee... taşeronlar.",
+   "at": 9.55
+  },
+  {
+   "id": "p3",
+   "who": "psikolog",
+   "say": "Peki, insanlara güvenmekte zorlanıyor musunuz?",
+   "sub": "peki insanlara güvenmekte\nzorlanıyor musunuz?",
+   "tempo": 0.93,
+   "at": 11.75
+  },
+  {
+   "id": "s3",
+   "who": "sevket",
+   "say": "Bir keresinde bi vinççi bana dedi ki...",
+   "sub": "bir keresinde bi vinççi\nbana dedi ki...",
+   "at": 15.6
+  },
+  {
+   "id": "s4",
+   "who": "sevket",
+   "say": "Abi, beş dakikaya oradayım.",
+   "sub": "abi beş dakikaya\noradayım.",
+   "at": 18.35
+  },
+  {
+   "id": "p4",
+   "who": "psikolog",
+   "say": "Ne zaman söyledi bunu?",
+   "sub": "ne zaman söyledi bunu?",
+   "at": 20.9
+  },
+  {
+   "id": "s5",
+   "who": "sevket",
+   "say": "İki bin yirmi üçte.",
+   "sub": "2023'te.",
+   "at": 23.1
+  },
+  {
+   "id": "s6",
+   "who": "sevket",
+   "say": "Geçen aradım, yoldaymış hâlâ.",
+   "sub": "geçen aradım,\nyoldaymış hâlâ.",
+   "at": 26.9
+  }
+ ],
+ "cuts": [
+  [
+   "A",
+   0
+  ],
+  [
+   "B",
+   2.3
+  ],
+  [
+   "C",
+   4.6
+  ],
+  [
+   "D",
+   8.35
+  ],
+  [
+   "E1",
+   10.95
+  ],
+  [
+   "E2",
+   12.35
+  ],
+  [
+   "F",
+   14.9
+  ],
+  [
+   "G",
+   20.7
+  ],
+  [
+   "H",
+   22.4
+  ],
+  [
+   "I",
+   26.3
+  ],
+  [
+   "SON",
+   29.3
+  ]
+ ]
+}

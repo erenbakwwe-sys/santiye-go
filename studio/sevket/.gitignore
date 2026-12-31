@@ -1,0 +1,6 @@
+.uretim/
+__pycache__/
+*.blend1
+assets/textures/isik_*.exr
+assets/environment/muayenehane_pisik.blend
+assets/audio/mix/

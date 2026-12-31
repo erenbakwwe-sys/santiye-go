@@ -1,0 +1,9 @@
+bpy==5.3.1
+numpy
+scipy
+pillow
+soundfile
+# ses üretimi için:
+piper-tts
+pyworld
+sherpa-onnx

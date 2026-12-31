@@ -1,0 +1,38 @@
+{
+ "height": 1.79,
+ "ec": [
+  0.028710615404971905,
+  -0.13004310534938784,
+  1.6745654180422835
+ ],
+ "er": 0.013728526661954898,
+ "tris": 52860,
+ "parts": {
+  "kafa": 3318,
+  "goz_l": 260,
+  "goz_r": 260,
+  "agiz": 437,
+  "disler": 96,
+  "dil": 224,
+  "gozcukuru": 586,
+  "kas_l": 60,
+  "kas_r": 60,
+  "sac": 1128,
+  "gomlek": 8968,
+  "manset_l": 90,
+  "manset_r": 90,
+  "yaka": 168,
+  "pantolon": 5768,
+  "kemer": 280,
+  "ayakkabi_l": 342,
+  "ayakkabi_r": 342,
+  "ten": 3483,
+  "gozluk_l": 168,
+  "cam_l": 28,
+  "sap_l": 30,
+  "gozluk_r": 168,
+  "cam_r": 28,
+  "sap_r": 30,
+  "kopru": 18
+ }
+}
