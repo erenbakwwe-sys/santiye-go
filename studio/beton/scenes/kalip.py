@@ -6,13 +6,13 @@ def poz1(A,t):
     """0-4 sn: doğal duruş, önce yukarı/yana bakar, sonra şaşkınlıkla ayaklarına"""
     dik(A); w=lambda s,k: __import__('mathutils').noise.noise(V((t*s,k*9.7,.5)))
     br=math.sin(t*2*math.pi/2.6)
-    b=float(Curve((0,0),(.35,0),(.95,1),(4,1))(t)); el=float(Curve((0,0),(.5,0),(1.15,1),(4,1))(t))
+    b=float(Curve((0,0),(.35,0),(.95,1),(4,1))(t)); el=float(Curve((0,0),(.5,0),(1.15,1),(4,1))(t)); kb=float(Curve((0,0),(.35,0),(.62,.30),(.90,.38),(1.35,1),(4,1))(t))   # önce gözler, sonra baş iner
     A.turn('pelvis',2*b,0,1.5*w(.5,1),(0,.0,-.035)); A.turn('spine_01',4*b); A.turn('spine_02',5*b+.6*br); A.turn('spine_03',6*b+.6*br,1.5*w(.4,2),-3*b)
-    A.turn('neck_01',13*b+1*w(.7,3),0,-5*b); A.turn('head',17*b+1.5*w(.9,4),2*w(.5,5),12*(1-b)-7*b)
+    A.turn('neck_01',13*kb+1*w(.7,3),0,-5*b); A.turn('head',17*kb+1.5*w(.9,4),2*w(.5,5),12*(1-b)-7*b)
     for sd,s in(('l',1),('r',-1)):
         A.foot(sd,(s*.165,-.015,.073),s*9); A.T['ayak_kutup_'+sd].location=(s*.26,-1.4,.55); A.turn('clavicle_'+sd,0,-s*(3+7*el),0)
         p=V((s*.335,-.06,.90)).lerp(V((s*.50,-.13,1.20+.01*w(1.1,6+s))),el); d=V((s*.06,-.16,-1)).lerp(V((s*.72,-.52,.30)),el); n=V((-s,.05,0)).lerp(V((-s*.10,-.15,-1)),el); A.hand(sd,p,d,n); A.T['el_kutup_'+sd].location=(s*.95,.9,.95); c=22*(1-el)+7*el; A.curl(sd,(c,c+3,c+7,c+10),(10,14))
-    bl=blinks([.28,1.5,2.9])(t); A.face({'eyeBlinkLeft':max(bl,.05),'eyeBlinkRight':max(bl,.05),'browInnerUp':.15+.75*b,'browOuterUpLeft':.1+.6*b,'browOuterUpRight':.1+.6*b,'eyeWideLeft':.65*b,'eyeWideRight':.65*b,'jawOpen':.05+.27*b,'mouthFunnel':.15*b,'mouthFrownLeft':.1+.15*b,'mouthFrownRight':.1+.15*b}); A.look(10*(1-b)-4*b,-4*(1-b)+20*b)
+    bl=blinks([.28,1.5,2.9])(t); A.face({'eyeBlinkLeft':max(bl,.05),'eyeBlinkRight':max(bl,.05),'browInnerUp':.15+.75*b,'browOuterUpLeft':.1+.6*b,'browOuterUpRight':.1+.6*b,'eyeWideLeft':.65*b,'eyeWideRight':.65*b,'jawOpen':.05+.42*b,'mouthFunnel':.15*b,'mouthFrownLeft':.1+.15*b,'mouthFrownRight':.1+.15*b}); A.look(10*(1-b)-4*b,-4*(1-b)+24*b)
 def beton_mat():
     """ıslaktan kuruya: 'kuru' özelliği 0..1 (nesne özelliği)"""
     m=bpy.data.materials.get('beton')
