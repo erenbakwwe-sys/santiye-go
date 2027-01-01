@@ -1,6 +1,6 @@
 """Karakter önizlemesi: python tools/turn.py sevket çıktı.png [yüz]"""
 import bpy,sys,os,math,json; from mathutils import Vector
-R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); who=sys.argv[1]; d='sevket' if who=='sevket' else 'psychologist'
+R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); who=sys.argv[1]; d={'psikolog':'psychologist'}.get(who,who)
 bpy.ops.wm.open_mainfile(filepath=f'{R}/assets/characters/{d}/{who}.blend'); S=bpy.context.scene; S.render.engine='CYCLES'; S.cycles.samples=16; S.cycles.use_denoising=True; S.view_settings.view_transform='Standard'; H=json.load(open(f'{R}/assets/characters/{d}/{who}.json'))
 S.world=bpy.data.worlds.new('w'); S.world.use_nodes=True; S.world.node_tree.nodes['Background'].inputs[0].default_value=(.32,.31,.30,1)
 def L(loc,t,e,s,c): l=bpy.data.lights.new('a','AREA'); l.energy=e; l.size=s; l.color=c; o=bpy.data.objects.new('a',l); S.collection.objects.link(o); o.location=loc; o.rotation_euler=(Vector(t)-o.location).to_track_quat('-Z','Y').to_euler(); return o

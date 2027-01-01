@@ -4,8 +4,8 @@ import bpy,numpy as np,scipy.sparse as sp,human_base as h,specs,json
 from parts import *; import paint; from paint import C,mix,bake,save
 from PIL import Image,ImageDraw
 from mathutils import Vector,Matrix
-who=sys.argv[1]; SEV=who=='sevket'; spec=specs.SEVKET if SEV else specs.PSIKOLOG; HEIGHT=1.78 if SEV else 1.79
-OUT=f"{ROOT}/assets/characters/{'sevket' if SEV else 'psychologist'}"; TEX=OUT+'/textures'; os.makedirs(TEX,exist_ok=True)
+who=sys.argv[1]; USTA=who=='usta'; SEV=who in('sevket','usta'); spec=specs.USTA if USTA else specs.SEVKET if SEV else specs.PSIKOLOG; HEIGHT=1.78 if SEV else 1.79
+OUT=f"{ROOT}/assets/characters/{'usta' if USTA else 'sevket' if SEV else 'psychologist'}"; TEX=OUT+'/textures'; os.makedirs(TEX,exist_ok=True)
 B=h.Base(); v=B.v+h.macro(**spec['macro'])+h.detail(spec['detail']); body=B.g=='body'
 z0=v[:13380,2].min(); SC=HEIGHT/(v[:13380,2].max()-z0); v=(v-[0,0,z0])*SC; keys={k:d*SC for k,d in h.face_keys().items()}
 bones,wj=h.rig('game_engine'); bn=[b for b in bones]+['eye_l','eye_r']; WT=np.zeros((N,len(bn)))
@@ -45,7 +45,7 @@ def cyl(P):
     q=t/np.pi; u=.5+.5*(1.3*q-.3*q**3); return np.stack([np.clip(u,0,1.0),(P[...,2]-zb)/(top+.005-zb)],-1)
 head=sub_part('kafa',headf,cyl(v[F[headf]]),'kafa')
 SK=C(.76,.52,.375) if SEV else C(.845,.655,.535)
-HAIR=C(.115,.10,.095) if SEV else C(.23,.145,.09)
+HAIR=C(.10,.07,.05) if USTA else C(.115,.10,.095) if SEV else C(.23,.145,.09)
 g=lambda P,c,sx,sz:np.exp(-((np.abs(P[:,0])-c[0])/sx)**2-((P[:,2]-c[2])/sz)**2)
 hl=top-(.052 if SEV else .050)      # saç çizgisi
 def hairmask(P):
@@ -63,7 +63,7 @@ def headpaint(P,n,a,c):
     low=smooth01(nose[2]-.002,nose[2]-.02,P[:,2]-.25*np.maximum(ax-.03,0))*smooth01(neckz-.01,neckz+.035,P[:,2])*smooth01(.03,-.05,P[:,1])
     st=low*(.40 if SEV else .13)*(1+.45*noise(P,.0022,5)); col=mix(col,C(.33,.30,.29) if SEV else C(.5,.42,.38),np.clip(st,0,.6))
     # göz altı, göz çevresi
-    eb=g(P,[ec[0],0,ec[2]-.0185],.017,.0075)*fr; col=mix(col,C(.47,.28,.25),(.55 if SEV else .28)*eb)
+    eb=g(P,[ec[0],0,ec[2]-.0185],.017,.0075)*fr; col=mix(col,C(.47,.28,.25),(.30 if USTA else .55 if SEV else .28)*eb)
     es=g(P,[ec[0],0,ec[2]+.012],.021,.0095)*fr; col=mix(col,col*C(.70,.62,.60),(.36 if SEV else .22)*es)
     q=np.clip((ax-ec[0])/(er*1.02),-1,1); lz=ec[2]+(.0046)*(1-q**2)-.0002; col=mix(col,C(.12,.07,.06),.5*np.exp(-((P[:,2]-lz-.0008)/.0014)**2)*(np.abs(ax-ec[0])<er*1.02)*fr)
     # dudak
@@ -71,7 +71,7 @@ def headpaint(P,n,a,c):
     lm=smooth01(-.0012,.0012,up-P[:,2])*smooth01(-.0015,.0015,P[:,2]-np.minimum(dn,cz-.0005))*(ax<corner[0])*(P[:,1]<-.1); col=mix(col,C(.60,.33,.28) if SEV else C(.74,.45,.40),.62*lm)
     seam=np.exp(-((P[:,2]-cz)/.0011)**2)*smooth01(corner[0]*.93,corner[0]*.82,ax)*fr; col=mix(col,C(.24,.11,.09),.75*seam)
     # kırışıklıklar
-    k=1.0 if SEV else .10
+    k=.28 if USTA else 1.0 if SEV else .10
     for i,zz in enumerate((.020,.0285,.037)):
         w=nasion[2]+.012+zz+.0022*np.sin(ax*95+i*1.4)-ax*.05; li=np.exp(-((P[:,2]-w)/.00115)**2)*smooth01(.052,.03,ax)*fr; col=mix(col,col*C(.68,.58,.55),.75*k*li); col=mix(col,np.minimum(col*1.1,1),.5*k*np.exp(-((P[:,2]-w+.0022)/.0013)**2)*smooth01(.05,.03,ax)*fr)
     for i in(-1,0,1):
@@ -81,13 +81,13 @@ def headpaint(P,n,a,c):
     # kaş altı boya + saç
     bz=ec[2]+.024+np.interp(ax,[.008,.035,.062],[-.002,.0035,-.004])*1; bm=np.exp(-((P[:,2]-bz)/.0052)**2)*smooth01(.007,.014,ax)*smooth01(.064,.052,ax)*fr; col=mix(col,HAIR,.6*bm)
     hm=hairmask(P); s=noise(np.stack([P[:,0]*1.6,P[:,1]*1.6,P[:,2]*.25],1),.0022,4); hc=HAIR*(1+.5*s[:,None])
-    if SEV: hc=mix(hc,C(.52,.50,.48),np.clip(.30+.42*noise(np.stack([P[:,0],P[:,1],P[:,2]*.3],1),.003,9)+.25*smooth01(ec[2]+.03,ec[2]-.03,P[:,2]),0,.8))
+    if SEV and not USTA: hc=mix(hc,C(.52,.50,.48),np.clip(.30+.42*noise(np.stack([P[:,0],P[:,1],P[:,2]*.3],1),.003,9)+.25*smooth01(ec[2]+.03,ec[2]-.03,P[:,2]),0,.8))
     col=mix(col,hc,hm*.93)
     # ben + ışık/örtülme pişirme
-    if SEV: col=mix(col,C(.28,.16,.12),smooth01(.0026,.0014,np.linalg.norm(P-BDray(.044,ec[2]-.052),axis=1)))
+    if SEV and not USTA: col=mix(col,C(.28,.16,.12),smooth01(.0026,.0014,np.linalg.norm(P-BDray(.044,ec[2]-.052),axis=1)))
     shade=(.50+.50*np.clip(a,0,1)**.9)*(1-(.20 if SEV else .06)*np.clip(c,0,1))*(1+.07*np.clip(-c,0,1)); return col*shade[:,None]*C(1,.985,.97)
 def BDray(x,z): q=BD.ray((x,-.4,z),(0,1,0))[0]; return np.array(q)
-bake(head,512,headpaint,ext(head),f'{TEX}/kafa.png',3)
+bake(head,1024 if USTA else 512,headpaint,ext(head),f'{TEX}/kafa.png',3)
 parts.append(head)
 def skinpaint(P,n,a,c):
     col=np.tile(SK*(C(.95,.93,.92) if SEV else 1),(len(P),1))*(1+.05*fbm(P,.04,3)[:,None]); 
@@ -123,12 +123,12 @@ def ribbon(name,ctr,wid,th,nu,nv,mat,droop=0,jag=0,bd=None):
     P,f,u=grid(G); W=(bd or BD).bind(P); return Part(name,P,f[:,::-1],u[:,::-1],W,mat)
 bz=ec[2]+.0245
 for s,b in((1,'l'),(-1,'r')):
-    k=1.0 if SEV else .62
+    k=.82 if USTA else 1.0 if SEV else .62
     pt=lambda u,s=s:(s*np.interp(u,[0,1],[.0085 if SEV else .012,.060]),bz+np.interp(u,[0,.55,1],[-.0035,.0035,-.0045] if SEV else [-.001,.005,-.003]))
     q=ribbon('kas_'+b,pt,lambda u:k*.0068*np.interp(u,[0,.12,.5,1],[.75,1.05,.95,.25]),lambda u:k*.0052*np.interp(u,[0,.2,.7,1],[.6,1,.8,.15]),13,6,'kil_yatay'); 
     if s<0: q.F=q.F[:,::-1]; q.UV=q.UV[:,::-1]
     parts.append(q)
-if SEV:
+if SEV and not USTA:
     mz=(phil[2]+lipt[2])/2+.0022
     par=lambda u:abs(2*u-1)
     parts.append(ribbon('biyik',lambda u:((2*u-1)*.0425,mz-.0135*par(u)**2.2-.0005),lambda u:.0080*np.interp(par(u),[0,.08,.45,.85,1],[.78,.95,1.12,.80,.30]),lambda u:.0135*np.interp(par(u),[0,.10,.45,.85,1],[.72,1.0,1.0,.55,.12]),25,8,'kil',droop=.22,jag=.25,bd=BDU))
@@ -141,7 +141,7 @@ hp=shell('sac',v,F,UV,hs,'sac',sub=1,off=hoff,it=3,bit=10,taper=.010 if SEV else
 def hairpaint(P,n,a,c):
     q=np.stack([P[:,0]*1.15+P[:,1]*.25,P[:,1]*.10,P[:,2]*.16],1) if not SEV else np.stack([P[:,0]*1.6,P[:,1]*1.6,P[:,2]*.25],1)
     s=noise(q,.0024,4); s2=noise(q,.006,6); col=HAIR*(1.05+.6*s+(.35 if SEV else .15)*s2)[:,None]
-    if SEV: col=mix(col,C(.54,.52,.50),np.clip(.32+.5*noise(np.stack([P[:,0],P[:,1],P[:,2]*.3],1),.003,9),0,.8))
+    if SEV and not USTA: col=mix(col,C(.54,.52,.50),np.clip(.32+.5*noise(np.stack([P[:,0],P[:,1],P[:,2]*.3],1),.003,9),0,.8))
     else: col=mix(col,C(.46,.31,.19),.45*smooth01(.2,.8,n[:,2])*smooth01(-.2,.5,s2))
     return col*(.6+.4*a)[:,None]
 bake(hp,512 if not SEV else 256,hairpaint,ext_self(hp),f'{TEX}/sac.png'); parts.append(hp)
@@ -287,7 +287,7 @@ if SEV:
     ar=np.asarray(im)[...,3]; rows=(ar[:,int(im.width*.42):]>80).sum(1); cut=max(i for i in range(int(im.height*.45),int(im.height*.86)) if rows[i]==0) if (rows[int(im.height*.45):int(im.height*.86)]==0).any() else int(im.height*.77)
     A2=np.asarray(im).copy(); A2[cut:,int(im.width*.36):,3]=0; im2=Image.fromarray(A2); im2=im2.crop(im2.getbbox()); im2.save(f'{ROOT}/assets/branding/logo_sade.png')
     plate(im2,(512,160),(.93,.92,.88),f'{TEX}/logo_gogus.png',.05); plate(im,(512,160),(.93,.92,.88),f'{TEX}/logo_sirt.png',.04)
-    parts.append(patch('logo_gogus',.101,waist+.275,.090,.0285,1,'logo_gogus')); parts.append(patch('logo_sirt',0,waist+.285,.26,.081,-1,'logo_sirt',15,6))
+    if not USTA: parts.append(patch('logo_gogus',.101,waist+.275,.090,.0285,1,'logo_gogus')); parts.append(patch('logo_sirt',0,waist+.285,.26,.081,-1,'logo_sirt',15,6))
     # --- BARET
     c=np.array([0,-.052,0]); rim=ec[2]+.052; n=36; prof=[(.0,1.0),(.012,1.0),(.035,.985),(.06,.94),(.082,.84),(.099,.68),(.110,.47),(.116,.24),(.118,.02)]; a_,b_=.103,.128; G=np.zeros((n,len(prof)+3,3)); 
     tilt=lambda q:q+np.array([0,0,1])*(-(q[1]-c[1])*.12)
@@ -305,7 +305,7 @@ if SEV:
     for i in range(9):
         for j in range(5):
             X=(i/8-.5)*.066; Z=rim+.040+(j/4-.5)*.0215; q=HB.ray((X,-.5,Z+.012),(0,1,0)); G[i,j]=np.array(q[0])+[0,-.0012,0.0002]
-    P,f,u=grid(G); plate(im2,(256,80),(.95,.93,.86),f'{TEX}/logo_baret.png',.05); parts.append(Part('logo_baret',P,f,u,sp.csr_matrix((len(P),N)),'logo_baret',rigid='head'))
+    P,f,u=grid(G); plate(im2,(256,80),(.95,.93,.86),f'{TEX}/logo_baret.png',.05); USTA or parts.append(Part('logo_baret',P,f,u,sp.csr_matrix((len(P),N)),'logo_baret',rigid='head'))
     # çene kayışı yok; kol saati
     A,Bb=J('l-elbow'),J('l-hand'); d=(Bb-A)/np.linalg.norm(Bb-A); L=np.linalg.norm(Bb-A); parts.append(tube('saat_kayis','l-elbow','l-hand',.855,.925,.03,'metal',1,n=20,m=4,lift=.0028))
     o=A+d*L*.89; hd=v[B.grp('joint-l-hand-3')].mean(0) if 'joint-l-hand-3' in B.g else o; 

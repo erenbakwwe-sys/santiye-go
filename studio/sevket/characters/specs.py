@@ -11,3 +11,8 @@ PSIKOLOG=dict(macro=dict(age_old=.0,muscle=-.35,weight=-.25,height=.12), detail=
  'head/head-oval':.6,'head/head-scale-vert-incr':.08,'head/head-scale-horiz-decr':.1,'head/head-fat-decr':.25,
  'chin/chin-height-incr':.15,'chin/chin-width-decr':.2,'cheek/*-cheek-volume-decr':.25,'mouth/mouth-scale-horiz-decr':.15,'mouth/mouth-angles-up':.45,
  'eyes/*-eye-scale-incr':.2,'eyes/*-eye-bag-incr':.2,'eyebrows/eyebrows-angle-up':.3,'ears/*-ear-wing-incr':.35,'neck/neck-scale-horiz-decr':.3,'neck/neck-scale-vert-incr':.3})
+USTA=dict(macro=dict(age_old=.10,muscle=.45,weight=.05,height=.1), detail={
+ 'nose/nose-hump-incr':.25,'nose/nose-scale-vert-incr':.1,'nose/nose-scale-depth-incr':.2,
+ 'head/head-square':.35,'chin/chin-width-incr':.3,'chin/chin-prominent-incr':.3,'cheek/*-cheek-bones-incr':.3,
+ 'eyes/*-eye-scale-incr':.3,'neck/neck-scale-horiz-incr':.15,'ears/*-ear-scale-incr':.1,
+ 'torso/measure-shoulder-dist-incr':.25})
