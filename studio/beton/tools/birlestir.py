@@ -27,7 +27,7 @@ def plaka(ws):
 P=Z.parcalar(); PL=[]
 for i,p in enumerate(P):
     t0=p[0][1]-.03; t1=p[-1][2]+.16; t1=min(t1,P[i+1][0][1]-.03) if i+1<len(P) else min(t1,Z.S6); PL.append((t0,t1,plaka(p)))
-CY=1290
+CY=1450
 def yapistir(im,pl,s,al=1.,cy=CY):
     if s!=1: pl=pl.resize((int(pl.width*s),int(pl.height*s)),Image.BICUBIC)
     if al<1: pl=pl.copy(); pl.putalpha(pl.getchannel('A').point(lambda v:int(v*al)))
@@ -36,7 +36,7 @@ def etiket(im,t):
     """sertleşme sahnesi: hızlandırılmış canlandırma notu + saat sayacı"""
     u=min(1,max(0,(t-4.05)/.2))*min(1,max(0,(8.85-t)/.2)); 
     if u<=0: return
-    sa=int(round(24*min(1,max(0,(t-4.9)/2.5)))); k=Image.new('RGBA',(W,140),(0,0,0,0)); d=ImageDraw.Draw(k); f1,f2=F(30),F(46); a_='HIZLANDIRILMIŞ CANLANDIRMA'; b_=f'{sa}. SAAT'; w=max(f1.getlength(a_),300)+64; d.rounded_rectangle((W/2-w/2,4,W/2+w/2,136),26,fill=(16,32,56,205)); d.text((W/2,40),a_,font=f1,fill=(225,234,244,255),anchor='mm'); d.text((W/2,92),b_,font=f2,fill=(255,255,255,255),anchor='mm'); yapistir(im,k,1,u,330)
+    sa=int(round(24*min(1,max(0,(t-4.9)/2.5)))); k=Image.new('RGBA',(W,140),(0,0,0,0)); d=ImageDraw.Draw(k); f1,f2=F(30),F(46); a_='HIZLANDIRILMIŞ CANLANDIRMA'; b_=f'{sa}. SAAT'; w=max(f1.getlength(a_),300)+64; d.rounded_rectangle((W/2-w/2,4,W/2+w/2,136),26,fill=(16,32,56,205)); d.text((W/2,40),a_,font=f1,fill=(225,234,244,255),anchor='mm'); d.text((W/2,92),b_,font=f2,fill=(255,255,255,255),anchor='mm'); yapistir(im,k,1,u,235)
 LG=Image.open(SEVL:=os.path.join(os.path.dirname(R),'sevket/assets/branding/logo_sade.png')).convert('RGBA'); from scipy import ndimage as nd
 _a=np.asarray(LG).copy(); _l,_n=nd.label(_a[...,3]>20); _s=nd.sum(np.ones_like(_l),_l,range(1,_n+1)); _k=np.isin(_l,1+np.where(_s>_s.max()*.004)[0]); _a[...,3]=np.where(nd.binary_dilation(_k,iterations=2),_a[...,3],0); LG=Image.fromarray(_a); LG=LG.crop(LG.getbbox())   # slogandan kalan lekeler
 LG=LG.resize((820,int(LG.height*820/LG.width)),Image.LANCZOS)
