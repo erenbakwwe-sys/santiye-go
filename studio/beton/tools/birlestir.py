@@ -59,7 +59,7 @@ def kare(f):
     if t>=Z.S6: return kapanis(t)
     im=Image.open(f'{fd}/{f:04d}.png').convert('RGB'); im=im.resize((W,H),Image.LANCZOS); im=im.filter(ImageFilter.UnsharpMask(1.6,45,2)) if im.size else im; x=np.asarray(im).astype('f')*VG; im=Image.fromarray(x.clip(0,255).astype('uint8')).convert('RGBA'); etiket(im,t)
     for t0,t1,pl in PL:
-        if t0<=t<t1: k=(t-t0)/.13; yapistir(im,pl,1 if k>=1.6 else (.78+.30*es(k) if k<1 else 1.08-.08*es((k-1)/.6)),min(1,.4+k*2))
+        if t0<=t<t1: k=(t-t0)/.13; yapistir(im,pl,1 if k>=1.6 else (.78+.30*es(k) if k<1 else 1.08-.08*es((k-1)/.6)),min(1,.4+k*2),350 if 19.6<t0<21 else CY)
     return im
 if __name__=='__main__':
     if out.endswith('.png'): kare(a).convert('RGB').save(out); sys.exit()

@@ -17,10 +17,11 @@ def kare(A,T,e,g,C,t,f=None):
         if m.use_nodes and 'bulut' in m.node_tree.nodes: m.node_tree.nodes['bulut'].inputs[1].default_value[0]=.02*t+.10*max(0,t-16.9)
     wn=bpy.context.scene.world.node_tree.nodes.get('bulut')
     if wn: wn.inputs[1].default_value[0]=.02*t+.10*max(0,min(1.9,t-16.9))
+    C.data.shift_y=0.
     if not s5:
         u=ease(min(1,max(0,(t-16.55)/1.9))); q=ease(min(1,max(0,(t-16.9)/1.9)))     # geri çekiliş + güneşin kayması
         park.gunes(g,-62-76*q,34-14*q); z=min(1,max(0,(t-13.1)/3.4)); p=V((.66,-1.50,.98)).lerp(V((.44,-1.34,1.02)),z); h=V((-.05,-.10,1.08)).lerp(V((.0,-.10,1.10)),z); y=ease(min(1,max(0,(t-14.9)/.95))); p=p.lerp(V((.62,-1.95,1.24)),y); h=h.lerp(V((-.25,-.15,.92)),y); p=p.lerp(V((-.75,-4.7,1.05)),u); h=h.lerp(V((.02,2,1.72)),u); bak(C,p+V((w(.6,21),w(.5,22),w(.7,23))),h,f,35-10*u)
     else:
         park.gunes(g,-62,36); n=T.matrix_world.to_3x3()@V((0,0,1)); c=T.matrix_world.translation.copy(); a=ease(min(1,max(0,(t-18.9)/.55))); cikis=ease(min(1,max(0,(t-21.05)/.75)))
         p0=V((.44,-1.25,1.06)); p1=c+n*.165; q0=V((0,-.15,1.10)); p=p0.lerp(p1,a); h=q0.lerp(c,a); yk=.05*max(0,t-21.8)
-        p=p.lerp(V((.50,-1.30,1.00+yk)),cikis)+(V((.10,-.22,-.02))*math.sin(math.pi*a) if a<1 else V((0,0,0)))+V((.10,-.20,.02))*math.sin(math.pi*cikis); h=h.lerp(V((-.075,-.12,1.12)),cikis); bak(C,p+V((w(.6,21),w(.5,22),w(.7,23)))*.6,h,f,35-11.5*a*(1-cikis)+1*cikis)
+        p=p.lerp(V((.50,-1.30,1.00+yk)),cikis)+(V((.10,-.22,-.02))*math.sin(math.pi*a) if a<1 else V((0,0,0)))+V((.10,-.20,.02))*math.sin(math.pi*cikis); h=h.lerp(V((-.075,-.12,1.12)),cikis); bak(C,p+V((w(.6,21),w(.5,22),w(.7,23)))*.6,h,f,35-11.5*a*(1-cikis)+1*cikis); C.data.shift_y=.095*a*(1-cikis)   # telefon aşağıda, altyazı üstte

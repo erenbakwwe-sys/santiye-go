@@ -1,7 +1,7 @@
 """Sahne 1-3: şeffaf kesitli kalıp, mikser oluğu, usta"""
 from ortak import *
 X,Y0,Y1,YUK=.62,-.56,.44,1.02        # kalıbın iç ölçüsü (m)
-AGIZ=(.41,-.27,1.56)                  # beton hüzmesinin çıktığı yer
+AGIZ=(.43,-.30,1.56)                  # beton hüzmesinin çıktığı yer
 def poz1(A,t):
     """0-4 sn: doğal duruş, önce yukarı/yana bakar, sonra şaşkınlıkla ayaklarına"""
     dik(A); w=lambda s,k: __import__('mathutils').noise.noise(V((t*s,k*9.7,.5)))
@@ -88,7 +88,7 @@ def isiklar():
     dunya((.70,.80,.88),.62); fon().location.z=-.09; isik('ana',(-3.2,-3.6,4.6),(0,0,.8),620,1.3,(1,.95,.88)); isik('dolgu',(3.6,-3.0,2.2),(0,0,.9),90,2.5,(.85,.93,1)); isik('kenar',(1.6,3.8,3.6),(0,0,1.2),280,1.2,(1,1,1))
 def kam1(C,t,f=None):
     """yüzden başlar, ustanın bakışını izleyerek kalıbın üstünden botlara iner; sonra alçalıp yaklaşır"""
-    u=float(Curve((0,0),(.75,0),(1.55,1),(4,1))(t)); q=float(Curve((1.5,0),(4,1))(t)); g=min(t,.9)/.9; w=lambda s,k: __import__('mathutils').noise.noise(V((t*s,k*5.1,.2)))*.008
+    u=float(Curve((0,0),(.68,0),(1.30,1),(4,1))(t)); q=float(Curve((1.5,0),(4,1))(t)); g=min(t,.9)/.9; w=lambda s,k: __import__('mathutils').noise.noise(V((t*s,k*5.1,.2)))*.008
     p=V((-.40,-1.22,1.66)).lerp(V((-.10,-.455,1.34)),u)+V((.05,.10,-.02))*g*(1-u)+V((.02,-.03,-.34))*q; h=V((.06,0,1.545)).lerp(V((.035,-.085,.05)),u); bak(C,p+V((w(1.5,1),w(1.3,2),w(1.7,3))),h+V((w(1.2,4),0,w(1.4,5)))*.8,f,27-4*math.sin(math.pi*u)-4*u+1*q)
 
 # ---------- Sahne 2-3

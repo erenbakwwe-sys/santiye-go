@@ -17,7 +17,7 @@ for i in range(G[0]):
         for k in range(int(.75/dx)+PAD):
             p=V(ORG+np.array([i,j,k])*dx); q,n,_,d=T.find_nearest(p,.06)
             if q is not None and ((p-q).dot(n)<0 or d<.35*dx): SM[i,j,k]=1; SN[i,j,k]=n
-NT=nb.get_num_threads(); C0=14.; NU=.030; TY=.55; NUM=.20; MAXN=900000; RH,RD=[float(q) for q in os.environ.get('RH','.06,9.2').split(',')]
+NT=nb.get_num_threads(); C0=14.; NU=.030; TY=.32; NUM=.20; MAXN=900000; RH,RD=[float(q) for q in os.environ.get('RH','.06,9.2').split(',')]
 @nb.njit(parallel=True,fastmath=True)
 def adim(n,x,v,C,J,gv,gm,tv,tm,dt,dx,ORG,SM,SN,PAD,NT,nx,ny,nz):
     inv=1/dx; ch=(n+NT-1)//NT
@@ -79,21 +79,21 @@ def yogun(n,x,h,o,sh,R,g):
                     for k in range(max(0,int(c)-r),min(sh[2],int(c)+r+2)):
                         q=1-((i-a)**2+(j-b)**2+(k-c)**2)/(R*R)
                         if q>0: g[th,i,j,k]+=q*q*q
-def puruzsuz(v,f,it=6):
+def puruzsuz(v,f,it=16):
     import scipy.sparse as sp; e=np.vstack([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]); n=len(v); L=sp.coo_matrix((np.ones(len(e)*2),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,0]])),(n,n)).tocsr(); L.data[:]=1; d=np.maximum(np.asarray(L.sum(1)).ravel(),1)[:,None]
     for i in range(it): v=v+(.55 if i%2==0 else -.50)*((L@v)/d-v)   # hacmi koruyan (Taubin) yumuşatma
     return v
 x=np.zeros((MAXN,3));v=np.zeros((MAXN,3));C=np.zeros((MAXN,3,3));J=np.ones(MAXN); gv=np.zeros((*G,3));gm=np.zeros(G);tv=np.zeros((NT,*G,3));tm=np.zeros((NT,*G)); n=0; rng=np.random.default_rng(4); pv=dx**3/8; dt=min(.28*dx/C0,.16*dx*dx/NUM); alt=int(np.ceil(1/30/dt)); dt=1/30/alt; print('adım/kare',alt,flush=True); t0=time.time(); borc=0.; AG=np.array(kalip.AGIZ); ONCE=6; h=dx*.62
-V0=np.array([-.62,-.03,-1.35]); mc=None
+V0=np.array([-.20,-.10,-1.35]); mc=None
 for f in range(-ONCE,nf):
     for s in range(alt):
-        tt=(f+s/alt)/30; borc+=(.0155*(1+.30*math.sin(tt*9.3)+.18*math.sin(tt*23+1)))*dt/pv; k=int(borc)
+        tt=(f+s/alt)/30; borc+=(.0095*(1+.30*math.sin(tt*9.3)+.18*math.sin(tt*23+1)))*dt/pv; k=int(borc)
         if k and n+k<MAXN:
-            borc-=k; r=np.sqrt(rng.random(k)); a=rng.random(k)*2*np.pi; cx=.016*math.sin(tt*7.1)+.010*math.sin(tt*17); cy=.018*math.sin(tt*5.3+2); rx=.046+.008*math.sin(tt*11); ry=.054+.009*math.sin(tt*8+1)
+            borc-=k; r=np.sqrt(rng.random(k)); a=rng.random(k)*2*np.pi; cx=.016*math.sin(tt*7.1)+.010*math.sin(tt*17); cy=.018*math.sin(tt*5.3+2); rx=.037+.006*math.sin(tt*11); ry=.043+.007*math.sin(tt*8+1)
             x[n:n+k]=AG+np.stack([r*np.cos(a)*rx+cx,r*np.sin(a)*ry+cy,rng.random(k)*dt*-V0[2]],1); v[n:n+k]=V0+rng.normal(0,.008,(k,3)); C[n:n+k]=0; J[n:n+k]=1; n+=k
         adim(n,x,v,C,J,gv,gm,tv,tm,dt,dx,ORG,SM,SN,PAD,NT,*G)
     if f<0: continue
-    o=np.array([-X,Y0,0])-3*h; sh=tuple(int(q/h)+8 for q in(2*X,Y1-Y0,TOP+.1)); gg=np.zeros((4,*sh),np.float32); yogun(n,x,h,o,sh,2.5*dx/h,gg); g=gaussian_filter(gg.sum(0),1.1); iv=3.2
+    o=np.array([-X,Y0,0])-3*h; sh=tuple(int(q/h)+8 for q in(2*X,Y1-Y0,TOP+.1)); gg=np.zeros((4,*sh),np.float32); yogun(n,x,h,o,sh,2.5*dx/h,gg); g=gaussian_filter(gg.sum(0),1.35); iv=3.0
     vv,ff,_,_=marching_cubes(g,iv); vv=puruzsuz(vv,ff); vv=vv*h+o; vv[:,0]=np.clip(vv[:,0],-X,X); vv[:,1]=np.clip(vv[:,1],Y0,Y1); vv[:,2]=np.maximum(vv[:,2],0)
     np.savez_compressed(f'{OUT}/{f:04d}.npz',v=vv.astype('f4'),f=ff.astype('i4'))
     if f%10==0: q=x[:n]; pz=q[(np.abs(q[:,0]+.35)<.15),2]; print(f'KARE beklenen={n*pv/(2*X*(Y1-Y0)):.3f} orta={2*np.median(pz) if len(pz)>50 else 0:.3f} {f} n={n} ağ={len(vv)} sol seviye={np.percentile(pz,98) if len(pz)>50 else 0:.3f} sağ={np.percentile(q[np.abs(q[:,0]-.5)<.08,2],98) if (np.abs(q[:,0]-.5)<.08).sum()>50 else 0:.3f} hız={np.abs(v[:n]).max():.1f} {time.time()-t0:.0f}sn',flush=True)
