@@ -2,7 +2,8 @@
 import sys,os,time; sys.path[:0]=[os.path.dirname(os.path.abspath(__file__))+'/scenes']
 import zaman as Z; from ortak import *
 out,w,spp,a,b=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]),int(sys.argv[5]); st=int(sys.argv[6]) if len(sys.argv)>6 else 1; os.makedirs(out,exist_ok=True)
-fr=[f for f in (eval(os.environ['KARE_LISTE']) if os.environ.get('KARE_LISTE') else range(a,b,st)) if Z.cz(f)<Z.S6 and not os.path.exists(f'{out}/{f:04d}.png')]; no=lambda t: 1 if t<Z.S2 else 2 if t<Z.S4 else 4
+ARA={f for a_,b_ in((286,364),(382,436),(624,688)) for f in range(a_+1,b_,2)} if os.environ.get('ARA') else set()   # ağır çekim yerler: ara kareler tools/ara_kare.py ile
+fr=[f for f in (eval(os.environ['KARE_LISTE']) if os.environ.get('KARE_LISTE') else range(a,b,st)) if f not in ARA and Z.cz(f)<Z.S6 and not os.path.exists(f'{out}/{f:04d}.png')]; no=lambda t: 1 if t<Z.S2 else 2 if t<Z.S4 else 4
 def cek(f): p=f'{out}/{f:04d}.png'; S.render.filepath=p+'.tmp.png'; bpy.context.view_layer.update(); bpy.ops.render.render(write_still=True); os.replace(p+'.tmp.png',p); print('KARE',f,round(time.time()-T0,1),flush=True)
 T0=time.time()
 for bolum in(1,2,4):

@@ -98,7 +98,7 @@ def bak(o,p,h,f=None,lens=None,roll=0):
         o.keyframe_insert('location',frame=f); o.keyframe_insert('rotation_quaternion',frame=f)
         if lens: o.data.keyframe_insert('lens',frame=f)
 def render_ayar(S,w=540,spp=16,thr=None):
-    S.render.engine='CYCLES'; c=S.cycles; c.samples=spp; c.use_adaptive_sampling=True; c.adaptive_threshold=.05; c.use_denoising=True; c.denoising_prefilter='ACCURATE'; c.max_bounces=3; c.diffuse_bounces=2; c.glossy_bounces=2; c.transparent_max_bounces=8; c.caustics_reflective=c.caustics_refractive=False; c.sample_clamp_indirect=3; S.render.use_persistent_data=True; S.view_settings.view_transform='AgX'; S.view_settings.look='AgX - Medium High Contrast'; S.render.resolution_x,S.render.resolution_y,S.render.resolution_percentage=w,w*16//9,100; S.render.image_settings.file_format='PNG'
+    S.render.engine='CYCLES'; c=S.cycles; c.samples=spp; c.use_adaptive_sampling=True; c.adaptive_threshold=.1; c.adaptive_min_samples=4; c.use_light_tree=False; c.use_denoising=True; c.denoising_prefilter='FAST'; c.max_bounces=2; c.diffuse_bounces=1; c.glossy_bounces=1; c.transparent_max_bounces=8; c.caustics_reflective=c.caustics_refractive=False; c.sample_clamp_indirect=3; S.render.use_persistent_data=True; S.view_settings.view_transform='AgX'; S.view_settings.look='AgX - Medium High Contrast'; S.render.resolution_x,S.render.resolution_y,S.render.resolution_percentage=w,w*16//9,100; S.render.image_settings.file_format='PNG'
 def usta(loc=(0,0,0),rz=0):
     A=Actor('usta','usta',loc,rz)
     for o in A.rig.children:
